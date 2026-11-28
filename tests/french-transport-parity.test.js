@@ -13,7 +13,7 @@ const routeApi = require('../scripts/lib/route-contract');
 const { normalizeBuildManagedHtml } = require('../scripts/lib/shared-asset-references');
 
 const ENGLISH_BEHAVIOR_SHA256 = Object.freeze({
-  'car-import-cost': 'a4f0c24612547918092f6bcea3cfb2fb4b4b3a2c2a7c39a31898c51bf351a06e',
+  'car-import-cost': '2f8c45c633dc4e1c8e9e4559df6ed9319ccb1ad6a9b824acfc1ae408c8ced2f1',
   'car-price-intelligence': 'e4f00a32c4b206f07b31fba4059f1839d3c04b8627187fb475bd0bcc7f6a0bd3',
   'ride-fare': '2f6ebd585d5b31ad22c624d78fc9977bb99b3eb8adabe8067e83138b38a56b05',
   'boda-income': 'e796d5d35000ede36e9a98bb78bc4352be38d222378bcc703b472e8fddd73ce5',
