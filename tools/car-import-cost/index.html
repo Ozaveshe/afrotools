@@ -77,6 +77,23 @@
 <link rel="stylesheet" href="/assets/css/design-system.min.css?v=54359a01">
 <link rel="stylesheet" href="/assets/css/top-level-page-ui-refresh.css?v=f9debbdd">
 <script src="/assets/js/lib/source-confidence.js?v=e7c3ebe4" defer></script>
+<script id="car-import-quote-navigation">
+(function () {
+  if (typeof window === 'undefined' || !window.addEventListener) return;
+  window.addEventListener('pageswap', function (event) {
+    if (!event.viewTransition || !event.activation || !event.activation.entry) return;
+    var destination = new URL(event.activation.entry.url, window.location.href);
+    if (destination.origin !== window.location.origin || destination.pathname !== '/tools/car-import-cost/botswana/') return;
+    var transition = event.viewTransition;
+    if (!transition.ready || typeof transition.ready.catch !== 'function' || typeof transition.skipTransition !== 'function') return;
+    transition.ready.catch(function (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      throw error;
+    });
+    transition.skipTransition();
+  });
+})();
+</script>
 <link rel="canonical" href="https://afrotools.com/tools/car-import-cost/">
 <link rel="alternate" hreflang="en" href="https://afrotools.com/tools/car-import-cost/">
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/tools/cout-importation-voiture/">

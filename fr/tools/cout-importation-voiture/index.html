@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js">
+<html lang="fr" data-chat-bundle="/assets/js/components/site-assistant.min.js">
 <head>
 <script src="/assets/js/analytics-bootstrap.js?v=03318ee7" data-loader-version="6259f1f1" async></script>
   <meta charset="UTF-8">
@@ -32,9 +32,26 @@
 <link rel="stylesheet" href="/assets/css/design-system.min.css?v=54359a01">
 <link rel="stylesheet" href="/assets/css/top-level-page-ui-refresh.css?v=f9debbdd">
 
+<script id="car-import-quote-navigation">
+(function () {
+  if (typeof window === 'undefined' || !window.addEventListener) return;
+  window.addEventListener('pageswap', function (event) {
+    if (!event.viewTransition || !event.activation || !event.activation.entry) return;
+    var destination = new URL(event.activation.entry.url, window.location.href);
+    if (destination.origin !== window.location.origin || destination.pathname !== '/tools/car-import-cost/botswana/') return;
+    var transition = event.viewTransition;
+    if (!transition.ready || typeof transition.ready.catch !== 'function' || typeof transition.skipTransition !== 'function') return;
+    transition.ready.catch(function (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      throw error;
+    });
+    transition.skipTransition();
+  });
+})();
+</script>
 <meta property="og:locale" content="fr_FR">
 <script type="application/ld+json" data-fr-transport-schema>{"@context":"https://schema.org","@type":"WebApplication","name":"Calculateur du coût d’importation d’un véhicule","url":"https://afrotools.com/fr/tools/cout-importation-voiture/","inLanguage":"fr","applicationCategory":"BusinessApplication","operatingSystem":"Web","image":"https://afrotools.com/assets/img/tools/car-import-cost.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="/assets/css/french-transport-parity.css?v=a46d6ab6">
+<link rel="stylesheet" href="/assets/css/french-transport-parity.css">
 <link rel="canonical" href="https://afrotools.com/fr/tools/cout-importation-voiture/">
 <link rel="alternate" hreflang="en" href="https://afrotools.com/tools/car-import-cost/">
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/tools/cout-importation-voiture/">
@@ -163,8 +180,8 @@
 
 <script src="/assets/js/components/related-tools.min.js?v=139af780" defer></script>
 <script src="/assets/js/lazy-analytics.js?v=6259f1f1" defer></script>
-<script src="/assets/js/lib/pdf-template.js?v=980345b6" defer></script>
-<script src="/assets/js/pages/french-transport-parity.js?v=e7b8d801" defer></script>
+<script src="/assets/js/lib/pdf-template.js" defer></script>
+<script src="/assets/js/pages/french-transport-parity.js" defer></script>
 
 </body>
 </html>

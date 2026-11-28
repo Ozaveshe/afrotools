@@ -70,3 +70,34 @@ test('route synchronization preserves the unmanaged exact fallback rules', () =>
     assert.ok(after.includes(rule.raw));
   }
 });
+
+test('only the native Botswana handoff skip is handled by its originating transition promise', () => {
+  const vm = require('node:vm');
+  const html = fs.readFileSync(path.join(root, base, 'index.html'), 'utf8');
+  const source = html.match(/<script id="car-import-quote-navigation">([\s\S]*?)<\/script>/)[1];
+  const listeners = {};
+  const window = { location: new URL('https://afrotools.com/tools/car-import-cost/'),
+    addEventListener: (name, handler) => { listeners[name] = handler; } };
+  vm.runInNewContext(source, { window, URL, DOMException });
+  assert.deepEqual(Object.keys(listeners), ['pageswap'], 'no global rejection or error filter');
+  function handlerFor(url) {
+    let caught;
+    let skipped = 0;
+    listeners.pageswap({ activation: { entry: { url } },
+      viewTransition: { ready: { catch: callback => { caught = callback; } }, skipTransition: () => { skipped++; } } });
+    return { caught, skipped };
+  }
+  const selected = handlerFor('https://afrotools.com/tools/car-import-cost/botswana/');
+  const handle = selected.caught;
+  assert.equal(selected.skipped, 1);
+  assert.equal(typeof handle, 'function');
+  assert.equal(handle(new DOMException('Transition was skipped', 'AbortError')), undefined);
+  assert.equal(handle(new DOMException('Other browser cancellation wording', 'AbortError')), undefined);
+  const applicationAbort = new Error('Transition was skipped');
+  applicationAbort.name = 'AbortError';
+  for (const error of [new Error('Transition was skipped'), applicationAbort,
+    new DOMException('Transition was skipped', 'InvalidStateError')]) assert.throws(() => handle(error), error);
+  assert.deepEqual(handlerFor('https://afrotools.com/tools/car-import-cost/kenya/'), { caught: undefined, skipped: 0 });
+  assert.deepEqual(handlerFor('https://example.com/tools/car-import-cost/botswana/'), { caught: undefined, skipped: 0 });
+  assert.doesNotThrow(() => listeners.pageswap({}));
+});
