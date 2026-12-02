@@ -441,6 +441,16 @@ function ownedControlContrastCss() {
   </style>\n`;
 }
 
+function tinCountryNavigation() {
+  const countries = require('../data/registry/countries.json');
+  const slugs = { CG: 'congo-brazzaville', CI: 'cote-d-ivoire', CV: 'cabo-verde', ST: 'sao-tome-and-principe' };
+  const links = countries.map(country => {
+    const slug = slugs[country.id] || country.routeSlug;
+    return `<li><a href="/sw/zana/mwongozo-tin/${esc(slug)}/">${esc(country.displayNames.sw)}</a></li>`;
+  });
+  return `<nav aria-labelledby="tin-country-heading"><h2 id="tin-country-heading">Chagua nchi ili kuona nyaraka na hatua za usajili</h2><ul>${links.join('')}</ul></nav>`;
+}
+
 function legalPage(contract) {
   const sourceOwner = contract.sourceOwner || 'scripts/build-sw-legal-government-insurance-parity.js';
   const categoryHub = contract.categoryHub || '/sw/nyumba-na-ardhi/';
@@ -470,7 +480,7 @@ ${contract.clearStaleOnInput ? `${ownedControlContrastCss()}  <script src="/asse
   <main class="mp-shell" data-sw-legal-property-app data-english-id="${esc(contract.englishId)}"${contract.contractManifest ? ` data-contract-manifest="${esc(contract.contractManifest)}"` : ''}>
     <nav class="mp-breadcrumb" aria-label="Mfuatano"><a href="/sw/">Mwanzo</a> / <a href="${esc(categoryHub)}">${esc(categoryLabel)}</a> / ${esc(contract.name)}</nav>
     <header class="mp-hero"><div><p class="mp-kicker">Mtiririko asilia wa Kiswahili · hufanya kazi ndani ya kivinjari</p><h1>${esc(contract.name)}</h1><p>${esc(contract.description)}</p></div>
-      <figure class="mp-artwork"><img src="/assets/img/tools/${esc(contract.englishId)}.webp" alt="Mchoro wa ${esc(contract.name)}" width="800" height="450"></figure></header>
+      <figure class="mp-artwork"><img src="/assets/img/tools/${esc(contract.englishId)}.webp" alt="Mchoro wa ${esc(contract.name)}" width="800" height="450"></figure></header>${contract.englishId === 'tin-guide' ? tinCountryNavigation() : ''}
     <section class="mp-grid"><article class="mp-card"><h2>Kamilisha mtiririko</h2>
       <form id="sw-gap-form" data-workflow-form novalidate><div class="mp-fields" data-fields><p>Inapakia mkataba wa njia…</p></div>
         <div class="mp-actions"><button type="submit" data-workflow-control>Endelea</button><button type="button" data-action="reset">Weka upya</button></div></form>
