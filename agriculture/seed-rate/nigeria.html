@@ -293,6 +293,17 @@
           <input class="f-input" id="inpSeedsHole" type="number" min="1" max="10" value="2">
         </div>
 
+        <div class="field" id="fldSeedPrice">
+          <label class="f-label-text" for="inpSeedPrice">Your local seed price per kg <span id="seedPriceCurrency"></span> <span class="f-label-hint">(optional)</span></label>
+          <input class="f-input" id="inpSeedPrice" type="number" min="0" step="any" inputmode="decimal" aria-describedby="seedPriceHelp">
+          <p class="f-label-hint" id="seedPriceHelp">Leave blank to use the undated planning default. Enter 0 for seed you receive free. Use the same seed type and weight basis as your quantity estimate.</p>
+        </div>
+        <div class="field" id="fldSeedPriceDate">
+          <label class="f-label-text" for="inpSeedPriceDate">Date of your local price <span class="f-label-hint">(optional)</span></label>
+          <input class="f-input" id="inpSeedPriceDate" type="date" disabled aria-describedby="seedPriceDateHelp">
+          <p class="f-label-hint" id="seedPriceDateHelp">Add the supplier quote date when you know it. A date is not required to estimate cost.</p>
+        </div>
+
         <!-- Calculate button -->
         <div class="field full">
           <p id="seedInputError" role="alert"></p>
@@ -325,10 +336,11 @@
         <div id="costSection">
           <div class="card-section-title">&#128176; Seed Cost Estimate (Nigeria)</div>
           <div class="cost-grid">
-            <div class="cost-card"><div class="cost-label">Certified Seed</div><div class="cost-value" id="rCostCert">--</div></div>
-            <div class="cost-card mid"><div class="cost-label">Farm-Saved (est.)</div><div class="cost-value" id="rCostSaved">--</div></div>
-            <div class="cost-card"><div class="cost-label">You Save</div><div class="cost-value" id="rSavings">--</div></div>
+            <div class="cost-card"><div class="cost-label" id="rCostPriceLabel">Seed used at planning price</div><div class="cost-value" id="rCostCert">--</div></div>
+            <div class="cost-card mid" id="rFarmSavedCard"><div class="cost-label">Farm-saved seed used (est.)</div><div class="cost-value" id="rCostSaved">--</div></div>
+            <div class="cost-card" id="rSavingsCard"><div class="cost-label">Estimated difference on seed used</div><div class="cost-value" id="rSavings">--</div></div>
           </div>
+          <p id="rWholeBagCost"></p>
           <p style="font-size:0.72rem;color:#64748b;text-align:center;margin-top:4px;" id="rCostNote"></p>
         </div>
 
@@ -527,9 +539,24 @@
 
     var override = (cropData.countryOverrides && cropData.countryOverrides[CC]) || {};
     var isVeg = cropData.propagation === 'vegetative';
+    $('inpSeedPrice').value = '';
+    $('inpSeedPriceDate').value = '';
+    $('inpSeedPriceDate').disabled = true;
+    $('fldSeedPrice').style.display = isVeg ? 'none' : '';
+    $('fldSeedPriceDate').style.display = isVeg ? 'none' : '';
+    $('seedPriceCurrency').textContent = '(' + CD.currency + ')';
+    var planningPrices = SD.seedPricing && SD.seedPricing[CC];
+    var planningPrice = planningPrices && planningPrices[cropId];
+    $('seedPriceHelp').textContent = (Number.isFinite(planningPrice)
+      ? 'Undated planning default: ' + CD.currencySymbol + fmtN(planningPrice, 2) + '/kg. Leave blank to use it, or enter your local price.'
+      : 'Enter your local price to add a cost estimate; no planning price is set for this crop.')
+      + ' Enter 0 for seed you receive free. Use the same seed type and weight basis as your quantity estimate.';
 
     // Show/hide seed-specific fields
-    var seedFields = ['fldQuality', 'fldRowSpacing', 'fldPlantSpacing', 'fldSeedsHole'];
+    var seedFields = ['fldQuality', 'fldSeedsHole'];
+    ['selConditions', 'selIntercrop', 'selMethod'].forEach(function (id) {
+      $(id).closest('.field').style.display = isVeg ? 'none' : '';
+    });
     seedFields.forEach(function (id) {
       var el = $(id);
       if (el) el.style.display = isVeg ? 'none' : '';
@@ -549,12 +576,11 @@
       methodSel.appendChild(o);
     });
 
-    if (!isVeg) {
-      // Pre-fill spacing
-      var spacing = override.spacing || cropData.defaultSpacing || {};
-      if (spacing.row_cm) $('inpRowSpacing').value = spacing.row_cm;
-      if (spacing.plant_cm && spacing.plant_cm !== 'continuous') $('inpPlantSpacing').value = spacing.plant_cm;
+    var spacing = override.spacing || cropData.defaultSpacing || {};
+    $('inpRowSpacing').value = spacing.row_cm || '';
+    $('inpPlantSpacing').value = spacing.plant_cm === 'continuous' ? '' : (spacing.plant_cm || '');
 
+    if (!isVeg) {
       // Pre-fill seeds per hole
       var sph = override.seedsPerHole || cropData.seedsPerHole || 1;
       $('inpSeedsHole').value = sph;
@@ -569,26 +595,37 @@
     $('resultsPanel').classList.remove('on');
     $('seedInputError').textContent = '';
   }
-  ['selCrop','selMethod','selQuality','selConditions','inpFarm','selIntercrop','inpRowSpacing','inpPlantSpacing','inpSeedsHole'].forEach(function (id) {
+  ['selCrop','selMethod','selQuality','selConditions','inpFarm','selIntercrop','inpRowSpacing','inpPlantSpacing','inpSeedsHole','inpSeedPrice','inpSeedPriceDate'].forEach(function (id) {
     $(id).addEventListener('input', invalidateSeedResult);
     $(id).addEventListener('change', invalidateSeedResult);
+  });
+  $('inpSeedPrice').addEventListener('input', function () {
+    var empty = this.value.trim() === '';
+    $('inpSeedPriceDate').disabled = empty;
+    if (empty) $('inpSeedPriceDate').value = '';
   });
   function optionalNumber(id) {
     return $(id).value.trim() === '' ? null : Number($(id).value);
   }
   window.calculate = function () {
     invalidateSeedResult();
+    if ($('inpSeedPrice').validity.badInput) {
+      $('seedInputError').textContent = 'Enter a number for your local seed price, or leave it blank for the planning default.';
+      return;
+    }
     var cropId = $('selCrop').value;
+    var vegetative = SD[cropId] && SD[cropId].propagation === 'vegetative';
     var inputs = {
       cropId: cropId,
       plantingMethod: $('selMethod').value,
       seedQuality: $('selQuality').value,
       fieldConditions: $('selConditions').value,
       farmSizeHa: Number($('inpFarm').value),
-      intercrop: $('selIntercrop').value,
+      intercrop: vegetative ? 'sole' : $('selIntercrop').value,
       rowSpacing_cm: optionalNumber('inpRowSpacing'),
       plantSpacing_cm: optionalNumber('inpPlantSpacing'),
-      seedsPerHole: optionalNumber('inpSeedsHole')
+      seedsPerHole: vegetative ? null : optionalNumber('inpSeedsHole'),
+      seedPricePerKg: vegetative ? null : optionalNumber('inpSeedPrice')
     };
 
     var r = ENG.calculate(inputs, SD, CC, CD);
@@ -619,6 +656,7 @@
     }
     $('rPopCard').style.display = r.targetPopHa ? '' : 'none';
     if (r.targetPopHa) {
+      document.querySelector('#rPopCard .rate-card-label').textContent = 'Plant population / ha';
       $('rPop').textContent = fmtN(r.targetPopHa, 0);
     }
 
@@ -626,10 +664,22 @@
     var hasCost = r.costCertified !== null;
     $('costSection').style.display = hasCost ? '' : 'none';
     if (hasCost) {
+      var userPrice = r.priceSource === 'user';
+      $('rCostPriceLabel').textContent = userPrice ? 'Seed used at your local price' : 'Seed used at planning price';
+      $('rFarmSavedCard').style.display = userPrice ? 'none' : '';
+      $('rSavingsCard').style.display = userPrice ? 'none' : '';
       $('rCostCert').textContent = fmtC(r.costCertified);
       $('rCostSaved').textContent = fmtC(r.costFarmSaved);
       $('rSavings').textContent = fmtC(r.costSavings);
-      $('rCostNote').textContent = 'Based on certified seed price: ' + r.currencySymbol + fmtN(r.pricePerKg, 0) + '/kg. Farm-saved ≈ 45% of certified price.';
+      var purchaseKg = r.numBags * r.bagSize_kg;
+      $('rWholeBagCost').textContent = purchaseKg > 0 && r.pricePerKg !== null && r.pricePerKg >= 0
+        ? 'If you buy whole bags at this unit price: ' + r.numBags + ' × ' + r.bagSize_kg + ' kg = ' + purchaseKg + ' kg, costing ' + fmtC(purchaseKg * r.pricePerKg) + '.'
+        : '';
+      var unitPrice = r.currencySymbol + fmtN(r.pricePerKg, 2) + '/kg';
+      var quoteDate = $('inpSeedPriceDate').value;
+      $('rCostNote').textContent = userPrice
+        ? 'Your local price: ' + unitPrice + (quoteDate ? '. Quote date entered by you: ' + quoteDate + '.' : '. Quote date not provided.') + ' Cost uses unrounded seed quantity and excludes transport and other charges unless included in your price.'
+        : 'Undated planning default: ' + unitPrice + '. This is not a current supplier quote or a subsidised programme price. Enter your local price above for your budget. Farm-saved comparison assumes 45% of the default; it is not an observed market saving.';
     }
 
     // Planting guide
@@ -700,24 +750,27 @@
     $('rTotal').textContent = fmtN(r.totalPlants, 0);
     $('rTotalLabel').textContent = 'Total ' + matLabel + ' for your farm';
 
-    if (r.materialWeight) {
+    if (r.materialWeight && r.materialWeight.unit === 'kg') {
       $('rBagsCard').style.display = '';
       $('rBags').textContent = fmtN(r.materialWeight.total, 0) + ' ' + r.materialWeight.unit;
-      $('rBagsLabel').textContent = 'Total material weight';
+      $('rBagsLabel').textContent = 'Area-based weight estimate';
     } else {
       $('rBagsCard').style.display = 'none';
     }
 
     $('rPopCard').style.display = '';
-    $('rPop').textContent = fmtN(r.spacingArea_m2, 1) + ' m²';
+    $('rPop').textContent = fmtN(r.spacingArea_m2, 4) + ' m²';
     document.querySelector('#rPopCard .rate-card-label').textContent = 'Area per plant';
 
     $('costSection').style.display = 'none';
     $('plantingGuide').style.display = 'none';
     $('vegGuide').style.display = '';
+    $('spacingDiagram').style.display = '';
+    buildSpacingDiagram(r.rowSpacing_cm, r.plantSpacing_cm);
     var il = $('vegInfoList');
     il.innerHTML = '';
     var vItems = [
+      ['Layout assumption', 'One planting unit per position on the full planted area; spacing is editable.'],
       ['Planting material', matLabel],
       ['Row spacing', r.rowSpacing_cm + ' cm'],
       ['Plant spacing', r.plantSpacing_cm + ' cm'],
@@ -725,7 +778,7 @@
       ['Total for ' + r.farmSizeHa + ' ha', fmtN(r.totalPlants, 0) + ' ' + matLabel]
     ];
     if (r.materialWeight && r.materialWeight.unit === 'kg') {
-      vItems.push(['Total weight needed', fmtN(r.materialWeight.total, 0) + ' kg']);
+      vItems.push(['Reference weight for this area', fmtN(r.materialWeight.total, 0) + ' kg']);
       vItems.push(['Weight per hectare', fmtN(r.materialWeight.perHa, 0) + ' kg/ha']);
     }
     vItems.forEach(function (item) {
@@ -737,7 +790,16 @@
     // Notes
     if (r.overrideNotes || r.notes) {
       $('notesBox').style.display = '';
-      $('notesBox').innerHTML = '<div class="info-box">&#128161; ' + (r.overrideNotes || r.notes) + '</div>';
+      var note = document.createElement('div');
+      note.className = 'info-box';
+      note.textContent = r.overrideNotes || r.notes;
+      if (r.spacingSource) {
+        var source = document.createElement('a');
+        source.href = r.spacingSource;
+        source.textContent = 'Ghana field study: default spacing';
+        note.append(' ', source);
+      }
+      $('notesBox').replaceChildren(note);
     } else {
       $('notesBox').style.display = 'none';
     }
