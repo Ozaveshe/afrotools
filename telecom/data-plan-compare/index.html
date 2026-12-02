@@ -291,6 +291,7 @@ details .faq-body{padding:1rem 1.25rem;font-size:.88rem;line-height:1.7;color:#4
           price: bundles[b].price,
           pricePerGB: gb > 0 ? bundles[b].price / gb : 0,
           code: bundles[b].code || '',
+          planNote: bundles[b].planNote,
           smsKeyword: bundles[b].smsKeyword,
           smsTo: bundles[b].smsTo,
           sourceUrl: bundles[b].sourceUrl,
@@ -404,6 +405,12 @@ details .faq-body{padding:1rem 1.25rem;font-size:.88rem;line-height:1.7;color:#4
       detail.appendChild(document.createTextNode(' · Checked ' + plan.reviewedAt));
       cells[1].appendChild(document.createElement('br'));
       cells[1].appendChild(detail);
+      if (plan.planNote) {
+        var note = document.createElement('small');
+        note.textContent = plan.planNote;
+        cells[1].appendChild(document.createElement('br'));
+        cells[1].appendChild(note);
+      }
     });
 
     // bind sort
