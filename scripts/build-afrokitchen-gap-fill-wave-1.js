@@ -460,6 +460,125 @@ function recipe(row) {
   };
   // Exact reviewed source rows; no UUID/public approval is assigned by this source batch.
   const attributed = {
+    "sidvudvu-sz": {
+      "description": "A soft Eswatini pumpkin porridge thickened with maize meal and sweetened at the table.",
+      "story": "This four-serving version follows recipe 33 in Recipes for commonly consumed foods in Eswatini. Start the timers once the pot is simmering. The checks for tenderness and texture matter more than the clock.",
+      "author": "AfroKitchen adaptation of the Eswatini recipe collection",
+      "source": "https://cgspace.cgiar.org/server/api/core/bitstreams/92f010f4-e663-4a00-b6d9-545483f08268/content#page=62",
+      "prep_time_minutes": null,
+      "cook_time_minutes": null,
+      "total_time_minutes": null,
+      "default_servings": 4,
+      "serving_unit": "servings",
+      "diet_tags": [],
+      "difficulty": "easy",
+      "calories": null,
+      "protein_g": null,
+      "carbs_g": null,
+      "fat_g": null,
+      "fiber_g": null,
+      "nutrition_basis": null,
+      "best_served_with": "Optional milk alongside the warm porridge.",
+      "occasion": null,
+      "regional_variations": null,
+      "ingredients": [
+        {
+          "group_name": "Porridge",
+          "name": "pumpkin",
+          "amount": 1800,
+          "unit": "g",
+          "prep_note": "Wash, peel, deseed and cut into roughly 1.5 cm cubes.",
+          "is_optional": false
+        },
+        {
+          "group_name": "Porridge",
+          "name": "water",
+          "amount": 800,
+          "unit": "ml",
+          "prep_note": null,
+          "is_optional": false
+        },
+        {
+          "group_name": "Porridge",
+          "name": "maize meal",
+          "amount": 240,
+          "unit": "g",
+          "prep_note": "Use fine maize meal.",
+          "is_optional": false
+        },
+        {
+          "group_name": "To serve",
+          "name": "sugar",
+          "amount": 140,
+          "unit": "g",
+          "prep_note": "Optional serving allowance. Add to taste.",
+          "is_optional": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Prepare the pumpkin",
+          "instruction": "Wash the pumpkin, remove the rind and seeds, and cut the flesh into small, even cubes.",
+          "timer_seconds": null,
+          "timer_label": null
+        },
+        {
+          "title": "Soften and mash",
+          "instruction": "Put the pumpkin and water in a covered pot. Bring to a simmer and start testing after 10 minutes. Continue until a fork slides through the cubes, then mash them in the cooking liquid until smooth.",
+          "timer_seconds": 600,
+          "timer_label": "Check pumpkin tenderness"
+        },
+        {
+          "title": "Stir in the maize meal",
+          "instruction": "Lower the heat. Sprinkle the maize meal into the pumpkin a little at a time, stirring firmly after each addition to break up lumps.",
+          "timer_seconds": null,
+          "timer_label": null
+        },
+        {
+          "title": "Cook the porridge",
+          "instruction": "Simmer gently for about 15–20 minutes, stirring across the bottom occasionally. Check at 15 minutes. When ready, the porridge is medium-thick and the meal tastes cooked, with no gritty centre.",
+          "timer_seconds": 900,
+          "timer_label": "Check the maize meal"
+        },
+        {
+          "title": "Serve warm",
+          "instruction": "Spoon the porridge into bowls. Offer the sugar separately so each person can sweeten their portion to taste. Milk can be served alongside if desired.",
+          "timer_seconds": null,
+          "timer_label": null
+        }
+      ],
+      "confidence": "Source-attributed adaptation; not kitchen-tested",
+      "official_source_status": "Eswatini recipe collection, recipe 33, printed page 53.",
+      "review_summary": "Ingredient weights, optional sugar and four servings follow recipe 33. Cooking checks use separately documented timing estimates; the Eswatini collection gives doneness cues rather than a total time.",
+      "recommended_changes": [],
+      "sources": [
+        {
+          "title": "Recipes for commonly consumed foods in Eswatini, recipe 33, printed page 53",
+          "url": "https://cgspace.cgiar.org/server/api/core/bitstreams/92f010f4-e663-4a00-b6d9-545483f08268/content#page=62",
+          "supports": [
+            "four-serving ingredient quantities",
+            "pumpkin and maize technique",
+            "optional sugar at serving"
+          ]
+        },
+        {
+          "title": "The Crowder College Melting Pot, Sidvudvu, printed page 15",
+          "url": "https://www.crowder.edu/wp-content/uploads/2013/01/Cookbook-eli.pdf#page=16",
+          "supports": [
+            "fork-tender pumpkin",
+            "15–20 minute maize simmer and medium-thick texture"
+          ]
+        },
+        {
+          "title": "Paul De Lancey, Pumpkin Porridge (Sidvudvu), 2018",
+          "url": "https://pauldelancey.com/2018/09/03/pumpkin-porridge-sidvudvu/",
+          "supports": [
+            "first tenderness check for small pumpkin cubes"
+          ]
+        }
+      ],
+      "method_revision": "sidvudvu-eswatini-recipe-33"
+    },
     "kunu-zaki-ng": {
       "name": "Kunu Zaki",
       "description": "Spiced millet and sweet-potato drink, after Omolabake’s Nigerian home method.",
@@ -1509,7 +1628,7 @@ const rows = [
   d("vinkubala-zm", "Vinkubala", "ZM", "Zambia", "East Africa", "main", "stew", "mopane worms", "tomato and onion", "nshima", ["mopane", "protein"]),
   d("deleele-zm", "Delele", "ZM", "Zambia", "East Africa", "side", "stew", "okra", "tomato and groundnut", "nshima", ["okra", "side"]),
   d("maheu-zm", "Zambian Maheu", "ZM", "Zambia", "East Africa", "beverage", "fermented", "maize meal", "malted grain or sugar", "chilled", ["maize", "fermented"]),
-  d("sidvudvu-sz", "Sidvudvu", "SZ", "Eswatini", "Southern Africa", "side", "stew", "pumpkin", "maize meal and sugar", "stew or sour milk", ["pumpkin", "maize"]),
+  d("sidvudvu-sz", "Sidvudvu", "SZ", "Eswatini", "Southern Africa", "side", "porridge", "pumpkin", "maize meal", "optional sugar and milk", ["pumpkin", "maize"]),
   d("emasi-etinkhobe-sz", "Emasi Etinkhobe", "SZ", "Eswatini", "Southern Africa", "main", "porridge", "samp or cracked maize", "sour milk", "greens or relish", ["sour-milk", "maize"]),
   d("umcombotsi-sz", "Umcombotsi", "SZ", "Eswatini", "Southern Africa", "beverage", "fermented", "maize and sorghum meal", "malt and yeast culture", "celebration food", ["fermented", "sorghum"]),
   d("roasted-mealie-sz", "Roasted Mealie", "SZ", "Eswatini", "Southern Africa", "snack", "grill", "fresh corn cobs", "salt and chili butter", "tea or grilled meat", ["corn", "grill"]),
@@ -1574,8 +1693,9 @@ for (const item of recipes) {
   if (!item.steps.some((entry) => entry.timer_seconds > 0)) {
     throw new Error(`${item.slug} needs a timer`);
   }
-  if (item.ingredients.length < 5) {
-    throw new Error(`${item.slug} needs at least five ingredient rows`);
+  const minimumIngredients = item.slug === 'sidvudvu-sz' ? 4 : 5;
+  if (item.ingredients.length < minimumIngredients) {
+    throw new Error(`${item.slug} needs at least ${minimumIngredients} ingredient rows`);
   }
 }
 

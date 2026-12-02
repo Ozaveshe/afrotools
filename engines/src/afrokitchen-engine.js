@@ -3616,6 +3616,125 @@ var AfroKitchenEngine = function() {
         ]
       }
     },
+    "sidvudvu-sz": {
+      "id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+      "revision": "sidvudvu-eswatini-recipe-33",
+      "fields": {
+        "description": "A soft Eswatini pumpkin porridge thickened with maize meal and sweetened at the table.",
+        "story": "This four-serving version follows recipe 33 in Recipes for commonly consumed foods in Eswatini. Start the timers once the pot is simmering. The checks for tenderness and texture matter more than the clock.",
+        "author": "AfroKitchen adaptation of the Eswatini recipe collection",
+        "source": "https://cgspace.cgiar.org/server/api/core/bitstreams/92f010f4-e663-4a00-b6d9-545483f08268/content#page=62",
+        "prep_time_minutes": null,
+        "cook_time_minutes": null,
+        "total_time_minutes": null,
+        "default_servings": 4,
+        "serving_unit": "servings",
+        "diet_tags": [],
+        "difficulty": "easy",
+        "calories": null,
+        "protein_g": null,
+        "carbs_g": null,
+        "fat_g": null,
+        "fiber_g": null,
+        "nutrition_basis": null,
+        "best_served_with": "Optional milk alongside the warm porridge.",
+        "occasion": null,
+        "regional_variations": null,
+        "ingredients": [
+          {
+            "id": "source-sidvudvu-sz-ingredient-1",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "sort_order": 10,
+            "group_name": "Porridge",
+            "name": "pumpkin",
+            "amount": 1800,
+            "unit": "g",
+            "prep_note": "Wash, peel, deseed and cut into roughly 1.5 cm cubes.",
+            "is_optional": false
+          },
+          {
+            "id": "source-sidvudvu-sz-ingredient-2",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "sort_order": 20,
+            "group_name": "Porridge",
+            "name": "water",
+            "amount": 800,
+            "unit": "ml",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "source-sidvudvu-sz-ingredient-3",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "sort_order": 30,
+            "group_name": "Porridge",
+            "name": "maize meal",
+            "amount": 240,
+            "unit": "g",
+            "prep_note": "Use fine maize meal.",
+            "is_optional": false
+          },
+          {
+            "id": "source-sidvudvu-sz-ingredient-4",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "sort_order": 40,
+            "group_name": "To serve",
+            "name": "sugar",
+            "amount": 140,
+            "unit": "g",
+            "prep_note": "Optional serving allowance. Add to taste.",
+            "is_optional": true
+          }
+        ],
+        "steps": [
+          {
+            "id": "source-sidvudvu-sz-step-1",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "step_number": 1,
+            "title": "Prepare the pumpkin",
+            "instruction": "Wash the pumpkin, remove the rind and seeds, and cut the flesh into small, even cubes.",
+            "timer_seconds": null,
+            "timer_label": null
+          },
+          {
+            "id": "source-sidvudvu-sz-step-2",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "step_number": 2,
+            "title": "Soften and mash",
+            "instruction": "Put the pumpkin and water in a covered pot. Bring to a simmer and start testing after 10 minutes. Continue until a fork slides through the cubes, then mash them in the cooking liquid until smooth.",
+            "timer_seconds": 600,
+            "timer_label": "Check pumpkin tenderness"
+          },
+          {
+            "id": "source-sidvudvu-sz-step-3",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "step_number": 3,
+            "title": "Stir in the maize meal",
+            "instruction": "Lower the heat. Sprinkle the maize meal into the pumpkin a little at a time, stirring firmly after each addition to break up lumps.",
+            "timer_seconds": null,
+            "timer_label": null
+          },
+          {
+            "id": "source-sidvudvu-sz-step-4",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "step_number": 4,
+            "title": "Cook the porridge",
+            "instruction": "Simmer gently for about 15–20 minutes, stirring across the bottom occasionally. Check at 15 minutes. When ready, the porridge is medium-thick and the meal tastes cooked, with no gritty centre.",
+            "timer_seconds": 900,
+            "timer_label": "Check the maize meal"
+          },
+          {
+            "id": "source-sidvudvu-sz-step-5",
+            "recipe_id": "f393c6c7-b185-4551-8252-df1bfad6accc",
+            "step_number": 5,
+            "title": "Serve warm",
+            "instruction": "Spoon the porridge into bowls. Offer the sugar separately so each person can sweeten their portion to taste. Milk can be served alongside if desired.",
+            "timer_seconds": null,
+            "timer_label": null
+          }
+        ]
+      }
+    },
     "mchemsho-tz": {
       "id": "4caf4ed6-13ec-4fbb-8039-ce51a4201cfe",
       "revision": "mchemsho-tatedo-indexed-beef-batch-20261018-v1",
