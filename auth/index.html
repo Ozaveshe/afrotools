@@ -253,6 +253,8 @@
     var intent = params.get('intent') || '';
     var isProIntent = intent.indexOf('pro') === 0;
     var mode = normalizeMode(params.get('mode') || (intent === 'api-key' || isProIntent ? 'signup' : 'login'));
+    var navigationVersion = 0;
+    var resetRequestVersion = 0;
 
     document.getElementById('loginNext').value = next;
     document.getElementById('signupNext').value = next;
@@ -329,7 +331,7 @@
       });
     });
     window.addEventListener('popstate', function(){
-      setMode(new URLSearchParams(window.location.search).get('mode'), true);
+      setMode(new URLSearchParams(window.location.search).get('mode'), true, true);
     });
 
     function continueAfterLogin(method, destination) {
@@ -419,17 +421,21 @@
 
     document.getElementById('resetForm').addEventListener('submit', async function(evt){
       evt.preventDefault();
+      var requestVersion = ++resetRequestVersion;
+      var requestNavigation = navigationVersion;
       var email = document.getElementById('resetEmail').value.trim();
       if (!email) return setStatus('Enter your email address.', true);
       setStatus('Sending reset link...');
       try {
         var supa = await getSupabaseClient();
+        if (!isCurrentResetRequest(requestVersion, requestNavigation)) return;
         var resetRedirect = window.location.origin + '/auth/?mode=login&next=' + encodeURIComponent(next);
         var result = await supa.auth.resetPasswordForEmail(email, { redirectTo: resetRedirect });
+        if (!isCurrentResetRequest(requestVersion, requestNavigation)) return;
         if (result.error) throw result.error;
         setStatus('Password reset email sent. Check your inbox.', false, true);
       } catch (err) {
-        setStatus(err.message || 'Could not send reset email. Try again.', true);
+        if (isCurrentResetRequest(requestVersion, requestNavigation)) setStatus(err.message || 'Could not send reset email. Try again.', true);
       }
     });
 
@@ -477,8 +483,17 @@
       el.addEventListener('input', function(){ syncApiEmail(el.value); });
     });
 
-    function setMode(value, replace){
+    function isCurrentResetRequest(requestVersion, requestNavigation){
+      return mode === 'reset' && requestVersion === resetRequestVersion && requestNavigation === navigationVersion;
+    }
+
+    function setMode(value, replace, restoreFocus){
       mode = normalizeMode(value);
+      var navigating = !replace || restoreFocus === true;
+      if (navigating) {
+        navigationVersion++;
+        setStatus('');
+      }
       document.querySelectorAll('[data-mode-panel]').forEach(function(panel){
         panel.hidden = panel.getAttribute('data-mode-panel') !== mode;
       });
@@ -495,7 +510,7 @@
       if (replace) history.replaceState(null, '', url);
       else history.pushState(null, '', url);
       var first = document.querySelector('[data-mode-panel="' + mode + '"] input:not([type="hidden"])');
-      if (first && !replace) first.focus();
+      if (first && navigating) first.focus();
     }
 
     function normalizeMode(value){
