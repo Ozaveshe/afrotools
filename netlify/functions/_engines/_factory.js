@@ -101,6 +101,7 @@ function createEngine(config) {
 
       // Calculate social security deductions
       let totalSS = 0;
+      let deductibleSS = 0;
       const deductions = {};
       for (const ss of socialSecurity) {
         if (opts[ss.key] === false) { deductions[ss.key] = 0; continue; }
@@ -110,10 +111,11 @@ function createEngine(config) {
         if (isMonthly) amt *= 12;
         deductions[ss.key] = Math.round(amt);
         totalSS += amt;
+        if (ss.taxDeductible !== false) deductibleSS += amt;
       }
 
       // Calculate taxable income
-      const taxable = Math.max(0, ssDeductibleFromTaxable ? grossAnnual - totalSS : grossAnnual);
+      const taxable = Math.max(0, ssDeductibleFromTaxable ? grossAnnual - deductibleSS : grossAnnual);
       const periodTaxable = Math.max(0, (isMonthly ? taxable / 12 : taxable) - taxFreeAllowance);
       const calcAmount = taxableRoundingStep
         ? Math.floor(periodTaxable / taxableRoundingStep) * taxableRoundingStep
