@@ -84,8 +84,8 @@
     'farm-payroll-calculator': function (values) {
       var total = values.workers * values.dailyWage * values.days;
       return 'Estimate: gross cash wages ' + money(values.currency, total) + ' for '
-        + number(values.workers, 0) + ' workers across ' + number(values.days, 0)
-        + ' workdays. Add overtime, allowances, statutory deductions and employer contributions required locally.';
+        + number(values.workers, 0) + (values.workers === 1 ? ' worker across ' : ' workers across ') + values.days
+        + (values.days === 1 ? ' workday' : ' workdays') + ' per worker at ' + money(values.currency, values.dailyWage) + ' per day. Add overtime, allowances, statutory deductions and employer contributions required locally.';
     },
     'livestock-feed-calculator': function (values) {
       var kg = values.animals * values.kgPerDay * values.days;
@@ -153,6 +153,9 @@
   }
 
   function validate(form, values) {
+    if ('workers' in values && !Number.isSafeInteger(values.workers)) {
+      return 'Enter a whole number of workers.';
+    }
     if (!form.checkValidity()) return 'Complete every field with a value inside the stated range.';
     var numeric = Object.keys(values).filter(function (key) { return typeof values[key] === 'number'; });
     if (numeric.some(function (key) { return !Number.isFinite(values[key]); })) return 'Complete every field with a valid number.';
