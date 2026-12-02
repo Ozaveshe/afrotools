@@ -315,7 +315,7 @@ function htmlPage(row, rows) {
     ? `/tools/fuel-tracker/?market=${fuelMarket}#fuel-finder`
     : `/tools/fuel-tracker/?country=${encodeURIComponent(row.code)}#fuel-finder`;
   const compareHref = '#related-countries';
-  const generatorHref = '/tools/backup-power-costs/';
+  const generatorHref = '#generator-estimate';
   const ogImage = ogImageFor(slug);
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -476,6 +476,10 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
     .fuel-price-row { grid-template-columns: 1fr; }
     .fuel-btn { width: 100%; }
   }
+  #fuel-generator-planner { margin-top: 1rem; padding: 1rem; border: 1px solid #a2b2a6; border-radius: 8px; min-width: 0; }
+  #fuel-generator-planner label { display: inline-grid; gap: .25rem; margin: .4rem .75rem .4rem 0; }
+  #fuel-generator-planner input, #fuel-generator-planner select { font: inherit; padding: .4rem; width: 9rem; max-width: 100%; }
+  #fg-result { display: block; margin-top: .6rem; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -527,6 +531,17 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
       <div class="fuel-panel"><strong>Fuel used</strong><span>${formatNumber(estimate.litresPerMonth)} litres/month</span><p>Assumes 1.5 litres per hour.</p></div>
       <div class="fuel-panel"><strong>${regionalReference ? 'Historical national price basis' : 'Price basis'}</strong><span>${escapeHtml(priceLocal(row, 'petrol'))}</span><p>Use local pump prices for final decisions.</p></div>
     </div>
+    <fieldset id="fuel-generator-planner" hidden data-currency="${escapeHtml(row.currency)}">
+      <legend>Adjust the monthly fuel budget</legend>
+      <label>Fuel <select id="fg-product">${['petrol','diesel'].map(fuel => `<option value="${fuel}" data-price="${Number.isFinite(row[fuel]?.price) && row[fuel].price > 0 ? row[fuel].price : ''}">${fuel === 'petrol' ? 'Petrol' : 'Diesel'}</option>`).join('')}</select></label>
+      <label>Fuel use (litres per hour) <input id="fg-use" type="number" step="any" min="0.001" value="1.5" required></label>
+      <label>Hours per day <input id="fg-hours" type="number" min="0.01" max="24" step="any" value="8" required></label>
+      <label>Days per month <input id="fg-days" type="number" min="1" max="31" step="1" value="26" required></label>
+      <label>Local quote (${escapeHtml(row.currency)}/L, optional) <input id="fg-price" type="number" min="0.001" step="any"></label>
+      ${['petrol','diesel'].map(fuel => `<p data-fg-source="${fuel}" hidden>${fuel === 'petrol' ? 'Petrol' : 'Diesel'} reference: ${escapeHtml(priceLocal(row, fuel))}. ${sourceLine(row, fuel, 'en', formatDate, escapeHtml)}</p>`).join('')}
+      <output id="fg-result" role="status"></output>
+    </fieldset>
+    <p><a href="/tools/backup-power-costs/">Compare generator, battery and solar costs</a></p>
   </section>
   <section class="fuel-section" aria-labelledby="country-context">
     <h2 id="country-context">How to use these ${escapeHtml(row.name)} fuel prices</h2>
@@ -537,7 +552,7 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
   <section class="fuel-section" aria-labelledby="related-tools">
     <h2 id="related-tools">Plan fuel, transport, and backup power</h2>
     <div class="fuel-links">
-      <a class="fuel-link-card" href="/tools/backup-power-costs/">Generator fuel calculator<span>Enter your local price and measured fuel use.</span></a>
+      <a class="fuel-link-card" href="${generatorHref}">Generator fuel calculator<span>Enter your local price and measured fuel use.</span></a>
       <a class="fuel-link-card" href="/tools/route-fares/">Route fares<span>Check transport costs affected by fuel.</span></a>
       <a class="fuel-link-card" href="${fuelFinderHref}">Find a supported fuel reference<span>Check market coverage and dates, or enter your own price.</span></a>
       <a class="fuel-link-card" href="/tools/solar-roi/">Solar ROI calculator<span>Compare solar payback against generator fuel spend.</span></a>
@@ -590,6 +605,7 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
   } catch (err) {}
 })();
 </script>
+<script src="/assets/js/pages/fuel-country-generator-budget.js" defer></script>
 <script src="/assets/js/components/navbar.min.js?v=17467034" defer></script>
 <script src="/assets/js/components/footer.min.js?v=5d66142b" defer></script>
 </body>
