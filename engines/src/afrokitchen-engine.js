@@ -1770,7 +1770,61 @@ var AfroKitchenEngine = function() {
   }
   // Four finite source-attributed display methods. These do not authorize publication
   // or write canonical recipe data. Shared by browser, static/index owners and API.
+  function jarretBeefShinMethod() {
+    const recipeId = 'efd415b0-9d1f-48ca-b676-ba1fd3cbec32';
+    const ingredients = [
+      [1500, 'g', 'bone-in beef shin', 'thick cross-cut steaks'],
+      [1, 'tsp', 'fine salt', null],
+      [1, 'tsp', 'ground black pepper', null],
+      [2, 'tbsp', 'vegetable oil', null],
+      [2, 'large', 'onions', 'sliced'],
+      [4, 'cloves', 'garlic', 'finely chopped'],
+      [40, 'g', 'fresh ginger', 'grated'],
+      [4, 'whole', 'ripe tomatoes', 'finely chopped'],
+      [250, 'ml', 'beef stock', null],
+      [500, 'ml', 'water', 'plus a splash if the pot runs low'],
+      [2, 'leaves', 'bay', null],
+      [2, 'whole', 'green chillies', 'pierced, left whole'],
+      [4, 'whole', 'carrots', 'cut into large pieces'],
+      [1, 'medium', 'sweet potato', 'peeled and cut into chunks'],
+      [2, 'whole', 'aubergines', 'cut into large pieces'],
+      [2, 'whole', 'leeks', 'washed and cut into short lengths']
+    ];
+    const steps = [
+      ['Brown the shin', 'Pat the beef dry and season with the salt and pepper. Heat the oil in a heavy lidded pot over medium-high heat. Brown the steaks on both faces, in batches if they overlap, then lift them onto a plate.'],
+      ['Cook down the tomatoes', 'Lower the heat to medium. Stir the onions in the beef drippings until soft, about 8â€“10 minutes. Add the garlic and ginger for a minute, then stir in the tomatoes. Cook until the juices thicken and a spoon leaves a trail across the base.'],
+      ['Braise gently', 'Scrape the browned bits loose with the stock. Return the beef and its juices to the pot and add the water, bay and chillies. Bring to a simmer, cover and turn the heat down until only an occasional bubble breaks the surface. Cook for about 2 hours, turning the beef occasionally. Add a little hot water if the bottom starts to dry out.', 7200],
+      ['Stagger the vegetables', 'Nestle the carrots in the broth. After about 30 minutes, add the sweet potato and cook for another 20 minutes. Add the aubergines and leeks, cover again and simmer until the vegetables are tender, about 20â€“30 minutes.'],
+      ['Check the meat and serve', 'A fork should twist easily in the shin and the meat should loosen from the bone. If it resists, lift out any soft vegetables and keep simmering the beef, checking every 15 minutes. Discard the bay, chillies and bones. Return the meat in chunks with the vegetables and ladle the broth over each portion.']
+    ];
+    return {
+      id: recipeId,
+      revision: 'jarret-food-with-george-20261202',
+      fields: {
+        description: 'Bone-in beef shin braised in tomato and ginger broth with carrots, sweet potato, aubergines and leeks.',
+        author: 'AfroKitchen adaptation of Food with George',
+        source: 'https://foodwithgeorge.theclubb.co/recipe/chadian-jarret-de-buf',
+        story: 'This four-serving version follows Food with Georgeâ€™s Chad episode. The vegetables go in at different times so the leeks can soften without the sweet potato disappearing into the broth.',
+        best_served_with: 'Boule or steamed rice', default_servings: 4, serving_unit: 'servings', yield_status: 'recorded',
+        prep_time_minutes: 25, cook_time_minutes: 230, total_time_minutes: 255,
+        ethnic_group: null, regional_variations: null, occasion: null, chef_notes: null,
+        calories: null, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, diet_tags: [],
+        image_url: '/assets/img/kitchen/jarret-boeuf-td.webp', image_alt: 'Serving illustration of Jarret de Boeuf.',
+        ingredients: ingredients.map(([amount, unit, name, prep_note], index) => ({
+          id: 'source-jarret-ingredient-' + (index + 1), recipe_id: recipeId,
+          sort_order: (index + 1) * 10, amount, unit, name, prep_note, is_optional: false
+        })),
+        steps: steps.map(([title, instruction, timer], index) => ({
+          id: 'source-jarret-step-' + (index + 1), recipe_id: recipeId,
+          step_number: index + 1, title, instruction, timer_seconds: timer || null,
+          timer_label: timer ? 'Check the beef and add the carrots' : null
+        }))
+      }
+    };
+  }
+
   var attributedMethods = {
+    "jarret-boeuf-td": jarretBeefShinMethod(),
     "mandazi-tanzania-tz": {
       "id": "7b24d43e-e00f-47fe-8943-0dbf74b81bc0",
       "revision": "mandazi-malaquias-20171122-v1",
@@ -4301,6 +4355,7 @@ var AfroKitchenEngine = function() {
     return Object.assign({}, seed, { is_published: true, is_verified: true, reviews: [], avg_rating: null, review_count: 0 });
   }
   return {
+    jarretBeefShinMethod: jarretBeefShinMethod,
     projectAttributedRecipe: projectAttributedRecipe,
     isAttributedRecipe: isAttributedRecipe,
     isAttributedTarget: isAttributedTarget,

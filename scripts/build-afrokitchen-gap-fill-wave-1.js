@@ -459,6 +459,21 @@ function recipe(row) {
     steps: stepsFor(row).map((item, index) => ({ step_number: index + 1, ...item }))
   };
   // Exact reviewed source rows; no UUID/public approval is assigned by this source batch.
+  if (row.slug === 'jarret-boeuf-td') {
+    const method = require('../engines/src/afrokitchen-engine').jarretBeefShinMethod();
+    const fields = method.fields;
+    return Object.assign(result, fields, {
+      method_revision: method.revision,
+      ingredients: fields.ingredients.map(({id, recipe_id, ...ingredient}) => ingredient),
+      steps: fields.steps.map(({id, recipe_id, ...step}) => step),
+      sources: [
+        {title: 'Food with George: Jarret de Bœuf, Chad', url: fields.source, supports: ['ingredient amounts, servings and method']},
+        {title: 'Amina Savoura: Jarret de boeuf en daube (Dou-Louf)', url: 'https://www.afrik.com/jarret-de-boeuf-en-daube-dou-louf', supports: ['regional context for gently cooked beef and vegetables']}
+      ],
+      official_source_status: 'Attributed recipe adaptation', recommended_changes: [],
+      review_summary: 'Four-serving tomato and ginger variation.', confidence: 'Source-attributed, not kitchen-tested'
+    });
+  }
   const attributed = {
     "kunu-zaki-ng": {
       "name": "Kunu Zaki",
@@ -1527,7 +1542,7 @@ const rows = [
   d("sonhos-banana-st", "Sonhos de Banana", "ST", "São Tomé and Príncipe", "West Africa", "dessert", "snack", "ripe banana and flour", "cinnamon sugar", "coffee or tea", ["banana", "fritter"]),
   d("ponche-coco-st", "Ponche de Coco", "ST", "São Tomé and Príncipe", "West Africa", "beverage", "beverage", "coconut milk", "lime, vanilla, and sugar", "chilled", ["coconut", "drink"]),
   d("kisser-td", "Kisser", "TD", "Chad", "Central Africa", "bread", "bread", "sorghum flour", "fermented batter", "stew or honey", ["sorghum", "flatbread"]),
-  d("jarret-boeuf-td", "Jarret de Boeuf", "TD", "Chad", "Central Africa", "main", "stew", "beef shank", "tomato and garlic", "boule or rice", ["beef", "stew"]),
+  d("jarret-boeuf-td", "Jarret de Boeuf", "TD", "Chad", "Central Africa", "main", "stew", "beef shank", "tomato and ginger broth", "boule or rice", ["beef", "stew"]),
   d("fangasou-td", "Fangasou", "TD", "Chad", "Central Africa", "snack", "snack", "millet flour", "spice and onion", "pepper sauce", ["millet", "snack"]),
   d("jus-tamarin-td", "Chadian Tamarind Juice", "TD", "Chad", "Central Africa", "beverage", "beverage", "tamarind pulp", "ginger and sugar", "cold", ["tamarind", "drink"]),
   d("cassava-leaves-sl", "Cassava Leaves", "SL", "Sierra Leone", "West Africa", "stew", "leaf", "cassava leaves", "peanut and smoked fish", "rice", ["cassava-leaves", "stew"]),
