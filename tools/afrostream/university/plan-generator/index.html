@@ -285,6 +285,29 @@ var TOOL_HREFS = {
   'CreatorPricing':  '/tools/creator-pricing/'
 };
 
+var FORMAT_STEPS = {
+  gaming: 'Capture one gameplay decision, then narrate what you tried and what changed.',
+  commentary: 'Outline one argument, cite the source and record a response to a likely objection.',
+  education: 'Teach one task from start to finish and ask a learner to try it from your instructions.',
+  music: 'Record a short performance of music you can share and check the balance between voice and instruments.',
+  lifestyle: 'Film one routine in three shots and explain one choice that made it easier.',
+  sports: 'Demonstrate one drill you know using a wide shot and a close-up, then explain its purpose.'
+};
+var PLATFORM_STEPS = {
+  youtube: 'Test a descriptive YouTube title and thumbnail on a small screen before publishing.',
+  tiktok: 'Preview a vertical TikTok draft with sound muted and check that the first caption explains the clip.',
+  twitch: 'Prepare a Twitch stream title, category and opening segment, then rehearse the transition into chat.',
+  kick: 'Choose a Kick category, set a stream time and rehearse your opening segment before going live.',
+  instagram: 'Preview your Reel in the Instagram feed and check that the cover crop and captions remain readable.'
+};
+var STAGE_STEPS = {
+  explorer: 'Show your first draft to one viewer and ask what they understood before planning the next one.',
+  starter: 'Compare your last three posts and choose one repeatable format for next month.',
+  consistent: 'Compare retention or comments on two repeatable formats and schedule another test of the stronger one.',
+  'early-monetizer': 'Log time, costs and money received for one paid project to decide whether to repeat it.',
+  'commercially-ready': 'Write a one-page case study using actual results and specify deliverables and usage terms for your next proposal.'
+};
+
 var generatedPlanText = '';
 
 function generatePlan() {
@@ -319,8 +342,13 @@ function generatePlan() {
     var habits = w.habits.slice();
     if (i === 0) habits.push(DEVICE_STEPS[device]);
     if (i === 1) habits.push(BUDGET_STEPS[budget]);
+    if (i === 2) habits.push(FORMAT_STEPS[type], PLATFORM_STEPS[platform]);
+    if (i === 3) habits.push(STAGE_STEPS[stage]);
     var weeklyTarget = target.posts + ' + ' + target.repurpose + ' repurposed';
-    var toolLine = i === 0 ? tools.slice(0, 2).join(', ') : tools.slice(1).join(', ');
+    var weekTools = i === 0 ? tools.slice(0, 2) : tools.slice(1);
+    var toolLine = weekTools.map(function(name) {
+      return '<a href="' + TOOL_HREFS[name] + '">' + (name === 'CreatorKit' ? 'Creator Rate Card Builder' : name) + '</a>';
+    }).join(', ');
     var html = '<div class="su-plan-week">'
       + '<div class="su-plan-week-head"><span class="su-plan-week-num">Week ' + (i+1) + '</span><span class="su-plan-week-focus">' + w.focus + '</span></div>'
       + '<div class="su-plan-week-body">'
@@ -335,7 +363,9 @@ function generatePlan() {
     planLines.push('--- WEEK ' + (i+1) + ': ' + w.focus + ' ---');
     planLines.push('Habits: ' + habits.join(' | '));
     planLines.push('Target: ' + weeklyTarget);
-    planLines.push('Tools: ' + toolLine);
+    planLines.push('Tools: ' + weekTools.map(function(name) {
+      return (name === 'CreatorKit' ? 'Creator Rate Card Builder' : name) + ' — ' + new URL(TOOL_HREFS[name], location.href).href;
+    }).join(', '));
     planLines.push('Read: ' + w.lesson.title + ' — ' + new URL(w.lesson.href, location.href).href);
     planLines.push('Milestone: ' + w.milestone);
     planLines.push('');
