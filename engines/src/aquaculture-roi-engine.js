@@ -26,9 +26,13 @@
         error: "Data not found for " + a + "/" + n
       };
     }
+    var laborDays = r.laborDays == null ? i.labor_days_cycle : Number(r.laborDays);
+    if (r.laborDays === '' || !Number.isInteger(laborDays) || laborDays < 0) {
+      return { error: "Enter zero or a positive whole number of labor days." };
+    }
     var l = i.symbol, c = function(e) {
       return "tarpaulin_tank" === e.system ? e.pondArea / 200 : e.pondArea;
-    }(r), u = s.stockingDensity[r.system] || s.stockingDensity.earthen_pond, g = "low" === r.densityLevel ? u.low : "high" === r.densityLevel ? u.high : u.medium, f = Math.round(c * g), p = "good" === r.managementLevel ? s.survivalRate_pct.good / 100 : "poor" === r.managementLevel ? s.survivalRate_pct.poor / 100 : s.survivalRate_pct.average / 100, d = Math.round(f * p), v = "min" === r.targetSizeLevel ? s.marketSize_kg.min : "premium" === r.targetSizeLevel ? s.marketSize_kg.premium : s.marketSize_kg.typical, h = t(d * v), _ = r.cyclesPerYear || 1, m = t(h * _), y = "good" === r.managementLevel ? s.feedConversionRatio.good : "poor" === r.managementLevel ? s.feedConversionRatio.poor : s.feedConversionRatio.average, C = t(h * y), P = r.feedType || "local_float", b = i.feed_per_kg[P] || i.feed_per_kg.local_float, k = t(C * b), w = Math.ceil(C / 25), M = i.fingerling[n] || i.fingerling[Object.keys(i.fingerling)[0]] || 0, L = t(f * M), R = t((r.laborDays || i.labor_days_cycle) * i.labor_per_day * (1 - (r.familyLaborPct || 0) / 100 * .5)), K = t((i.electricity_monthly || 0) * (r.growPeriodMonths / 1)), S = t((i.water_monthly || 0) * r.growPeriodMonths), I = i.medications_cycle || 0, A = t(h * (i.transport_per_kg || 0)), x = k + L + R + K + S + I + A, z = function(e, r) {
+    }(r), u = s.stockingDensity[r.system] || s.stockingDensity.earthen_pond, g = "low" === r.densityLevel ? u.low : "high" === r.densityLevel ? u.high : u.medium, f = Math.round(c * g), p = "good" === r.managementLevel ? s.survivalRate_pct.good / 100 : "poor" === r.managementLevel ? s.survivalRate_pct.poor / 100 : s.survivalRate_pct.average / 100, d = Math.round(f * p), v = "min" === r.targetSizeLevel ? s.marketSize_kg.min : "premium" === r.targetSizeLevel ? s.marketSize_kg.premium : s.marketSize_kg.typical, h = t(d * v), _ = r.cyclesPerYear || 1, m = t(h * _), y = "good" === r.managementLevel ? s.feedConversionRatio.good : "poor" === r.managementLevel ? s.feedConversionRatio.poor : s.feedConversionRatio.average, C = t(h * y), P = r.feedType || "local_float", b = i.feed_per_kg[P] || i.feed_per_kg.local_float, k = t(C * b), w = Math.ceil(C / 25), M = i.fingerling[n] || i.fingerling[Object.keys(i.fingerling)[0]] || 0, L = t(f * M), R = t(laborDays * i.labor_per_day * (1 - (r.familyLaborPct || 0) / 100 * .5)), K = t((i.electricity_monthly || 0) * (r.growPeriodMonths / 1)), S = t((i.water_monthly || 0) * r.growPeriodMonths), I = i.medications_cycle || 0, A = t(h * (i.transport_per_kg || 0)), x = k + L + R + K + S + I + A, z = function(e, r) {
       var t = e.system, o = e.pondArea;
       if (e.hasExistingInfra) {
         return 0;
@@ -38,17 +42,21 @@
         var n = "earthen_pond" === t ? "earthen_pond_m2" : "concrete_tank_m2";
         a = o * (r.infrastructure[n] || 0);
       } else if ("tarpaulin_tank" === t) {
-        var i = r.infrastructure.tarpaulin_1000L || 0, s = r.infrastructure.tarpaulin_5000L || 0, l = o % 5e3;
-        a = Math.ceil(o / 5e3) * s, l > 0 && l <= 1e3 ? a += i : l > 1e3 && (a += Math.ceil(l / 1e3) * i);
+        var smallTankPrice = r.infrastructure.tarpaulin_1000L;
+        var largeTankPrice = r.infrastructure.tarpaulin_5000L;
+        var fullTanks = Math.floor(o / 5000);
+        var remainingSmallTanks = Math.ceil((o % 5000) / 1000);
+        a = fullTanks * Math.min(largeTankPrice, 5 * smallTankPrice)
+          + Math.min(largeTankPrice, remainingSmallTanks * smallTankPrice);
       } else {
         "cage" === t && (a = o * (r.infrastructure.earthen_pond_m2 || 0) * .4);
       }
       return a + (r.infrastructure.pump || 0) + (r.infrastructure.aerator || 0) + (e.needsBorehole && r.infrastructure.borehole || 0) + (r.infrastructure.nets_scales || 0);
     }(r, i), D = t(z / 10), E = t(x + D), F = function(e, r, t) {
       return "smoked" === r ? e + "_smoked" : "dried" === r ? e + "_dried" : "fillet" === r ? e + "_fillet" : "live" === t ? e + "_live" : e + "_fresh";
-    }(n, r.processingLevel, r.sellingMethod), O = i.selling_per_kg[F] || i.selling_per_kg[n + "_fresh"] || i.selling_per_kg[n + "_live"] || Object.values(i.selling_per_kg)[0], T = t(h * O), j = 0;
-    r.processingLevel && "none" !== r.processingLevel && (j = t(T * ((i.processing_cost_pct || 10) / 100)));
-    var q = t(T - j), B = t(q - E), H = t(B * _), N = z > 0 ? t(H / z * 100) : null, W = H > 0 ? t(z / H * 12) : null, Y = h > 0 ? t(E / h) : 0, G = h > 0 ? t(E / h) : 0, J = q > 0 ? t(B / q * 100) : 0, Q = [ {
+    }(n, r.processingLevel, r.sellingMethod), O = i.selling_per_kg[F] || i.selling_per_kg[n + "_fresh"] || i.selling_per_kg[n + "_live"] || Object.values(i.selling_per_kg)[0], T = t(h * O), processingFraction = r.processingLevel && r.processingLevel !== "none" ? (i.processing_cost_pct || 10) / 100 : 0;
+    var j = t(T * processingFraction);
+    var q = t(T - j), B = t(q - E), H = t(B * _), N = z > 0 ? t(H / z * 100) : null, W = z > 0 && H > 0 ? t(z / H * 12) : null, Y = h > 0 ? t(E / h) : 0, G = h > 0 ? t(E / (h * (1 - processingFraction))) : 0, J = q > 0 ? t(B / q * 100) : 0, Q = [ {
       label: "Feed",
       value: k,
       pct: 0

@@ -196,7 +196,8 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 @media print {
   .tool-hero, afro-navbar, afro-footer, .calc-btn, .card-toggle { display: none !important; }
-  .results-wrap { display: block !important; }
+  .results-wrap.on { display: block !important; }
+  .results-wrap:not(.on) { display: none !important; }
   .section-body.collapsed { display: block !important; }
 }
 </style>
@@ -374,7 +375,8 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     <div class="form-grid">
       <div class="field">
         <label class="f-label-text" for="inpLaborDays">Labor Days per Cycle</label>
-        <input class="f-input" id="inpLaborDays" type="number" min="0" step="1" value="90">
+        <input class="f-input" id="inpLaborDays" type="number" min="0" step="1" value="90" aria-describedby="fishLaborError">
+        <p id="fishLaborError" role="alert"></p>
       </div>
       <div class="field full">
         <label class="f-label-text" for="rangeFamily">Family Labor: <span id="familyPctDisplay">0%</span>
@@ -419,6 +421,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     <div class="card-head"><span class="card-title">&#128200; Key Metrics</span></div>
     <div class="card-body">
       <div class="metrics-grid" id="metricsGrid"></div>
+    <p id="fishProcessingNote"></p>
     </div>
   </div>
 
@@ -545,27 +548,27 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
   function updateSystemDefaults() {
     var sys = $('selSystem').value;
     var hint = $('areaUnit');
-    if (sys === 'tarpaulin_tank') { hint.textContent = '(litres)'; $('inpArea').value = 5000; }
+    if (sys === 'tarpaulin_tank') { hint.textContent = '(litres; stocking model uses 200 L per m² equivalent)'; $('inpArea').value = 5000; }
     else if (sys === 'earthen_pond') { hint.textContent = '(m²)'; $('inpArea').value = 500; }
     else if (sys === 'cage') { hint.textContent = '(m²)'; $('inpArea').value = 200; }
     else { hint.textContent = '(m²)'; $('inpArea').value = 100; }
   }
 
-  function invalidateFishAreaResult() {
+  function invalidateFishResult() {
     $('resultsWrap').classList.remove('on');
     $('fishAreaError').textContent = '';
     $('inpArea').removeAttribute('aria-invalid');
+    $('fishLaborError').textContent = '';
+    $('inpLaborDays').removeAttribute('aria-invalid');
   }
-  ['input', 'change'].forEach(function (event) {
-    $('inpArea').addEventListener(event, invalidateFishAreaResult);
-  });
-  ['selSystem', 'selSpecies'].forEach(function (id) {
-    $(id).addEventListener('change', invalidateFishAreaResult);
+  document.querySelectorAll('.section-body input, .section-body select').forEach(function (field) {
+    field.addEventListener('input', invalidateFishResult);
+    field.addEventListener('change', invalidateFishResult);
   });
 
   // ── main calculate ─────────────────────────────────────────────────
   function calculate() {
-    invalidateFishAreaResult();
+    invalidateFishResult();
     var pondArea = Number($('inpArea').value);
     if (!Number.isFinite(pondArea) || pondArea < 1) {
       $('fishAreaError').textContent = $('selSystem').value === 'tarpaulin_tank'
@@ -573,6 +576,13 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
         : 'Enter a pond or tank size of at least 1 square metre.';
       $('inpArea').setAttribute('aria-invalid', 'true');
       $('inpArea').focus();
+      return;
+    }
+    var laborDays = $('inpLaborDays').valueAsNumber;
+    if (!Number.isInteger(laborDays) || laborDays < 0) {
+      $('fishLaborError').textContent = 'Enter zero or a positive whole number of labor days.';
+      $('inpLaborDays').setAttribute('aria-invalid', 'true');
+      $('inpLaborDays').focus();
       return;
     }
     D = window.AquaData;
@@ -595,7 +605,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
       hasExistingInfra:$('infraYes').checked,
       needsBorehole:   $('waterBorehole').checked,
       familyLaborPct:  parseInt($('rangeFamily').value),
-      laborDays:       parseInt($('inpLaborDays').value)
+      laborDays:       laborDays
     };
 
     var r = E.calculate(inputs);
@@ -626,6 +636,12 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
                     : '<div class="profit-bar-loss" style="width:' + profW + '%">Loss ' + profW + '%</div>');
 
     // Key metrics
+    var method = $('selProcessing').value;
+    var species = $('selSpecies').value;
+    var processedPrice = D.COSTS[COUNTRY_CODE].selling_per_kg[species + '_' + method];
+    $('fishProcessingNote').textContent = method === 'none' ? '' :
+      (processedPrice ? 'Uses the listed processed-fish price.' : 'No processed-fish price is listed for this selection. Uses the fresh or live fish price as a planning reference.')
+      + ' The estimate applies that price to the full harvest weight. Adjust for actual processing yield when comparing a buyer quote.';
     var metrics = [
       { val: fmtN(r.fishStocked),     label: 'Fish Stocked' },
       { val: r.survivalPct + '%',     label: 'Survival Rate' },
