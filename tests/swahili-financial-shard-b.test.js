@@ -146,7 +146,7 @@ test('ng-cit Swahili parity preserves the reviewed source and DOM-free engine co
   assert.equal(verification.last_verified, '2026-08-08');
   assert.ok(verification.routes.includes('/sw/zana/kikokotoo-cit-nigeria/'));
   assert.deepEqual(verification.source_urls, [
-    'https://www.nipc.gov.ng/wp-content/uploads/2025/07/Nigeria-Tax-Act-2025.pdf',
+    'https://ngsirs.gov.ng/static/tax-laws/NIGERIA_TAX_ACT_2025.pdf',
     'https://fmino.gov.ng/federal-government-issues-transition-guidelines-for-tax-acts-2025/',
     'https://statehouse.gov.ng/new-tax-laws-will-commence-on-january-1-2026-as-planned/',
   ]);

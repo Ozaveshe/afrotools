@@ -92,7 +92,7 @@ for (const route of routes) {
     await expect(page.locator('a[href="undefined"]')).toHaveCount(0);
     await expect(
       page.locator(
-        'a[href="https://www.nipc.gov.ng/wp-content/uploads/2025/07/Nigeria-Tax-Act-2025.pdf"]',
+        'a[href="https://ngsirs.gov.ng/static/tax-laws/NIGERIA_TAX_ACT_2025.pdf"]',
       ),
     ).toBeVisible();
     const before = await page.evaluate(() => ({

@@ -522,7 +522,7 @@ const receipt = {
       transitionContract: 'Federal Ministry of Finance guidance published in June 2026 still states that the Nigeria Tax Act 2025 applies from 1 January 2026.',
       decision: 'No formula parameter changed. The Swahili route delegates to the reviewed English engine, requires explicit scope confirmation and does not calculate the section 57 top-up or make a filing or assessment decision.',
       urls: [
-        'https://www.nipc.gov.ng/wp-content/uploads/2025/07/Nigeria-Tax-Act-2025.pdf',
+        'https://ngsirs.gov.ng/static/tax-laws/NIGERIA_TAX_ACT_2025.pdf',
         'https://fmino.gov.ng/federal-government-issues-transition-guidelines-for-tax-acts-2025/',
         'https://statehouse.gov.ng/new-tax-laws-will-commence-on-january-1-2026-as-planned/',
       ],
@@ -533,7 +533,7 @@ const receipt = {
       transitionContract: 'Federal Ministry of Finance guidance published in June 2026 still states that the Nigeria Tax Act 2025 applies from 1 January 2026.',
       decision: 'No formula parameter changed. The Swahili route delegates to the reviewed English engine and remains a scoped planning estimate rather than a filing, assessment or exemption decision.',
       urls: [
-        'https://www.nipc.gov.ng/wp-content/uploads/2025/07/Nigeria-Tax-Act-2025.pdf',
+        'https://ngsirs.gov.ng/static/tax-laws/NIGERIA_TAX_ACT_2025.pdf',
         'https://fmino.gov.ng/federal-government-issues-transition-guidelines-for-tax-acts-2025/',
       ],
     },
