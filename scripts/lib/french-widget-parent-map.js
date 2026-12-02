@@ -986,7 +986,7 @@ const FRENCH_WIDGET_PARENT_PAGES = [
     category: "PME",
     title: "Widget budget licence entreprise",
     description: "Additionner enregistrement, permis, fiscalite et frais professionnels pour demarrer une activite.",
-    fullFrenchPath: "/fr/business/setup/",
+    fullFrenchPath: "/fr/tools/enregistrement-entreprise/",
     englishSource: "widgets/iframe/business-business-license-budget",
     primaryUse: "Guides creation d'entreprise, incubateurs, chambres de commerce et pages de formalisation PME.",
     caution: "Les frais officiels et obligations varient par ville et secteur; verifier les sources locales.",

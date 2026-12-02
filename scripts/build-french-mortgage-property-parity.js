@@ -650,6 +650,20 @@ function syncEquivalentHreflangs(englishRoute, frenchRoute) {
   }
 }
 
+// Publish only the contract fields used by the browser. The source registry stays private.
+function publicContracts(rows) {
+  return {
+    count: rows.length,
+    rows: rows.map(({ englishId, name, frenchRoute, engineMode, sharedEngine, workflowControl, fields }) =>
+      ({ englishId, name, frenchRoute, engineMode, sharedEngine, workflowControl, fields })),
+  };
+}
+
+function writePublicContracts(rows) {
+  const destination = path.join(ROOT, 'data', 'localization', 'fr-property-workflows.json');
+  fs.writeFileSync(destination, JSON.stringify(publicContracts(rows)) + '\n', 'utf8');
+}
+
 function main() {
   const inventory = readJson(INVENTORY_PATH);
   const inventoryRows = inventory.rows.filter((row) => row.category === 'Mortgage & Property');
@@ -781,6 +795,7 @@ function main() {
     rows: manifestCore.rows
   };
   fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
+  writePublicContracts(manifest.rows);
   fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   fs.writeFileSync(path.join(ROOT, 'fr', 'mortgage-property', 'index.html'), hubHtml(rows), 'utf8');
   syncEquivalentHreflangs('/mortgage-property', '/fr/mortgage-property');
@@ -806,4 +821,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { main, normalizeRoute };
+module.exports = { main, normalizeRoute, writePublicContracts, publicContracts };
