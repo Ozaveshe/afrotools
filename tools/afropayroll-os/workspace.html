@@ -2880,6 +2880,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
         renderRows();
         return;
       }
+      var removedIndex = button.closest("tr").sectionRowIndex;
       var id = button.getAttribute("data-remove-row");
       state.rows = state.rows.filter(function (row) { return row.id !== id; });
       if (!state.rows.length) state.rows.push(createBlankRow(state.defaultCountry));
@@ -2887,6 +2888,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       clearVarianceAcknowledgement();
       saveState();
       renderAll();
+      var nextRow = elements.runRows.rows[Math.min(removedIndex, elements.runRows.rows.length - 1)];
+      nextRow.querySelector('[data-field="name"]').focus();
     });
   }
 
