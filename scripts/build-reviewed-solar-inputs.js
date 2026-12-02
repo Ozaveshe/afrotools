@@ -36,9 +36,11 @@ function createPlan(root = ROOT) {
     commands: [
       ['scripts/generate-energy-x54.js', '--tool', 'solar-roi', '--countries-only'],
       ['scripts/generate-energy-x54.js', '--solar-root-selection-only'],
-      ...countries.map(country => [
-        'scripts/build-i18n.js', '--lang', 'fr', '--page', 'tools/solar-roi/' + country.slug, '--overwrite-existing'
-      ])
+      [
+        'scripts/build-i18n.js', '--lang', 'fr',
+        ...countries.flatMap(country => ['--page', 'tools/solar-roi/' + country.slug]),
+        '--overwrite-existing'
+      ]
     ]
   };
 }
@@ -52,7 +54,7 @@ function main() {
     console.log(JSON.stringify(plan, null, 2));
     return;
   }
-  // Build the maintained English controllers first. Explicit single-page i18n
+  // Build the maintained English controllers first. Explicit batched-page i18n
   // then refreshes only their existing French counterparts. The following
   // fr:surface:build stage owns French country repair and visible copy, while
   // the remaining normal build owns metadata, assets, links and SEO.

@@ -20,6 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseExplicitPages } = require('./lib/i18n-explicit-pages');
 
 const { fileToPublicRoute } = require('./lib/canonical-aliases');
 const {
@@ -108,6 +109,8 @@ const pageIdx = args.indexOf('--page');
 if (pageIdx !== -1 && args[pageIdx + 1] !== undefined) {
   flags.page = args[pageIdx + 1];
 }
+
+const explicitPages = parseExplicitPages(args, flags);
 
 // Preserve localized copy while applying the optional chart dependency boundary.
 if (args.includes('--refresh-cameroon-chart-recovery')) {
@@ -267,9 +270,17 @@ function discoverPages(dir, basePath = '') {
 
 let pagesToProcess;
 if (flags.page) {
-  pagesToProcess = [flags.page.replace(/^\//, '').replace(/\/$/, '')];
+  pagesToProcess = explicitPages;
 } else {
   pagesToProcess = discoverPages(ROOT);
+}
+
+// Validate a batch in full before the first translated output is written.
+if (explicitPages.length > 1) {
+  for (const page of explicitPages) {
+    const source = resolveSourceFile(page);
+    if (!source || !fs.statSync(source).isFile()) throw new Error('Missing explicit page source: ' + page);
+  }
 }
 
 // ── RESOLVE SOURCE FILE ─────────────────────────────────────────────
@@ -1688,6 +1699,7 @@ function build() {
         totalBuilt++;
       } catch (err) {
         errors.push({ lang, page: pagePath, error: err.message });
+        if (explicitPages.length > 1) break; // Preserve the caller's first-error stop.
       }
     }
 
