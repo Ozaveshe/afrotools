@@ -354,6 +354,15 @@
           <select class="f-select" id="selSeason"></select>
         </div>
         <div class="field full">
+          <label class="f-label-text" for="inpQuote">Your buyer price (optional, <span id="quoteCurrency">MWK</span>)</label>
+          <input class="f-input" id="inpQuote" type="number" min="0" step="any" inputmode="decimal" placeholder="Leave blank to use the planning price" aria-describedby="quotePriceHelp">
+        </div>
+        <div class="field">
+          <label class="f-label-text" for="selQuoteUnit">Buyer price unit</label>
+          <select class="f-select" id="selQuoteUnit"><option value="tonne">Per tonne (1,000 kg)</option><option value="kg">Per kilogram</option></select>
+        </div>
+        <div class="field full">
+          <p id="quotePriceHelp" style="font-size:0.78rem;color:var(--color-text-muted);margin:0;">Built-in prices are planning references, not live buyer quotes. Enter your own price for this crop, or leave it blank to use the reference. Changing the crop clears your quote.</p>
           <p id="yieldInputError" role="alert" aria-live="assertive"></p>
           <button type="button" class="calc-btn" onclick="calculate()">&#127793; Calculate Yield Estimate</button>
         </div>
@@ -402,7 +411,8 @@
           <div class="rev-card mid"><div class="rev-label">Expected</div><div class="rev-value" id="rRevMid">--</div></div>
           <div class="rev-card"><div class="rev-label">High</div><div class="rev-value" id="rRevHigh">--</div></div>
         </div>
-        <p style="font-size:0.72rem;color:var(--color-text-muted);text-align:center;margin-top:8px;">Based on current local market prices in <span id="rCurrency">MWK</span></p>
+        <p style="font-size:0.72rem;color:var(--color-text-muted);text-align:center;margin-top:8px;">Revenue currency: <span id="rCurrency">MWK</span></p>
+        <p id="rPriceBasis" style="font-size:0.78rem;color:var(--color-text-muted);margin-top:8px;"></p>
       </div>
     </div>
 
@@ -486,6 +496,7 @@
   function $(id) { return document.getElementById(id); }
   function fmtN(n) { return typeof n === 'number' && !isNaN(n) ? n.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '0'; }
   function fmtCurr(n) { return CD.currencySymbol + fmtN(n); }
+  function fmtPrice(n) { return n.toLocaleString('en-NG', { maximumSignificantDigits: 21 }); }
 
   // Stats badges
   (function () {
@@ -565,9 +576,17 @@
 
   $('inpFarm').value = CD.agriStats.avgFarmSizeHa || 0.5;
 
+  function updateQuoteHelp() {
+    var crop = CD.crops.find(function (item) { return item.id === $('selCrop').value; });
+    $('quotePriceHelp').textContent = 'Built-in planning/reference price for ' + crop.name + ': ' + CD.currency + ' ' + fmtN(crop.localMarketPrice || 0) + ' per tonne. This is not a live buyer quote. Enter your own price to override it; leave blank to use the reference. Changing the crop clears your quote.';
+  }
+  $('quoteCurrency').textContent = CD.currency;
+  $('selCrop').addEventListener('change', function () { $('inpQuote').value = ''; updateQuoteHelp(); });
+  updateQuoteHelp();
+
   // ═══ CALCULATE ═══
   function invalidateYieldResult() { $('resultsPanel').classList.remove('on'); }
-  ['inpFarm','selCrop','selRegion','selSoil','selIrrigation','selFertilizer','selSeed','selSeason'].forEach(function(id) {
+  ['inpFarm','selCrop','selRegion','selSoil','selIrrigation','selFertilizer','selSeed','selSeason','inpQuote','selQuoteUnit'].forEach(function(id) {
     $(id).addEventListener('input', invalidateYieldResult);
     $(id).addEventListener('change', invalidateYieldResult);
   });
@@ -576,13 +595,25 @@
     $('yieldInputError').textContent = '';
     var farmSize = Number($('inpFarm').value);
     if (!Number.isFinite(farmSize) || farmSize < 0.1) { $('yieldInputError').textContent = 'Enter a farm size of at least 0.1 hectare.'; $('inpFarm').focus(); return; }
+    var priceText = $('inpQuote').value.trim(), hasQuote = priceText !== '';
+    var quote = Number(priceText), quoteUnit = $('selQuoteUnit').value;
+    var pricePerTonne = quote * (quoteUnit === 'kg' ? 1000 : 1);
+    if ($('inpQuote').validity.badInput || (hasQuote && (!Number.isFinite(pricePerTonne) || quote < 0))) {
+      $('yieldInputError').textContent = 'Enter a buyer price of zero or more, or clear it to use the planning price.'; $('inpQuote').focus(); return;
+    }
+    var calculationData = hasQuote ? Object.assign({}, CD, { crops: CD.crops.map(function (crop) {
+      return crop.id === $('selCrop').value ? Object.assign({}, crop, { localMarketPrice: pricePerTonne }) : crop;
+    }) }) : CD;
     var r = ENG.calculate({
       countryCode: CD.countryCode, cropId: $('selCrop').value, regionId: $('selRegion').value,
       farmSizeHa: farmSize, soilType: $('selSoil').value,
       irrigationType: $('selIrrigation').value, fertilizerUsage: $('selFertilizer').value,
       seedType: $('selSeed').value, season: $('selSeason').value
-    }, CD, CDB);
+    }, calculationData, CDB);
     if (r.error) { $('yieldInputError').textContent = r.message; return; }
+    if (![r.totalEstimatedYield, r.revenueEstimate.low, r.revenueEstimate.mid, r.revenueEstimate.high].every(Number.isFinite)) {
+      $('yieldInputError').textContent = 'The entered area or price is too large to calculate. Check the amount and unit.'; return;
+    }
 
     var panel = $('resultsPanel');
     panel.classList.add('on');
@@ -608,6 +639,10 @@
     $('rRevMid').textContent = fmtCurr(r.revenueEstimate.mid);
     $('rRevHigh').textContent = fmtCurr(r.revenueEstimate.high);
     $('rCurrency').textContent = r.revenueEstimate.currency;
+    var selectedCrop = CD.crops.find(function (crop) { return crop.id === r.cropId; });
+    $('rPriceBasis').textContent = hasQuote
+      ? 'Your entered buyer quote for ' + r.cropName + ': ' + CD.currency + ' ' + fmtPrice(quote) + ' per ' + (quoteUnit === 'kg' ? 'kg (' + CD.currency + ' ' + fmtPrice(pricePerTonne) + ' per tonne)' : 'tonne') + '. This overrides the built-in price. Revenue varies with the estimated harvest; it is not a guaranteed sale or profit.'
+      : 'Built-in planning/reference price for ' + r.cropName + ': ' + CD.currency + ' ' + fmtN(selectedCrop.localMarketPrice || 0) + ' per tonne. This is not a live buyer quote. Use your buyer price above to plan revenue; costs and crop losses are not deducted here.';
 
     var rc = $('recsCard'), rcc = $('recsContainer');
     if (r.recommendations && r.recommendations.length) {

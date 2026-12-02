@@ -194,6 +194,7 @@ countries.forEach(c => {
   // The engine replaces this value after calculation, but the static label is
   // visible on first render and must never inherit NGN from the template.
   html = html.replace(/(<span id="rCurrency">)[^<]*(<\/span>)/, `$1${c.currency}$2`);
+  html = html.replace(/(<span id="quoteCurrency">)[^<]*(<\/span>)/, `$1${c.currency}$2`);
 
   // Data sources footer
   html = html.replace(
@@ -227,6 +228,9 @@ countries.forEach(c => {
   });
 
   // Write output
+  if (c.code === 'BJ') {
+    html = html.replace('Revenue assumes first-grade seed cotton at the 2026/27 purchase price of 300 FCFA/kg.', 'The built-in price for first-grade seed cotton is the 2026/27 purchase price of 300 FCFA/kg; an entered buyer quote overrides it for the revenue estimate.');
+  }
   const outPath = path.join(OUTPUT_DIR, `${c.slug}.html`);
   fs.writeFileSync(outPath, html, 'utf8');
   console.log(`Created: ${outPath}`);
