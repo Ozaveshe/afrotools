@@ -135,7 +135,21 @@
                 risks: d(e, "risk")
             };
         }(e), r = o("[data-workflow-output]", e);
-        return r && (r.value = h(t, n)), function(e, t, n) {
+        var reference = "";
+        if (t.slug === "leave-days") {
+            var country = document.querySelector("#country option:checked");
+            var grid = document.getElementById("leaveGrid");
+            var source = document.getElementById("notes");
+            if (country && grid && source) {
+                var label = country.textContent.trim();
+                if (!n.country) n.country = label;
+                reference = "\n\nSelected leave reference: " + label + "\n" +
+                    Array.from(grid.querySelectorAll(".leave-card"), function (card) {
+                        return card.querySelector(".l-label").textContent + ": " + card.querySelector(".l-value").textContent + ". " + card.querySelector(".l-note").textContent;
+                    }).join("\n") + "\n" + source.innerText;
+            }
+        }
+        return r && (r.value = h(t, n) + reference), function(e, t, n) {
             var r = o("[data-workflow-summary]", e);
             if (r) {
                 var a = Math.max((t.evidence || []).length - n.evidence.length, 0), i = n.risks.length, c = i ? "Escalate" : a ? "Needs evidence" : "Ready to verify";
@@ -303,6 +317,7 @@
                 y(e, t);
             });
         });
+        if (t.slug === "leave-days") document.addEventListener("leave-reference-changed", function () { y(e, t); });
         var l = o("[data-workflow-build]", e), d = o("[data-workflow-save]", e), w = o("[data-workflow-load]", e), m = o("[data-workflow-copy]", e), v = o("[data-workflow-print]", e), h = o("[data-workflow-gate]", e);
         l && l.addEventListener("click", function() {
             y(e, t);
