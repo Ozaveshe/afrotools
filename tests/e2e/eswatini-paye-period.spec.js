@@ -151,3 +151,33 @@ test('Eswatini widget deducts employee ENPF before taxing the monthly salary', a
   await expect(result.locator('.aw-result-row').filter({ hasText: 'Monthly PAYE' })).toContainText('E1,346.25');
   await expect(result.locator('.aw-result-row').filter({ hasText: '12 identical months' })).toContainText('E101,265');
 });
+
+test('Eswatini salary edits retire pending advice and result actions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let complete;
+  const pending = new Promise(resolve => { complete = resolve; });
+  await page.route('**/.netlify/functions/ai-advisor', async route => {
+    await pending;
+    await route.fulfill({ json: { text: 'Previous synthetic salary' } }).catch(() => {});
+  });
+  await page.goto('/eswatini/sz-paye');
+  await page.locator('#grossSalary').fill('120000');
+  await expect(page.locator('#resAmount')).toContainText('101,265');
+  await expect(page.locator('salary-benchmark')).toHaveAttribute('user-gross', '10000');
+  await Promise.all([
+    page.waitForRequest(request => request.url().endsWith('/ai-advisor')),
+    page.locator('#aiBtn').click()
+  ]);
+  await page.locator('#grossSalary').fill('0');
+  complete();
+  await expect(page.locator('#salaryError')).toContainText('greater than zero');
+  await expect(page.locator('#resultsCard')).toBeHidden();
+  await expect(page.locator('#payeSaveBtn')).toBeHidden();
+  await expect(page.locator('#aiBtn')).toBeDisabled();
+  await expect(page.locator('#aiChat')).toBeHidden();
+  await expect(page.locator('#aiResp')).toBeEmpty();
+  expect(await page.locator('salary-benchmark').getAttribute('user-gross')).toBeNull();
+  await page.locator('#grossSalary').fill('180000');
+  await expect(page.locator('#resAmount')).toContainText('144,894');
+  await expect(page.locator('#aiBtn')).toBeEnabled();
+});

@@ -191,6 +191,8 @@ html[data-theme="dark"] body.tool-page #employerStrip{color:#E8D6A4;}
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/eswatini/sz-paye">
 <link rel="alternate" hreflang="sw" href="https://afrotools.com/sw/eswatini/kikokotoo-kodi-mshahara/">
 <link rel="alternate" hreflang="x-default" href="https://afrotools.com/eswatini/sz-paye">
+<style>body:not(.sz-result-current) #paye-save-wrapper{display:none!important}#salaryError:empty{display:none}.sz-enpf-control{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%)}.tog:focus-within{outline:2px solid currentColor;outline-offset:3px}</style>
+<script src="/assets/js/components/salary-benchmark-widget.js?v=1c8b8361" defer></script>
 </head>
 <body class="tool-page country-tax-page-ui-refresh top-level-page-ui-refresh">
 <a href="#main-content" class="skip-link" tabindex="0">Skip to main content</a>
@@ -246,9 +248,14 @@ html[data-theme="dark"] body.tool-page #employerStrip{color:#E8D6A4;}
             <div class="f-label"><label class="f-label-text" for="grossSalary">Or type exact annual amount</label><span class="f-hint">Before any deductions</span></div>
             <div class="f-wrap">
               <span class="f-prefix">E</span>
-              <input aria-label="Annual gross salary" type="number" class="f-input" id="grossSalary" placeholder="600,000" min="0" step="50000" value="600000" oninput="onInput(this)">
+              <input aria-label="Annual gross salary" type="number" class="f-input" id="grossSalary" placeholder="600,000" min="0" step="any" value="600000" aria-describedby="salaryError" oninput="onInput(this)">
             </div>
           </div>
+          <p id="salaryError" role="status" aria-live="polite"></p>
+          <!-- The shared save/restore code reads native form fields. -->
+          <select id="szResultPeriod" hidden aria-label="Saved result period" oninput="restorePeriod(this.value)">
+            <option value="annual">Annual</option><option value="monthly">Monthly</option>
+          </select>
           <!-- Quick Presets -->
           <div class="presets">
             <button type="button" class="preset-btn" onclick="setPreset(200000, this)">E 200k</button>
@@ -261,10 +268,11 @@ html[data-theme="dark"] body.tool-page #employerStrip{color:#E8D6A4;}
           <div class="field">
             <div class="f-label"><span class="f-label-text">Active Deductions</span><span class="f-hint">Toggle to include / exclude</span></div>
             <div class="toggles">
-              <button type="button" class="tog on" data-tog="snpf" aria-pressed="true" onclick="togItem(this); this.setAttribute('aria-pressed', String(this.classList.contains('on')))">
+              <label class="tog on" data-tog="snpf">
+                <input type="checkbox" id="szEnpfIncluded" checked onchange="changeEnpf(this)" class="sz-enpf-control">
                 <span class="tog-box" aria-hidden="true"><svg width="9" height="7" viewBox="0 0 9 7" fill="none"><polyline points="1,3.5 3.5,6 8,1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 <span><span class="tog-label">ENPF Pension</span><span class="tog-rate">5% employee (capped E215/mo)</span></span>
-              </button>
+              </label>
             </div>
             <p class="f-note">ENPF employee contribution (5% annually, capped at E215/month) is deductible from taxable income before ERS PAYE is calculated. Employer ENPF (5%) is additional cost to employer.</p>
           </div>
@@ -286,8 +294,8 @@ html[data-theme="dark"] body.tool-page #employerStrip{color:#E8D6A4;}
         </div>
         <div class="res-body">
           <div class="period-row">
-            <button type="button" class="per-btn on" onclick="setPeriod('annual',this)">Annual</button>
-            <button type="button" class="per-btn" onclick="setPeriod('monthly',this)">Monthly</button>
+            <button type="button" class="per-btn on" data-period="annual" onclick="setPeriod('annual',this)">Annual</button>
+            <button type="button" class="per-btn" data-period="monthly" onclick="setPeriod('monthly',this)">Monthly</button>
           </div>
           <div id="resContent"></div>
           <div class="rate-bar-wrap">
@@ -630,11 +638,58 @@ window.CALC_MODE = 'gross';
 let CHART = null;
 let CHART_TYPE = 'donut';
 let CHAT_HISTORY = [];
+let adviserRequest = null;
+let typingTimer;
+let rateTimer;
+const initialAdvice = document.getElementById('aiStatus').textContent;
+
+function invalidateResult() {
+  clearTimeout(window._sliderDebounce);
+  clearTimeout(typingTimer);
+  clearTimeout(rateTimer);
+  if (adviserRequest) adviserRequest.abort();
+  adviserRequest = null;
+  RESULT = null;
+  CHAT_HISTORY = [];
+  if (CHART) CHART.destroy();
+  CHART = null;
+  document.body.classList.remove('sz-result-current');
+  document.getElementById('resultsCard').classList.remove('on');
+  document.getElementById('employerStrip').classList.remove('on');
+  document.getElementById('pdfModal').classList.remove('on');
+  for (const id of ['resAmount','resGross','resContent','effRateDisplay','employerStrip','aiResp','chatMsgs']) {
+    document.getElementById(id).replaceChildren();
+  }
+  document.getElementById('rateFill').style.width = '0%';
+  document.getElementById('hiddenGross').value = '';
+  const benchmark = document.querySelector('salary-benchmark');
+  benchmark.removeAttribute('user-gross');
+  benchmark.removeAttribute('user-net');
+  const status = document.getElementById('aiStatus');
+  status.style.display = '';
+  status.textContent = initialAdvice;
+  const btn = document.getElementById('aiBtn');
+  btn.disabled = true;
+  btn.textContent = 'Calculate first to unlock →';
+  document.getElementById('aiResp').style.display = 'none';
+  document.getElementById('aiChat').classList.remove('on');
+  document.getElementById('chatIn').value = '';
+}
+
+// The shared save control is inserted after page load and can outlive the result.
+document.addEventListener('click', event => {
+  if (!RESULT && event.target.closest('#payeSaveBtn')) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
 
 const fmt = n => 'E\u00A0' + Math.round(Math.abs(n)).toLocaleString('en-SZ');
 const pct = r => { const v = r * 100; return (v % 1 === 0 ? v.toFixed(0) : parseFloat(v.toFixed(2)).toString()) + '%'; };
 
 function onSlider(el) {
+  invalidateResult();
   const v = parseInt(el.value);
   document.getElementById('grossSalary').value = v;
   document.getElementById('sliderVal').textContent = fmt(v);
@@ -643,6 +698,7 @@ function onSlider(el) {
   window._sliderDebounce = setTimeout(calculate, 280);
 }
 function onInput(el) {
+  invalidateResult();
   const v = Math.min(Math.max(parseInt(el.value) || 0, 50000), 3000000);
   const s = document.getElementById('salarySlider');
   s.value = v;
@@ -659,7 +715,11 @@ function updateSliderFill(el) {
 }
 updateSliderFill(document.getElementById('salarySlider'));
 
-function togItem(el) { el.classList.toggle('on'); }
+function changeEnpf(input) {
+  const wasCurrent = !!RESULT;
+  input.closest('[data-tog]').classList.toggle('on', input.checked);
+  if (wasCurrent) calculate();
+}
 function isOn(tog) { return !!document.querySelector(`[data-tog="${tog}"]`)?.classList.contains('on'); }
 
 function calcAnnualPAYE(annualTaxableIncome) {
@@ -774,14 +834,13 @@ function setCalcMode(mode, btn) {
   }
 
   function calculate() {
-  const entered = parseFloat(document.getElementById('grossSalary').value) || 0;
-  if (!Number.isFinite(entered) || entered <= 0) {
-    const el = document.getElementById('grossSalary');
-    el.focus(); el.style.borderColor = '#e53e3e';
-    el.setAttribute('placeholder', 'Enter a valid salary');
-    setTimeout(() => { el.style.borderColor = ''; el.removeAttribute('placeholder'); }, 3000);
-    return;
-  }
+  invalidateResult();
+  const input = document.getElementById('grossSalary');
+  const entered = input.valueAsNumber;
+  const valid = Number.isFinite(entered) && entered > 0;
+  input.setAttribute('aria-invalid', String(!valid));
+  document.getElementById('salaryError').textContent = valid ? '' : 'Enter an annual amount greater than zero.';
+  if (!valid) return;
   const gross = window.CALC_MODE === 'net' ? grossForAnnualNet(entered) : entered;
 
   const hasSNPF = isOn('snpf');
@@ -815,13 +874,14 @@ function setCalcMode(mode, btn) {
   renderResultHero();
   document.getElementById('resContent').innerHTML = renderRows(RESULT, PERIOD);
   document.getElementById('effRateDisplay').textContent = pct(effectiveRate);
-  setTimeout(() => { document.getElementById('rateFill').style.width = Math.min(effectiveRate * 200, 100) + '%'; }, 80);
+  rateTimer = setTimeout(() => { document.getElementById('rateFill').style.width = Math.min(effectiveRate * 200, 100) + '%'; }, 80);
   document.getElementById('hiddenGross').value = gross;
 
+  document.body.classList.add('sz-result-current');
   document.getElementById('resultsCard').classList.add('on');
   // Benchmark wiring
   var _bmWidget = document.querySelector('salary-benchmark');
-  if (_bmWidget) { _bmWidget.setAttribute('user-gross', RESULT.gross); _bmWidget.setAttribute('user-net', RESULT.monthlyNet || RESULT.netAnnual / 12); }
+  if (_bmWidget) { _bmWidget.setAttribute('user-gross', RESULT.monthlyGross); _bmWidget.setAttribute('user-net', RESULT.monthlyNet || RESULT.netAnnual / 12); }
   renderChart(CHART_TYPE);
   document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
@@ -863,7 +923,13 @@ function renderRows(R, period) {
     </div>`;
 }
 
+function restorePeriod(period) {
+  const btn = document.querySelector(period === 'monthly' ? '.per-btn[data-period="monthly"]' : '.per-btn[data-period="annual"]');
+  setPeriod(period === 'monthly' ? 'monthly' : 'annual', btn);
+}
+
 function setPeriod(period, btn) {
+  document.getElementById('szResultPeriod').value = period;
   PERIOD = period;
   window.PERIOD = period;
   document.querySelectorAll('.per-btn').forEach(b => b.classList.remove('on'));
@@ -973,11 +1039,14 @@ document.getElementById('pdfModal').addEventListener('click', e => { if(e.target
 
 async function submitPdf(e) {
   e.preventDefault();
+  const requested = RESULT;
+  if (!requested) return;
   const email = document.getElementById('pdfEmail').value;
   if (!email) return;
   try {
     await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({'form-name':'pdf-leads',email,country:'Eswatini',country_code:'SZ',tool:'paye',tool_id:'sz-paye',currency:'SZL',gross_salary:RESULT.gross}).toString() });
   } catch(e){}
+  if (RESULT !== requested) return;
   document.getElementById('modalForm').style.display = 'none';
   document.getElementById('modalSuccess').style.display = 'block';
   generatePdf();
@@ -1115,6 +1184,8 @@ function shareResult() {
 async function getAI() {
   if (!RESULT) return;
   const R = RESULT;
+  adviserRequest = new AbortController();
+  const signal = adviserRequest.signal;
   const btn = document.getElementById('aiBtn');
   const respEl = document.getElementById('aiResp');
 
@@ -1134,7 +1205,7 @@ Give: 1) Summary of ERS position 2) Two tax reduction strategies (ENPF cap, reba
 
   try {
     const res = await fetch('/.netlify/functions/ai-advisor', {
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', signal, headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
         system:'You are AfroTools AI Tax Advisor specialising in Eswatini PAYE — ERS progressive tax, ENPF pension, tax rebate. Be concise, specific, practical. No markdown.',
         messages:[{role:'user',content:prompt}]
@@ -1142,16 +1213,19 @@ Give: 1) Summary of ERS position 2) Two tax reduction strategies (ENPF cap, reba
     });
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data = await res.json();
+    if (RESULT !== R) return;
     const text = data.text || 'Unable to generate analysis.';
     respEl.className = 'ai-response'; respEl.textContent = '';
     let i = 0;
     const type = () => {
-      if(i<text.length){respEl.textContent+=text[i++];setTimeout(type,12);}
+      if (RESULT !== R) return;
+      if(i<text.length){respEl.textContent+=text[i++];typingTimer=setTimeout(type,12);}
       else{document.getElementById('aiChat').classList.add('on');CHAT_HISTORY=[{role:'user',content:prompt},{role:'assistant',content:text}];}
     };
     type();
     btn.textContent = 'Ask a follow-up below ↓';
   } catch(err) {
+    if (RESULT !== R) return;
     respEl.className='ai-response';respEl.textContent='AI analysis temporarily unavailable.';
     btn.disabled=false;btn.textContent='Try Again';
   }
@@ -1171,17 +1245,19 @@ async function sendChat() {
   CHAT_HISTORY.push({role:'user',content:msg});
   try {
     const res = await fetch('/.netlify/functions/ai-advisor',{
-      method:'POST',headers:{'Content-Type':'application/json'},
+      method:'POST',signal:adviserRequest?.signal,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         system:`AfroTools AI Tax Advisor, Eswatini. User: gross E${Math.round(R.gross).toLocaleString()}/yr, take-home E${Math.round(R.netAnnual).toLocaleString()}/yr, effective rate ${pct(R.effectiveRate)}. Concise. No markdown.`,
         messages:CHAT_HISTORY
       })
     });
     const data = await res.json();
+    if (RESULT !== R) return;
     const text = data.text || 'Unable to respond.';
     aiEl.textContent = text;
     msgs.scrollTop = msgs.scrollHeight;
   } catch(err) {
+    if (RESULT !== R) return;
     aiEl.textContent = 'AI temporarily unavailable.';
   }
 }
