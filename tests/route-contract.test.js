@@ -53,6 +53,16 @@ for (const [source, target] of Object.entries(expectedMigrations)) {
   assert.ok(resolved.deprecated, `AC-2: ${source} must remain documented as deprecated`);
 }
 
+// The server applies the first matching rule, including broad locale fallbacks.
+const publishedRedirectLines = fs.readFileSync(path.join(ROOT, '_redirects'), 'utf8').split(/\r?\n/);
+const haCustomsRule = publishedRedirectLines.findIndex(line => /^\/ha\/tools\/droits-douane\/\s+\/ha\/kayan-aiki\/harajin-kwastam\/\s+301!\s*$/.test(line));
+const haToolsFallback = publishedRedirectLines.findIndex(line => /^\/ha\/tools\/\*\s/.test(line));
+assert.ok(haCustomsRule >= 0 && haCustomsRule < haToolsFallback,
+  'The native Hausa customs redirect must precede the broad English locale fallback');
+for (const alias of ['/ha/tools/droits-douane', '/ha/tools/droits-douane/']) {
+  assert.strictEqual(routeApi.resolveFinalRoute(graph, alias).finalRoute, '/ha/kayan-aiki/harajin-kwastam/');
+}
+
 const redirects = graph.routes.filter((record) => record.state === 'redirect');
 assert.ok(redirects.length > 0, 'AC-3: redirect graph must not be empty');
 assert.strictEqual(routeApi.validateRedirectGraph(redirects).errors.length, 0, 'AC-3: redirects must be direct and acyclic');
