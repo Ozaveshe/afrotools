@@ -84,6 +84,23 @@ function socialImageFor(page) {
   return `${SITE}/assets/img/og-default.png`;
 }
 
+function nativeTaskLinksFor(page) {
+  const tasks = {
+    "afropayroll-os": [
+      ["kizalishaji-payslip", "Tengeneza rasimu ya hati ya malipo", "Weka mshahara na makato yako, kagua malipo halisi, kisha pakua PDF. Hii ni rasimu inayotumia kiasi unachoingiza; haihesabu kodi za mishahara wala kutuma malipo."],
+    ],
+    "doc-generator": [
+      ["kizalishaji-ankara", "Tengeneza ankara", "Weka biashara, mteja, bidhaa na viwango vyako vya kodi, kagua jumla, kisha pakua ankara ya PDF."],
+      ["kizalishaji-risiti", "Tengeneza risiti", "Andika maelezo ya mauzo na malipo uliyopokea, kagua jumla, kisha pakua risiti ya PDF."],
+    ],
+  }[page.enSlug];
+  if (!tasks) return "";
+  return `<section aria-labelledby="sw-native-tasks">
+      <h2 id="sw-native-tasks">Tengeneza hati kwa Kiswahili</h2>
+      ${tasks.map(([slug, label, description]) => `<p><a class="sw-wave-action" href="/sw/zana/${slug}/" hreflang="sw">${escapeHtml(label)}</a></p><p>${escapeHtml(description)}</p>`).join("\n      ")}
+    </section>\n    `;
+}
+
 function htmlFor(page) {
   const enUrl = `${SITE}/tools/${page.enSlug}/`;
   const swUrl = `${SITE}/sw/zana/${page.swSlug}/`;
@@ -152,7 +169,7 @@ function htmlFor(page) {
     <p class="sw-wave-kicker">Zana kwa Kiswahili</p>
     <h1>${escapeHtml(page.name)}</h1>
     <p class="sw-wave-lead">${escapeHtml(page.description)}</p>
-    <p class="sw-wave-note"><strong>Hali ya lugha:</strong> maandalizi na maelezo ya ukurasa huu yako kwa Kiswahili. Zana kamili inayofuata iko kwa Kiingereza na inafunguliwa tu ukichagua kiungo hiki.</p>
+    ${nativeTaskLinksFor(page)}<p class="sw-wave-note"><strong>Hali ya lugha:</strong> maandalizi na maelezo ya ukurasa huu yako kwa Kiswahili. Zana kamili inayofuata iko kwa Kiingereza na inafunguliwa tu ukichagua kiungo hiki.</p>
     <a class="sw-wave-action" href="/tools/${escapeHtml(page.enSlug)}/" hreflang="en">Fungua zana kamili ya Kiingereza</a>
     <div class="sw-wave-grid">
       <section class="sw-wave-card"><h2>Andaa taarifa zako</h2><p>Weka lengo, nchi, sarafu, kiasi na tarehe inayohusika kabla ya kuanza.</p></section>
