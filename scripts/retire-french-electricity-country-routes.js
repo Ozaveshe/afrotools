@@ -24,17 +24,21 @@ const FAMILIES = [
 ];
 
 function bridge(family, countrySlug) {
-  const canonical = `https://afrotools.com/fr/tools/${family.slug}/`;
+  let canonical = `https://afrotools.com/fr/tools/${family.slug}/`;
   const countryName = FRENCH_COUNTRY_NAMES.get(countrySlug) || countrySlug.replace(/-/g, ' ');
+  const worksheet = family.slug === 'tarifs-electricite' && countrySlug === 'tunisia'
+    ? fs.readFileSync(path.join(__dirname, 'lib', 'tn-household-electricity.fr.html'), 'utf8')
+    : '';
+  if (worksheet) canonical = 'https://afrotools.com/fr/tools/tarifs-electricite/tunisia/';
   return `<!doctype html>
 <html lang="fr">
 <head>
 ${ANALYTICS_BOOTSTRAP}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calcul ${family.label} — page pays déplacée | AfroTools</title>
-<meta name="description" content="Utilisez le calculateur canonique AfroTools pour convertir un montant en unités prépayées ou des kWh en facture avec une source et une date visibles.">
+<title>${worksheet ? "Estimation de facture STEG en Tunisie" : "Calcul " + family.label + " — page pays déplacée"} | AfroTools</title>
+<meta name="description" content="${worksheet ? "Estimez les postes mensuels de votre facture résidentielle STEG en dinars tunisiens." : "Utilisez le calculateur canonique AfroTools pour convertir un montant en unités prépayées ou des kWh en facture avec une source et une date visibles."}">
 <meta name="robots" content="noindex,follow">
-<meta name="afrotools-locale-coverage" content="deprecated">
+<meta name="afrotools-locale-coverage" content="${worksheet ? "native" : "deprecated"}">
 <link rel="canonical" href="${canonical}">
 <link rel="stylesheet" href="/assets/css/tokens.min.css"><link rel="stylesheet" href="/assets/css/global.min.css"><link rel="stylesheet" href="/assets/css/design-system.min.css"><link rel="stylesheet" href="/assets/css/energy.css">
 <script src="/assets/js/components/navbar.min.js" defer></script><script src="/assets/js/components/footer.min.js" defer></script>
@@ -44,9 +48,9 @@ ${ANALYTICS_BOOTSTRAP}
 <main class="en-main"><section class="en-hub"><div class="container">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/fr/">Accueil</a> <span>›</span> <a href="/fr/energy/">Énergie</a> <span>›</span> ${countryName}</nav>
 <h1>Estimation d’électricité — ${countryName}</h1>
-<p>Cette ancienne page pays utilisait une moyenne nationale de planification. Elle a été retirée afin qu’un tarif ancien ou attribué au mauvais fournisseur ne paraisse pas actuel.</p>
+${worksheet || `<p>Cette ancienne page pays utilisait une moyenne nationale de planification. Elle a été retirée afin qu’un tarif ancien ou attribué au mauvais fournisseur ne paraisse pas actuel.</p>
 <p>Le calculateur principal exige un fournisseur, une catégorie et une source à jour. En l’absence de données vérifiées, il propose un tarif personnalisé qui reste dans le navigateur.</p>
-<p><a class="en-btn" href="/fr/tools/${family.slug}/">Ouvrir le calculateur principal</a></p>
+<p><a class="en-btn" href="/fr/tools/${family.slug}/">Ouvrir le calculateur principal</a></p>`}
 </div></section></main>
 <afro-footer></afro-footer>
 ${ANALYTICS_LOADER}
