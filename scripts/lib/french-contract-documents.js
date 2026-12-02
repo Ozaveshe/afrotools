@@ -17,6 +17,57 @@ const labels = {
   "Annuelly":"Annuel","No":"Non","Yes":"Oui","No probation":"Sans période d’essai","Monthly":"Mensuel","Annually":"Annuel","Tenant":"Locataire","Landlord":"Bailleur"
 };
 
+const employmentExamples = {
+  compName: "Nom de l’entreprise ou de l’organisme",
+  compAddr: "Adresse du siège social",
+  compSig: "Ex. : Camille Martin, responsable des ressources humaines",
+  empName: "Nom complet à l’état civil",
+  empAddr: "Adresse du domicile",
+  jobTitle: "Ex. : comptable",
+  dept: "Ex. : comptabilité",
+  reportsTo: "Ex. : responsable du service"
+};
+const employmentFacts = {
+  "Minimum Wage": "Salaire minimum indiqué dans la fiche",
+  "Working Hours": "Durée hebdomadaire indiquée",
+  "Annuel Leave": "Congés annuels indiqués", "Annual Leave": "Congés annuels indiqués",
+  "Maternity Leave": "Congé de maternité indiqué",
+  "Overtime Rate": "Majoration des heures supplémentaires (coefficient)",
+  "Max Probation": "Durée d’essai indiquée dans la fiche"
+};
+
+function localizeEmploymentFields(html) {
+  let out = html.replace(/<label(?: for="[^"]*")?>([^<]+)<\/label>(<(?:select|input)\b[^>]*\bid="([^"]+)"[^>]*>)/g,
+    (match, label, control, id) => {
+      let localized = control.replace(/\saria-label="[^"]*"/g, "");
+      if (employmentExamples[id]) localized = localized.replace(/placeholder="[^"]*"/, 'placeholder="'+employmentExamples[id]+'"');
+      return '<label for="'+id+'">'+label+'</label>'+localized;
+    });
+  out = out.replace(/(<label><input\b[^>]*type="checkbox"[^>]*>)/g, tag => tag.replace(/\saria-label="[^"]*"/g, ""));
+  out = out.replace(/<div class="info-card"><div class="val">([^<]*)<\/div><div class="lbl">([^<]*)<\/div><\/div>/g,
+    (card, value, label) => {
+      if (!employmentFacts[label]) return card;
+      const units = value.replace(/hrs\/week/g,"h/semaine").replace(/\/month/g,"/mois").replace(/\/day/g,"/jour")
+        .replace(/\/hour/g,"/heure").replace(/\bdays?\b/g,"jours").replace(/\bweeks?\b/g,"semaines").replace(/\bmonths?\b/g,"mois");
+      return '<div class="info-card"><div class="val">'+units+'</div><div class="lbl">'+employmentFacts[label]+'</div></div>';
+    });
+  if (!out.includes('data-fr-employment-print')) {
+    out = out.replace('</head>', '<style data-fr-employment-print>@media print{body *:not(:has(#contractContent)):not(#contractContent):not(#contractContent *){display:none!important}}</style>\n</head>');
+  }
+  if (!/var CC\s*=\s*['"]ZA['"]/.test(out)) return out;
+  const wage = "Minimum national général au 1er mars 2026 : 30,23 R par heure ordinaire. Vérifiez le régime applicable et les heures rémunérées.";
+  out = out.replace(/R4,781\/mois/g, "30,23 R/heure (mars 2026)")
+    .replace(/17 semaines<\/div><div class="lbl">Congé de maternité indiqué/, "Selon la situation familiale</div><div class=\"lbl\">Congés parentaux")
+    .replace(/6 mois<\/div><div class="lbl">Durée d’essai indiquée dans la fiche/, "Durée raisonnable liée au poste</div><div class=\"lbl\">Période d’essai")
+    .replace(/6 mois \(maximum indiqué par la fiche\)/g,"6 mois (durée proposée)")
+    .replace(/h\.textContent=r\.min \?[^\n]+/, 'h.textContent="'+wage+'";');
+  return out.replace(/<section class="seo-section">\s*<h2>South Africa Employment Contract[\s\S]*?<\/section>/,
+    '<section class="seo-section"><h2>Vérifications avant signature en Afrique du Sud</h2><p>'+wage+
+    ' Consultez l’<a href="https://www.gov.za/sites/default/files/gcis_document/202602/54075rg11941gon7083.pdf">avis officiel sur le salaire minimum</a>.</p>'+
+    '<p>Déterminez la durée de l’essai à l’avance en fonction du poste et du temps nécessaire pour évaluer le salarié. Consultez le <a href="https://www.gov.za/sites/default/files/gcis_document/202509/53294gen3470.pdf">Code de bonne pratique sur le licenciement, article 16</a>.</p>'+
+    '<p>Pour les congés parentaux, vérifiez la situation familiale, les règles en vigueur et les prestations de l’UIF. Consultez l’arrêt <a href="https://www.parliament.gov.za/storage/app/media/OISD/ISD_Related_Constitutional_Court_Judgements/2026/5-may/14-05-2026/judgment-for-issuance-cct-309-23-cct-308-23-werner-van-wyk-others-v-minister-for-employment-and-labour-cge-and-others.pdf">Van Wyk, Cour constitutionnelle, 3 octobre 2025</a>.</p></section>');
+}
+
 function localizeContractPage(html,kind) {
   const lease=kind==="lease";
   const slug=lease?"tenancy-agreement":"employment-contract";
@@ -53,6 +104,7 @@ function localizeContractPage(html,kind) {
       out=out.replace(/<aside data-language-fallback-notice="fr-generated-country-reference-copy"[^>]*>[\s\S]*?<\/aside>/,'');
     }
   }
-  return /var CC\s*=\s*['"]SN['"]/.test(out) ? require("./senegal-contract-page").applySenegalTerms(out,kind,"fr") : out;
+  out = /var CC\s*=\s*['"]SN['"]/.test(out) ? require("./senegal-contract-page").applySenegalTerms(out,kind,"fr") : out;
+  return lease ? out : localizeEmploymentFields(out);
 }
 module.exports={localizeContractPage};

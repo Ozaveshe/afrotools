@@ -35,3 +35,20 @@ for (const [hub,kind,en,engineName,title] of [
     }
   });
 }
+
+test("French employment controls, South African review notes and print scope", () => {
+  const html = read("fr/tools/contrat-travail/south-africa.html");
+  assert.match(html, /<label for="compName">Raison sociale<\/label>/);
+  assert.match(html, /<label for="notice">Durée du préavis<\/label>/);
+  assert.match(html, /placeholder="Ex\. : comptable"/);
+  assert.match(html, /data-fr-employment-print/);
+  assert.doesNotMatch(html, /R4,781|17 weeks|Company \/ Organisation name/);
+  const api = context.window.AfroTools;
+  const draft = api.FrenchContractDocuments.generate("employment", api.EmploymentContractEngine, "ZA", {
+    empName: "Nom Exemple", salary: 13579, probation: 3, clRemote: true
+  }).html;
+  assert.match(draft, /30,23 R par heure ordinaire/);
+  assert.match(draft, /période d’essai de 3 mois/);
+  assert.match(draft, /Le salarié peut télétravailler/);
+  assert.doesNotMatch(draft, /4.781|months rent|fixed probation|R28\.79/);
+});
