@@ -95,7 +95,11 @@ const changedLedger = audit.preserveGeneratedAt(
 );
 assert.strictEqual(changedLedger.generatedAt, '2026-07-26T00:00:00.000Z', 'changed Hausa ledgers must receive a fresh timestamp');
 const coverage = coverageApi.buildReport();
-assert.strictEqual(coverage.summary.total, 107, 'Hausa route inventory must include the election edition and native Nigeria fuel finder');
+assert.strictEqual(coverage.summary.total, 108, 'Hausa route inventory must include the election edition, Nigeria fuel finder and customs estimator');
+const customsEstimator = coverage.records.find((entry) => entry.route === '/ha/kayan-aiki/harajin-kwastam/');
+assert.ok(customsEstimator, 'Hausa customs estimator must appear in route coverage');
+assert.strictEqual(customsEstimator.indexable, true);
+assert.strictEqual(customsEstimator.sitemapIncluded, true);
 const fuelFinder = coverage.records.find((entry) => entry.route === '/ha/kayan-aiki/farashin-mai/');
 assert.ok(fuelFinder, 'native Nigeria fuel finder must appear in Hausa route coverage');
 assert.strictEqual(fuelFinder.state, 'native');

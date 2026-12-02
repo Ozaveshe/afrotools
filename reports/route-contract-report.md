@@ -6,22 +6,22 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 
 | State | Count |
 |---|---:|
-| Public pages | 11553 |
-| Indexable pages | 7880 |
-| Permanent and temporary redirects | 3213 |
+| Public pages | 11559 |
+| Indexable pages | 7886 |
+| Permanent and temporary redirects | 3222 |
 | Rewrites | 111 |
 | Conditional redirects | 4 |
 | Gone routes | 17 |
 | Dynamic route patterns | 176 |
-| Genuine equivalence groups | 4265 |
-| Documented fallbacks | 15074 |
-| Routes eligible for primary sitemaps | 7880 |
+| Genuine equivalence groups | 4271 |
+| Documented fallbacks | 15089 |
+| Routes eligible for primary sitemaps | 7886 |
 
 ## Locale Coverage
 
-- en: 6145 page records
+- en: 6150 page records
 - fr: 3657 page records
-- ha: 107 page records
+- ha: 108 page records
 - sw: 1597 page records
 - yo: 47 page records
 
@@ -33,8 +33,8 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - category: 695
 - country-tool: 510
 - legal: 4
-- page: 5408
-- tool: 4005
+- page: 5409
+- tool: 4010
 - widget: 379
 
 ## Canonical Migrations
@@ -2148,6 +2148,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/ha/mauritius/` -> `/mauritius/` (301, owner: _redirects)
 - `/ha/senegal/calculateur-salaire-net.html` -> `/senegal/sn-paye` (301, owner: _redirects)
 - `/ha/tools/compresser-pdf/` -> `/fr/tools/compresser-pdf/` (301, owner: _redirects)
+- `/ha/tools/droits-douane/` -> `/ha/kayan-aiki/harajin-kwastam/` (301, owner: _redirects)
 - `/ha/tools/fuel-tracker/` -> `/ha/kayan-aiki/farashin-mai/` (301, owner: _redirects)
 - `/ha/tools/liste-colisage/` -> `/fr/tools/liste-colisage/` (301, owner: _redirects)
 - `/ha/tools/numerotation-pdf/` -> `/fr/tools/numerotation-pdf/` (301, owner: _redirects)
@@ -2193,6 +2194,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/malawi/mw-vat.html` -> `/malawi/mw-vat` (301, owner: _redirects)
 - `/mali/ml-paye.html` -> `/mali/ml-paye` (301, owner: _redirects)
 - `/mali/ml-vat.html` -> `/mali/ml-vat` (301, owner: _redirects)
+- `/manifest.webmanifest` -> `/manifest.json` (301, owner: _redirects)
 - `/mauritania/mr-paye.html` -> `/mauritania/mr-paye` (301, owner: _redirects)
 - `/mauritania/mr-vat.html` -> `/mauritania/mr-vat` (301, owner: _redirects)
 - `/mauritius/mu-paye.html` -> `/mauritius/mu-paye` (301, owner: _redirects)
@@ -2339,6 +2341,8 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/tools/afrostream/rankings.html` -> `/tools/afrostream/rankings` (301, owner: _redirects)
 - `/tools/afrostream/submit.html` -> `/tools/afrostream/submit` (301, owner: _redirects)
 - `/tools/ajo-tracker/app.html` -> `/tools/ajo-tracker/app` (301, owner: _redirects)
+- `/tools/artisanal-mining/` -> `/tools/artisanal-mining-income/` (301, owner: _redirects)
+- `/tools/back-to-school/` -> `/widgets/iframe/education-school-fees-budget` (301, owner: _redirects)
 - `/tools/boq-builder/app.html` -> `/tools/boq-builder/app` (301, owner: _redirects)
 - `/tools/business-insurance/angola.html` -> `/tools/business-insurance/angola` (301, owner: _redirects)
 - `/tools/business-insurance/cameroon.html` -> `/tools/business-insurance/cameroon` (301, owner: _redirects)
@@ -2516,6 +2520,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/tools/doc-generator/generate.html` -> `/tools/doc-generator/generate` (301, owner: _redirects)
 - `/tools/document-pdf/` -> `/document-pdf/` (301, owner: data/registry/route-policy.json)
 - `/tools/double-taxation/` -> `/salary-tax/` (301, owner: _redirects)
+- `/tools/droits-douane/` -> `/fr/tools/cout-rendu/` (301, owner: _redirects)
 - `/tools/employment-contract/algeria.html` -> `/tools/employment-contract/algeria` (301, owner: _redirects)
 - `/tools/employment-contract/angola.html` -> `/tools/employment-contract/angola` (301, owner: _redirects)
 - `/tools/employment-contract/benin.html` -> `/tools/employment-contract/benin` (301, owner: _redirects)
@@ -2587,6 +2592,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/tools/funeral-insurance/tanzania.html` -> `/tools/funeral-insurance/tanzania` (301, owner: _redirects)
 - `/tools/funeral-insurance/tunisia.html` -> `/tools/funeral-insurance/tunisia` (301, owner: _redirects)
 - `/tools/funeral-insurance/uganda.html` -> `/tools/funeral-insurance/uganda` (301, owner: _redirects)
+- `/tools/funeral-savings/` -> `/tools/funeral-cost/` (301, owner: _redirects)
 - `/tools/generateur-citations/` -> `/tools/citation-generator/` (301, owner: _redirects)
 - `/tools/gold-price-tracker` -> `/tools/commodity-tracker/` (301, owner: _redirects)
 - `/tools/health-contribution/algeria.html` -> `/tools/health-contribution/algeria` (301, owner: _redirects)
@@ -2759,7 +2765,9 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/tools/payment-fee-calculator/` -> `/tools/paystack-calculator/` (301, owner: _redirects)
 - `/tools/pdf-en-audio/` -> `/tools/pdf-to-audio/` (301, owner: _redirects)
 - `/tools/pdf/` -> `/document-pdf/` (301, owner: _redirects)
+- `/tools/petroleum-pricing/` -> `/tools/fuel-tracker/` (301, owner: _redirects)
 - `/tools/planificateur-retraite/` -> `/tools/retirement-planner/` (301, owner: _redirects)
+- `/tools/prelevements-cedeao/` -> `/fr/tools/ecowas-levy/` (301, owner: _redirects)
 - `/tools/profit-calculator/` -> `/tools/profit-margin/` (301, owner: _redirects)
 - `/tools/property-transfert-cost/` -> `/tools/property-transfer-cost/` (301, owner: _redirects)
 - `/tools/rapport-medical/` -> `/tools/medical-report/` (301, owner: _redirects)
@@ -2770,6 +2778,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/tools/return-migration/` -> `/diaspora/` (301, owner: _redirects)
 - `/tools/salary-calculator/` -> `/salary-tax/` (301, owner: netlify.toml)
 - `/tools/salary-tax/` -> `/salary-tax/` (301, owner: _redirects)
+- `/tools/scholarship-check/` -> `/tools/scholarship-finder/` (301, owner: _redirects)
 - `/tools/school-fees/app.html` -> `/tools/school-fees/app` (301, owner: _redirects)
 - `/tools/tenancy-agreement/algeria.html` -> `/tools/tenancy-agreement/algeria` (301, owner: _redirects)
 - `/tools/tenancy-agreement/angola.html` -> `/tools/tenancy-agreement/angola` (301, owner: _redirects)
@@ -4237,6 +4246,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:3af5726dd44c: en=`/tools/afrokitchen/recipes/arroz-de-caju-gw/`; x-default=`/tools/afrokitchen/recipes/arroz-de-caju-gw/`
 - equivalence:3b1169ea39ba: en=`/tools/cnps-guide/`, fr=`/fr/tools/guide-de-la-cnps-en-cote-d-ivoire/`, sw=`/sw/zana/mwongozo-wa-cnps/`; x-default=`/tools/cnps-guide/`
 - equivalence:3b24b52ac21d: en=`/tools/property-vs-stocks/`, fr=`/fr/tools/immobilier-vs-actions/`, sw=`/sw/zana/mali-dhidi-ya-hisa/`; x-default=`/tools/property-vs-stocks/`
+- equivalence:3b26aec8d86d: en=`/tools/annual-financial-review/`; x-default=`/tools/annual-financial-review/`
 - equivalence:3b2f24ddb919: fr=`/fr/blog/rts-cnss-guinee-controle-salaire-net/`; x-default=`/fr/blog/rts-cnss-guinee-controle-salaire-net/`
 - equivalence:3b323130dd8c: en=`/tools/freelancer-rate/rwanda/`, fr=`/fr/tools/calculateur-de-tarif-independant-rwanda/`; x-default=`/tools/freelancer-rate/rwanda/`
 - equivalence:3b60ad534aef: en=`/tools/idea-board/`, fr=`/fr/tools/tableau-idees/`, sw=`/sw/zana/kichunguzi-ushahidi-wa-mawazo/`; x-default=`/tools/idea-board/`
@@ -4584,6 +4594,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:4e7e795d085c: en=`/tools/health-contribution/benin`; x-default=`/tools/health-contribution/benin`
 - equivalence:4e8abbc6c4ae: en=`/tools/afrokitchen/recipes/nyama-choma/`; x-default=`/tools/afrokitchen/recipes/nyama-choma/`
 - equivalence:4ec6362260ee: en=`/tools/asset-finance/`, fr=`/fr/tools/financement-actifs/`, sw=`/sw/zana/ufadhili-wa-mali/`; x-default=`/tools/asset-finance/`
+- equivalence:4ecbde1b125b: en=`/tools/wht-calculator/`; x-default=`/tools/wht-calculator/`
 - equivalence:4ed6b5e9af83: en=`/jamb/government/2008/`; x-default=`/jamb/government/2008/`
 - equivalence:4ed74968462f: en=`/egypt/`, fr=`/fr/egypt/`, sw=`/sw/egypt/`; x-default=`/egypt/`
 - equivalence:4ef361345e26: en=`/tools/logo-maker/`, fr=`/fr/tools/createur-logo/`, sw=`/sw/zana/kitengeneza-logo/`; x-default=`/tools/logo-maker/`
@@ -5351,6 +5362,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:7baa4b0cd456: en=`/tools/sql-playground/`, fr=`/fr/tools/bac-a-sable-sql/`, sw=`/sw/zana/uwanja-wa-sql/`; x-default=`/tools/sql-playground/`
 - equivalence:7bd16cb9b204: en=`/sudan/sd-paye`, fr=`/fr/sudan/sd-paye`, sw=`/sw/sudan/kikokotoo-kodi-mshahara/`; x-default=`/sudan/sd-paye`
 - equivalence:7bd3d1a98d7d: en=`/tools/tin-guide/sao-tome-and-principe`, sw=`/sw/zana/mwongozo-tin/sao-tome-and-principe/`; x-default=`/tools/tin-guide/sao-tome-and-principe`
+- equivalence:7be0e3b02add: ha=`/ha/kayan-aiki/harajin-kwastam/`; x-default=`/ha/kayan-aiki/harajin-kwastam/`
 - equivalence:7be4b07cee95: en=`/agriculture/harvest-date/somalia`; x-default=`/agriculture/harvest-date/somalia`
 - equivalence:7be90836e3bd: en=`/jamb/physics/2000/`; x-default=`/jamb/physics/2000/`
 - equivalence:7bec22ec42a9: en=`/tools/work-permit-cost/djibouti/`, fr=`/fr/tools/estimateur-du-cout-d-un-permis-de-travail-djibouti/`; x-default=`/tools/work-permit-cost/djibouti/`
@@ -6064,6 +6076,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:a71dff51cdc8: en=`/agriculture/farm-loans/ethiopia`, fr=`/fr/agriculture/farm-loans/ethiopia`, sw=`/sw/kilimo/mikopo-ya-shamba/ethiopia/`; x-default=`/agriculture/farm-loans/ethiopia`
 - equivalence:a72760fc7edd: yo=`/yo/naijiria/owo-ori-owo-osu/`; x-default=`/yo/naijiria/owo-ori-owo-osu/`
 - equivalence:a73d22b02caa: en=`/tools/afrostream/university/plan-generator/`; x-default=`/tools/afrostream/university/plan-generator/`
+- equivalence:a765991f90e6: en=`/tools/cultural-adjustment/`; x-default=`/tools/cultural-adjustment/`
 - equivalence:a77d298e09a7: en=`/tools/rebar-calculator/`, fr=`/fr/tools/calculateur-armature/`, sw=`/sw/zana/kikokotoo-nondo/`; x-default=`/tools/rebar-calculator/`
 - equivalence:a782064df9f9: en=`/agriculture/farm-payroll/burkina-faso`, fr=`/fr/agriculture/farm-payroll/burkina-faso`, sw=`/sw/kilimo/mishahara-ya-shamba/burkina-faso/`; x-default=`/agriculture/farm-payroll/burkina-faso`
 - equivalence:a78258017079: en=`/agriculture/crop-yield/liberia`, fr=`/fr/agriculture/crop-yield/liberia`, sw=`/sw/kilimo/mavuno/liberia/`; x-default=`/agriculture/crop-yield/liberia`
@@ -6625,6 +6638,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:c961e30b357e: en=`/tools/fuel-tracker/zimbabwe/`, fr=`/fr/tools/suivi-carburant/zimbabwe/`; x-default=`/tools/fuel-tracker/zimbabwe/`
 - equivalence:c9969f767637: en=`/tools/afropoints/good-submission-examples`; x-default=`/tools/afropoints/good-submission-examples`
 - equivalence:c9b36306b6ba: en=`/agriculture/harvest-date/benin`; x-default=`/agriculture/harvest-date/benin`
+- equivalence:c9ba35d5a921: en=`/tools/money-transfer-tracker/`; x-default=`/tools/money-transfer-tracker/`
 - equivalence:c9c5407afc59: en=`/tools/solar-roi/guinea/`, fr=`/fr/tools/roi-solaire/guinea/`; x-default=`/tools/solar-roi/guinea/`
 - equivalence:c9d930c3b4ec: en=`/central-african-republic/`, fr=`/fr/centrafrique/`, sw=`/sw/central-african-republic/`; x-default=`/central-african-republic/`
 - equivalence:c9de3e2a3689: en=`/tools/afrokitchen/countries/republic-of-congo/`; x-default=`/tools/afrokitchen/countries/republic-of-congo/`
@@ -6936,6 +6950,7 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - equivalence:db45616b4aea: en=`/education/`, fr=`/fr/education/`, ha=`/ha/ilimi/`, sw=`/sw/elimu/`; x-default=`/education/`
 - equivalence:db5487337c55: en=`/tools/afrokitchen/recipes/banga-soup-ng/`; x-default=`/tools/afrokitchen/recipes/banga-soup-ng/`
 - equivalence:db5a9c719821: en=`/agriculture/harvest-date/`, fr=`/fr/agriculture/harvest-date/`, sw=`/sw/zana/makisio-tarehe-ya-mavuno/`; x-default=`/agriculture/harvest-date/`
+- equivalence:db619a1d098a: en=`/tools/baby-cost/`; x-default=`/tools/baby-cost/`
 - equivalence:db6e9100fffa: en=`/tools/employment-contract/cabo-verde`, fr=`/fr/tools/contrat-travail/cabo-verde`; x-default=`/tools/employment-contract/cabo-verde`
 - equivalence:db8ea774f60a: en=`/blog/jamb-aggregate-score-calculator-2026/`; x-default=`/blog/jamb-aggregate-score-calculator-2026/`
 - equivalence:db938ccac1ad: en=`/blog/kenya-funeral-budget-checklist/`; x-default=`/blog/kenya-funeral-budget-checklist/`
@@ -8024,18 +8039,26 @@ Generated from public HTML, `_redirects`, `netlify.toml`, locale metadata, and `
 - `/fr/comoros` -> `/fr/comores/` (_redirects:1439)
 - `/fr/mauritania` -> `/fr/mauritanie/` (_redirects:1441)
 - `/fr/tools/fuel-tracker` -> `/fr/tools/suivi-carburant/` (_redirects:1455)
-- `/ussd/` -> `/telecom/ussd-directory/` (_redirects:1674)
-- `/tools/rent-own-abroad` -> `/tools/rent-vs-buy/` (_redirects:1676)
-- `/tools/property-transfert-cost` -> `/tools/property-transfer-cost/` (_redirects:1678)
-- `/tools/cost-of-living-compare` -> `/tools/cost-of-living/` (_redirects:1680)
-- `/tools/wedding-budget-african` -> `/tools/wedding-budget/` (_redirects:1682)
-- `/tools/ielts-toefl-converter` -> `/tools/ielts-calculator/` (_redirects:1684)
-- `/tools/oil-production` -> `/tools/oil-well-production/` (_redirects:1686)
-- `/tools/label-branding-cost` -> `/tools/made-in-africa-label/` (_redirects:1688)
-- `/tools/overseas-healthcare` -> `/tools/medical-tourism/` (_redirects:1690)
-- `/tools/return-migration` -> `/diaspora/` (_redirects:1692)
-- `/tools/double-taxation` -> `/salary-tax/` (_redirects:1694)
-- `/tools/helb-repayment/` -> `/tools/ke-helb/` (_redirects:4099)
+- `/tools/artisanal-mining` -> `/tools/artisanal-mining-income/` (_redirects:1665)
+- `/tools/droits-douane` -> `/fr/tools/cout-rendu/` (_redirects:1667)
+- `/tools/prelevements-cedeao` -> `/fr/tools/ecowas-levy/` (_redirects:1669)
+- `/tools/back-to-school` -> `/widgets/iframe/education-school-fees-budget` (_redirects:1671)
+- `/ha/tools/droits-douane` -> `/ha/kayan-aiki/harajin-kwastam/` (_redirects:1673)
+- `/tools/funeral-savings` -> `/tools/funeral-cost/` (_redirects:1675)
+- `/tools/scholarship-check` -> `/tools/scholarship-finder/` (_redirects:1677)
+- `/tools/petroleum-pricing` -> `/tools/fuel-tracker/` (_redirects:1680)
+- `/ussd/` -> `/telecom/ussd-directory/` (_redirects:1691)
+- `/tools/rent-own-abroad` -> `/tools/rent-vs-buy/` (_redirects:1693)
+- `/tools/property-transfert-cost` -> `/tools/property-transfer-cost/` (_redirects:1695)
+- `/tools/cost-of-living-compare` -> `/tools/cost-of-living/` (_redirects:1697)
+- `/tools/wedding-budget-african` -> `/tools/wedding-budget/` (_redirects:1699)
+- `/tools/ielts-toefl-converter` -> `/tools/ielts-calculator/` (_redirects:1701)
+- `/tools/oil-production` -> `/tools/oil-well-production/` (_redirects:1703)
+- `/tools/label-branding-cost` -> `/tools/made-in-africa-label/` (_redirects:1705)
+- `/tools/overseas-healthcare` -> `/tools/medical-tourism/` (_redirects:1707)
+- `/tools/return-migration` -> `/diaspora/` (_redirects:1709)
+- `/tools/double-taxation` -> `/salary-tax/` (_redirects:1711)
+- `/tools/helb-repayment/` -> `/tools/ke-helb/` (_redirects:4116)
 - `/admin` -> `/404.html` (netlify.toml:178)
 - `/admin/` -> `/404.html` (netlify.toml:184)
 - `/afrotools-mission-control` -> `/404.html` (netlify.toml:196)

@@ -1,0 +1,73 @@
+<!doctype html>
+<html data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="ha">
+<head>
+  <meta charset="utf-8">
+  <meta name="content-language" content="ha">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiyasin harajin kwastam | AfroTools</title>
+  <meta name="description" content="Lissafa kiyasin harajin kwastam daga darajar CIF da adadin harajin da ka tabbatar.">
+<meta property="og:title" content="Kiyasin harajin kwastam | AfroTools">
+<meta property="og:description" content="Lissafa kiyasin harajin kwastam daga darajar CIF da adadin harajin da ka tabbatar.">
+<meta property="og:image" content="https://afrotools.com/assets/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+  <link rel="stylesheet" href="/ha/assets/ha-improvements.css?v=dbd6b41d">
+  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
+  <style>
+    *{box-sizing:border-box}body{margin:auto;max-width:44rem;padding:1.25rem;font:1rem/1.55 system-ui;color:#182b24;background:#fafcf9}a{color:#176345}h1{line-height:1.15}form,section{padding:1rem;margin-block:1rem;border:1px solid #cad9ce;border-radius:.65rem;background:white}label{display:block;font-weight:600;margin-block:.65rem .25rem}input,button{font:inherit;padding:.65rem}input{width:100%;border:1px solid #698073;border-radius:.3rem}button{margin-top:1rem;background:#175639;color:white;border:0;border-radius:.3rem}output{font-weight:700}
+  </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Kiyasin harajin kwastam","url":"https://afrotools.com/ha/kayan-aiki/harajin-kwastam/","inLanguage":"ha"}</script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afrotools.com/ha/kayan-aiki/harajin-kwastam/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kiyasin harajin kwastam | AfroTools">
+<meta name="twitter:description" content="Lissafa kiyasin harajin kwastam daga darajar CIF da adadin harajin da ka tabbatar.">
+<meta name="twitter:image" content="https://afrotools.com/assets/img/og-default.png">
+<link rel="canonical" href="https://afrotools.com/ha/kayan-aiki/harajin-kwastam/">
+<link rel="alternate" hreflang="ha" href="https://afrotools.com/ha/kayan-aiki/harajin-kwastam/">
+<link rel="alternate" hreflang="x-default" href="https://afrotools.com/ha/kayan-aiki/harajin-kwastam/">
+</head>
+<body>
+<a class="skip-link" href="#customs-main">Tsallake zuwa babban abun ciki</a>
+<nav><a href="/ha/">AfroTools Hausa</a> / <a href="/ha/kasuwanci-da-haraji/">Kasuwanci da haraji</a></nav>
+<main id="customs-main" tabindex="-1">
+  <h1>Kiyasin harajin kwastam</h1>
+  <p>Idan ka san ƙimar harajin kayanka, za ka iya lissafa kuɗin da za ka tanada. Yi amfani da kuɗin ƙasa guda a duk lissafin.</p>
+  <form id="calculator">
+    <label for="cif">Darajar CIF</label>
+    <small id="basis">Jimillar farashin kaya, kuɗin sufuri da inshora.</small>
+    <input id="cif" type="number" min="0" step="any" inputmode="decimal" aria-describedby="basis" required>
+    <label for="rate">Ƙimar harajin kwastam (%)</label>
+    <small id="rate-help">Shigar da ƙimar da ka tabbatar daga takardar kwastam ko wakilinka.</small>
+    <input id="rate" type="number" min="0" step="any" inputmode="decimal" aria-describedby="rate-help" required>
+    <button type="submit">Lissafa haraji</button>
+  </form>
+  <section aria-live="polite" id="result" hidden>
+    <h2>Kiyasin kuɗi</h2><p>Harajin kwastam: <output id="duty"></output></p><p>Darajar CIF da haraji: <output id="total"></output></p>
+    <p>Wannan kiyasi ya haɗa da harajin da ka shigar kawai. VAT, kuɗin tashar jirgi da sauran caji na iya ƙaruwa a kai.</p>
+  </section>
+  <p>Don ƙarin bayani da lissafin sauran caji: <a lang="en" href="/tools/import-duty/">Lissafin harajin shigo da kaya (Turanci)</a> · <a lang="fr" href="/fr/tools/cout-rendu/">Jimillar kuɗin kaya (Faransanci)</a>.</p>
+</main>
+<script>
+  const calculator = document.getElementById('calculator');
+  const result = document.getElementById('result');
+  const numbers = new Intl.NumberFormat('ha', {maximumFractionDigits: 2});
+  calculator.addEventListener('input', () => { result.hidden = true; });
+  calculator.addEventListener('submit', event => {
+    event.preventDefault();
+    const cif = document.getElementById('cif').valueAsNumber;
+    const rate = document.getElementById('rate').valueAsNumber;
+    const duty = cif * (rate / 100);
+    if (!Number.isFinite(cif + duty)) {
+      document.getElementById('duty').textContent = 'Adadin ya yi yawa. Rage adadin.';
+      document.getElementById('total').textContent = '—';
+    } else {
+      document.getElementById('duty').textContent = numbers.format(duty);
+      document.getElementById('total').textContent = numbers.format(cif + duty);
+    }
+    result.hidden = false;
+  });
+</script>
+<script src="/assets/js/lazy-analytics.js?v=6259f1f1" defer></script>
+</body>
+</html>

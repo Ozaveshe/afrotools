@@ -1,17 +1,17 @@
 # Hausa Visible Copy Leakage Ledger
 
-Generated: 2026-11-27
+Generated: 2026-12-02
 
 This audit scans `ha/**/*.html` for visible English leakage only. It ignores scripts, styles, head metadata, JSON blobs, URLs, code/pre blocks, and accepted technical acronyms.
 
 ## Headline Metrics
 
-- Hausa routes scanned: 107
-- Clean routes: 49
+- Hausa routes scanned: 108
+- Clean routes: 50
 - Routes with blockers: 0
 - BLOCKER_VISIBLE_ENGLISH findings: 0
 - POSSIBLE_FALSE_POSITIVE findings: 148
-- ACCEPTED_TECH_TERM findings: 600
+- ACCEPTED_TECH_TERM findings: 601
 
 ## Top 20 Blocker Routes
 
@@ -179,6 +179,7 @@ The JSON ledger contains line-level accepted-term examples. These are tracked so
 - `/ha/kayan-aiki/fansho-najeriya/`
 - `/ha/kayan-aiki/gina-cv/`
 - `/ha/kayan-aiki/hada-da-raba-pdf/`
+- `/ha/kayan-aiki/harajin-kwastam/`
 - `/ha/kayan-aiki/jagorar-tin-najeriya/`
 - `/ha/kayan-aiki/kalkuletan-jamb/`
 - `/ha/kayan-aiki/kalkuletan-vat/`
