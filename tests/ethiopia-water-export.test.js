@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function worksheet() {
+function worksheet(initialMode = 'custom') {
   const html = fs.readFileSync('scripts/templates/ethiopia-water-bill.html', 'utf8');
   const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes("var latest = ''"));
   assert.ok(script, 'exercise actual maintained page controller');
@@ -17,6 +17,10 @@ function worksheet() {
     return elements.get(id);
   };
   const downloads = [], pending = new Map();
+  const textOf = id => html.match(new RegExp('<p id="' + id + '">([\\s\\S]*?)<\\/p>'))[1].replace(/<[^>]+>/g, '');
+  element('waterSource').textContent = textOf('waterSource');
+  element('addisSource').textContent = textOf('addisSource');
+  element('tariffMode').value = initialMode;
   const context = { window: {}, Blob, setTimeout: fn => fn(), URL: {
     createObjectURL(blob) { const url = 'blob:synthetic-' + pending.size; pending.set(url, blob); return url; },
     revokeObjectURL() {}
@@ -32,8 +36,37 @@ function worksheet() {
     click('calcBtn'); click('downloadWater');
     const download = downloads.at(-1);
     return { text: download && await download.blob.text(), name: download && download.name, error: element('waterError').textContent, bill: element('rBill').textContent, daily: element('rDaily').textContent };
-  }, invalidate() { element('monthlyUsage').listeners.input(); click('downloadWater'); }, count: () => downloads.length };
+  }, invalidate() { element('monthlyUsage').listeners.input(); click('downloadWater'); }, count: () => downloads.length,
+  guidance: () => element('waterSource').textContent,
+  controls: () => ({ rateDisabled: element('customRate').disabled, householdDisabled: element('householdSize').disabled, classHidden: element('addisClassField').hidden }),
+  selectBasis(mode) { element('tariffMode').value = mode; element('tariffMode').listeners.change(); }
+  };
 }
+
+test('initial and reselected flat guidance explain both supported choices consistently', () => {
+  const page = worksheet();
+  const initial = page.guidance();
+  assert.match(initial, /Your flat rate/);
+  assert.match(initial, /does not calculate tiers/);
+  assert.match(initial, /AAWSA/);
+  assert.match(initial, /8 July 2026 to 7 July 2027/);
+  assert.match(initial, /customer class/);
+  assert.doesNotMatch(initial, /No maintained provider/);
+  assert.deepEqual(page.controls(), { rateDisabled: false, householdDisabled: false, classHidden: true });
+  page.selectBasis('addis-149-year5');
+  assert.match(page.guidance(), /Regulation 149\/2023/);
+  assert.match(page.guidance(), /current provider implementation are not confirmed/);
+  page.selectBasis('custom');
+  assert.equal(page.guidance(), initial);
+});
+
+test('initial restored schedule selection synchronizes guidance and available controls', () => {
+  const page = worksheet('addis-149-year5');
+  assert.match(page.guidance(), /Regulation 149\/2023/);
+  assert.deepEqual(page.controls(), { rateDisabled: true, householdDisabled: true, classHidden: false });
+  page.selectBasis('custom');
+  assert.match(page.guidance(), /Your flat rate/);
+});
 
 for (const fixture of [
   { usage: 0, billable: 3, charge: '66.51', daily: '0.0' },

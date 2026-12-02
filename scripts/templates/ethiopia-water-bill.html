@@ -48,7 +48,7 @@
 <div class="en-field"><label class="en-label" for="customRate">Your flat rate (ETB/m³)</label><input class="en-input" type="number" id="customRate" min="0" step="any" inputmode="decimal" aria-describedby="waterSource"></div>
 <div class="en-field"><label class="en-label" for="customFee">Other bill charges (ETB; enter 0 if none)</label><input class="en-input" type="number" id="customFee" min="0" step="any" inputmode="decimal"></div>
 </div>
-<p id="waterSource">No maintained provider-and-class tariff is available. Confirm the applicable rate with your water provider. Use this flat-rate worksheet only when that model fits your bill; it does not calculate tiered charges.</p><p id="waterError" role="alert"></p><button class="en-btn" id="calcBtn" type="button">Calculate</button></div></div>
+<p id="waterSource">Choose Your flat rate when your bill uses one ETB/m³ rate; add other charges separately. Flat-rate mode does not calculate tiers. For AAWSA bills, the Addis Ababa option models the dated 8 July 2026 to 7 July 2027 schedule by customer class. Check that it fits your bill; later adjustments and current implementation are not confirmed.</p><p id="waterError" role="alert"></p><button class="en-btn" id="calcBtn" type="button">Calculate</button></div></div>
 <div class="en-results" id="results" aria-live="polite">
 <div class="en-res-hero"><div class="en-res-label">Planning estimate</div><div class="en-res-amount" id="rBill">—</div></div>
 <table class="en-results-table"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
@@ -91,14 +91,19 @@
     fee.removeAttribute('aria-describedby');
   }
   fields.forEach(function(id){document.getElementById(id).addEventListener('input',invalidate);});
-  document.getElementById('tariffMode').addEventListener('change',function(){
-    invalidate();
-    var addis=this.value==='addis-149-year5';
+  var customGuidance=document.getElementById('waterSource').textContent;
+  function syncTariffMode(){
+    var addis=document.getElementById('tariffMode').value==='addis-149-year5';
     document.getElementById('addisClassField').hidden=!addis;
     document.getElementById('customRate').disabled=addis;
     document.getElementById('householdSize').disabled=addis;
-    document.getElementById('waterSource').textContent=addis ? document.getElementById('addisSource').textContent : 'Use your confirmed flat rate and other charges. This mode does not calculate tiers.';
+    document.getElementById('waterSource').textContent=addis ? document.getElementById('addisSource').textContent : customGuidance;
+  }
+  document.getElementById('tariffMode').addEventListener('change',function(){
+    invalidate();
+    syncTariffMode();
   });
+  syncTariffMode();
   document.getElementById('calcBtn').addEventListener('click',function(){
     invalidate();
     var input={}; fields.forEach(function(id){input[id]=document.getElementById(id).value;});

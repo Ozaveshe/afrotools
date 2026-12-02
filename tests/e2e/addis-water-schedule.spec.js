@@ -4,6 +4,11 @@ const { test, expect } = require('@playwright/test');
 test('Addis dated schedule validates inputs, minimum, classes and returning to flat mode', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/tools/water-bill/ethiopia/');
+  const initialGuidance = await page.locator('#waterSource').textContent();
+  await expect(page.locator('#waterSource')).toContainText('Your flat rate');
+  await expect(page.locator('#waterSource')).toContainText('AAWSA');
+  await expect(page.locator('#waterSource')).toContainText('8 July 2026 to 7 July 2027');
+  await expect(page.locator('#waterSource')).not.toContainText('No maintained provider');
   await page.locator('#tariffMode').selectOption('addis-149-year5');
   await expect(page.locator('#waterSource')).toContainText('not confirmed');
   await page.locator('#monthlyUsage').fill('0');
@@ -37,6 +42,7 @@ test('Addis dated schedule validates inputs, minimum, classes and returning to f
   await page.locator('#calcBtn').click();
   await expect(page.locator('#rBill')).toHaveText('ETB 1081.05');
   await page.locator('#tariffMode').selectOption('custom');
+  await expect(page.locator('#waterSource')).toHaveText(initialGuidance);
   await expect(page.locator('#customRate')).toBeEnabled();
   await expect(page.locator('#addisClassField')).toBeHidden();
   await page.locator('#customRate').fill('12.5');
