@@ -316,6 +316,13 @@
     byId("gfResults").classList.remove("on");
     byId("gfBrief").textContent="";
     byId("gfBriefCopy").disabled=true;
+    byId("gfStatus").textContent="";
+    var hours = byId("gfHours");
+    if (!Number.isFinite(hours.valueAsNumber) || !hours.checkValidity()) {
+      byId("gfInputError").textContent = "Enter daily runtime from 0.5 to 24 hours in half-hour steps.";
+      byId("gfStatus").textContent = "Estimate cleared. Check the daily runtime.";
+      return;
+    }
     if(!byId("gfLoad").checkValidity() || !byId("gfBuffer").checkValidity()){
       byId("gfBrief").textContent="Enter a load above 0% and up to 100%, and a non-negative budget buffer.";
       byId("gfInputError").textContent=byId("gfBrief").textContent;
