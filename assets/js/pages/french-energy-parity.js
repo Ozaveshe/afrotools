@@ -10,6 +10,10 @@
   }
 
   var exact = [
+    ["User-entered energy rate", "Tarif de l’énergie saisi"],
+    ["Stored and processed only in this browser session.", "Ces données sont conservées et traitées uniquement pendant cette session de navigation."],
+    ["User-entered percentage deduction", "Déduction en pourcentage saisie"],
+    ["User-entered fixed deduction", "Déduction fixe saisie"],
     // Native names, eligibility notes and tier labels from the maintained tariff records.
     ["Domestic standard — Code 10.1","Résidentiel standard — code 10.1"],
     ["Average domestic rate. Receipt totals can still differ because of arrears, debt recovery, or vending adjustments not included in the published energy rate.","Tarif résidentiel moyen. Le montant du reçu peut différer en raison d’arriérés, de recouvrement de dettes ou d’ajustements à l’achat qui ne sont pas inclus dans le tarif publié de l’énergie."],
