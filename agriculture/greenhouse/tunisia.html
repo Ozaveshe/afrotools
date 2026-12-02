@@ -187,7 +187,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 @media print {
   .tool-hero, afro-navbar, afro-footer, .calc-btn, .card-toggle { display: none !important; }
-  .results-wrap { display: block !important; }
+  .results-wrap.on { display: block !important; }
   .section-body.collapsed { display: block !important; }
 }
 </style>
@@ -249,7 +249,8 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
       </div>
       <div class="field">
         <label class="f-label-text" for="inpArea">Greenhouse Size <span class="f-label-hint">(m²)</span></label>
-        <input class="f-input" id="inpArea" type="number" min="50" max="10000" step="10" value="240">
+        <input class="f-input" id="inpArea" type="number" required min="50" max="10000" step="any" value="240" aria-describedby="ghAreaUnits budgetInputError">
+        <small id="ghAreaUnits">1 hectare = 10,000 m².</small>
       </div>
       <div class="field">
         <label class="f-label-text">Setup Type</label>
@@ -276,6 +277,10 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
         <select class="f-select" id="selCrop"></select>
       </div>
       <div class="field">
+        <label class="f-label-text" for="inpBuyerPrice">Your buyer price per kg (<span id="buyerCurrency"></span>, optional)</label>
+        <input class="f-input" id="inpBuyerPrice" type="number" min="0" step="any" aria-describedby="budgetInputError">
+      </div>
+      <div class="field">
         <label class="f-label-text" for="selCycles">Growing Cycles per Year</label>
         <select class="f-select" id="selCycles">
           <option value="2" selected>2 cycles/year (typical)</option>
@@ -284,7 +289,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
         </select>
       </div>
     </div>
-    <p style="font-size:0.78rem;color:#64748b;margin:6px 0 0;">Crop yields and prices are pre-filled with Tunisia 2024–2025 market data. Prices shown are at farm gate (mid-market).</p>
+    <p style="font-size:0.78rem;color:#64748b;margin:6px 0 0;">The reference scenarios use Tunisia 2024–2025 crop yields and farm-gate prices. Enter your buyer’s price to compare your own expected sales.</p>
   </div>
 </div>
 
@@ -311,11 +316,15 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 <div class="card">
   <div class="card-body">
+    <p id="budgetInputError" role="alert"></p>
     <button type="button" class="calc-btn" onclick="calculateGreenhouse()">&#127968; Calculate Greenhouse Costs &amp; ROI</button>
   </div>
 </div>
 
 <div id="resultsWrap" class="results-wrap">
+  <section class="card" id="buyerQuoteCard" hidden>
+    <div class="card-body"><h2 class="card-title">At your buyer price</h2><p id="buyerQuoteResult"></p></div>
+  </section>
 
   <div class="card" style="overflow:hidden;">
     <div class="profit-hero" id="profitHero">
@@ -425,11 +434,13 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 <script src="/data/agriculture/greenhouse-data.js?v=8b18a737"></script>
 <script src="/engines/greenhouse-engine.js?v=976174b6"></script>
+<script src="/assets/js/pages/greenhouse-field-budget.js"></script>
 <script>
 (function () {
   'use strict';
 
   var COUNTRY_CODE = 'TN';
+document.getElementById('buyerCurrency').textContent=GREENHOUSE_DATA.countries[COUNTRY_CODE].symbol;
 
   function initForm() {
     var crops = GHEngine.availableCrops(COUNTRY_CODE);
@@ -462,7 +473,8 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
   window.calculateGreenhouse = function () {
     var type      = document.getElementById('selType').value;
-    var area      = parseFloat(document.getElementById('inpArea').value) || 240;
+    if (!window.greenhouseFieldBudget.valid()) return;
+    var area = document.getElementById('inpArea').valueAsNumber;
     var crop      = document.getElementById('selCrop').value;
     var cycles    = parseInt(document.getElementById('selCycles').value, 10) || 2;
     var waterSrc  = document.querySelector('input[name="waterSrc"]:checked').value;
@@ -475,6 +487,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     });
 
     if (!r) { alert('Could not calculate — check your inputs.'); return; }
+    if (!window.greenhouseFieldBudget.renderQuote(r)) return;
     renderResults(r, isNew);
     document.getElementById('resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -489,7 +502,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     document.getElementById('profitAmount').textContent = fmtM(Math.abs(r.netProfit), sym);
     document.getElementById('profitSub').textContent =
       (isPositive ? '+ Annual profit' : '− Annual loss') +
-      ' on ' + fmtN(r.area) + ' m² ' + r.type.shortName + ' growing ' +
+      ' on ' + r.area.toLocaleString('en-US',{maximumFractionDigits:10}) + ' m² ' + r.type.shortName + ' growing ' +
       (r.cropMeta ? r.cropMeta.name : r.cropData ? r.cropData.name : '') +
       ' (' + r.cycles + ' cycles/yr)';
 
