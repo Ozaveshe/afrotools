@@ -12,8 +12,8 @@
     { min: 1500000, max: 4000000, rate: 0.30 },
     { min: 4000000, max: 8000000, rate: 0.35 },
     { min: 8000000, max: 13500000, rate: 0.37 },
-    { min: 13500000, max: 25000000, rate: 0.40 },
-    { min: 25000000, max: Infinity, rate: 0.43 }
+    { min: 13500000, max: 50000000, rate: 0.40 },
+    { min: 50000000, max: Infinity, rate: 0.43 }
   ];
   var IPRES_GENERAL_ANNUAL_CEILING = 5184000;
   var IPRES_EMPLOYEE_RATE = 0.056;
@@ -27,6 +27,7 @@
   function calculateIrpp(taxableAnnual) {
     var income = finiteNonNegative(taxableAnnual);
     if (income === null) return { error: 'Revenu imposable invalide' };
+    income = Math.floor(income / 1000) * 1000;
     var tax = 0;
     var breakdown = [];
     IRPP_BANDS.forEach(function (band) {
@@ -36,7 +37,7 @@
       tax += bandTax;
       breakdown.push({ rate: band.rate, income: amount, tax: bandTax });
     });
-    return { tax: tax, bandBreakdown: breakdown };
+    return { tax: tax, taxableAnnual: income, bandBreakdown: breakdown };
   }
 
   function calculate(grossAnnual, options) {
@@ -58,7 +59,7 @@
       css: 0,
       cssRate: 0,
       totalSocialContrib: employeeIpres,
-      taxableAnnual: taxableAnnual,
+      taxableAnnual: irpp.taxableAnnual,
       empIPRES: employerIpres,
       empCSS: 0,
       annualPAYE: irpp.tax,

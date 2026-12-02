@@ -6,10 +6,24 @@ const engine = require('../assets/js/engines/sn-paye.js');
 const serverEngine = require('../netlify/functions/_engines/sn-paye.js');
 const ROOT = path.join(__dirname, '..');
 
-test('uses all seven current IRPP bands, including 43% above 25m XOF', () => {
-  const result = engine.calculateIrpp(30_000_000);
-  assert.equal(result.bandBreakdown.at(-1).rate, 0.43);
-  assert.equal(result.bandBreakdown.at(-1).income, 5_000_000);
+test('rounds annual taxable income down before applying Article 173 bands', () => {
+  const cases = [
+    [630999, 630000, 0], [631000, 631000, 200],
+    [25000000, 25000000, 8959000], [30000000, 30000000, 10959000],
+    [49999999, 49999000, 18958600], [50000000, 50000000, 18959000],
+    [50000999, 50000000, 18959000], [50001000, 50001000, 18959430]
+  ];
+  for (const [input, taxable, expectedTax] of cases) {
+    const result = engine.calculateIrpp(input);
+    assert.equal(result.taxableAnnual, taxable);
+    assert.equal(result.tax, expectedTax);
+    const grossAnnual = input + 290304;
+    if (grossAnnual >= 5184000) {
+      const server = serverEngine.calculate({ grossAnnual });
+      assert.equal(server.tax.taxableIncome, taxable);
+      assert.equal(server.tax.netTax, expectedTax);
+    }
+  }
 });
 
 test('caps general-scheme IPRES at 5,184,000 XOF annually', () => {
@@ -44,7 +58,7 @@ test('keeps the server engine aligned with the reviewed browser formula', () => 
 
   assert.equal(serverResult.deductions.ipres, Math.round(browserResult.ipres));
   assert.equal(serverResult.tax.netTax, Math.round(browserResult.annualPAYE));
-  assert.equal(serverResult.result.marginalRate, '43%');
+  assert.equal(serverResult.result.marginalRate, '40%');
   assert.equal(serverEngine.formulaParameters.socialSecurity[0].baseCap, 432_000);
 });
 
