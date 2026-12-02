@@ -23,7 +23,7 @@ for(const cc in C){
     (t.rentIncreaseCap?'Rent increases: '+t.rentIncreaseCap+'. ':'')+
     (t.stampDuty?'Stamp duty: '+t.stampDuty+'.':'');
 
-  const html=`<!DOCTYPE html>
+  let html=`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -90,7 +90,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;color:#1e293b
 <section class="hero">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span>\u203A</span> <a href="/legal/">Legal & Compliance</a> <span>\u203A</span> <a href="/tools/tenancy-agreement/">Tenancy Agreement</a> <span>\u203A</span> ${c.name}</nav>
 <h1>${c.flag} ${c.name} Tenancy Agreement Generator</h1>
-<p>Generate a rental agreement compliant with ${lawShort}. Pre-configured with ${c.name} tenancy law requirements.</p>
+<p>Generate a rental agreement compliant with ${t.law.split(';')[0].trim()}. Pre-configured with ${c.name} tenancy law requirements.</p>
 </section>
 <div class="container" id="main-content" role="main">
 <div class="info-cards">
@@ -198,6 +198,7 @@ document.getElementById('downloadBtn').addEventListener('click',function(){
 </body>
 </html>`;
 
+  if(cc==='SN') html=require('./lib/senegal-contract-page').applySenegalTerms(html,'lease','en');
   fs.writeFileSync('tools/tenancy-agreement/'+c.slug+'.html', html);
   count++;
 }

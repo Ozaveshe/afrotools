@@ -37,7 +37,7 @@ for(const cc in C){
     '. The notice period for termination is '+e.noticePeriod+'. Employment disputes are resolved through the '+e.disputeBody+'.'+
     (e.severance&&e.severance!=='Per contract'?' Severance pay: '+e.severance+'.':'');
 
-  const html=`<!DOCTYPE html>
+  let html=`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -213,6 +213,7 @@ document.getElementById('downloadBtn').addEventListener('click',function(){
 </body>
 </html>`;
 
+  if(cc==='SN') html=require('./lib/senegal-contract-page').applySenegalTerms(html,'employment','en');
   fs.writeFileSync('tools/employment-contract/'+c.slug+'.html', html);
   count++;
 }

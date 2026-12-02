@@ -25,6 +25,10 @@
       } : null;
     },
     generate: function(e, r) {
+      if (r === "SN") {
+        var reviewed = window.AfroTools.SenegalContractTerms;
+        return reviewed ? reviewed.generate("lease", e, "en") : { error: "The reviewed Senegal terms could not load. Reload this page." };
+      }
       var o = this.getCountryData(r);
       if (!o) {
         return {

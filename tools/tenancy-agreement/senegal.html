@@ -79,14 +79,12 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;color:#1e293b
 <section class="hero">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span>›</span> <a href="/legal/">Legal & Compliance</a> <span>›</span> <a href="/tools/tenancy-agreement/">Tenancy Agreement</a> <span>›</span> Senegal</nav>
 <h1>🇸🇳 Senegal Tenancy Agreement Generator</h1>
-<p>Generate a rental agreement compliant with Loi No. 2014-03 portant bail à usage d'habitation au Sénégal. Pre-configured with Senegal tenancy law requirements.</p>
+<p>Enter the parties’ proposed terms and check the applicable Senegalese rules before signing.</p>
 </section>
 <div class="container" id="main-content" role="main">
 <div class="info-cards">
-<div class="info-card"><div class="val">2 months rent (caution)</div><div class="lbl">Max Deposit</div></div>
-<div class="info-card"><div class="val">3 months written notice via huissier for residential</div><div class="lbl">Landlord Notice</div></div>
-<div class="info-card"><div class="val">3 months written notice</div><div class="lbl">Tenant Notice</div></div>
-<div class="info-card"><div class="val">Tribunal d'Instance / Commission de Conciliation</div><div class="lbl">Dispute Body</div></div>
+<div class="info-card"><div class="val">End of month for covered housing</div><div class="lbl">Payment timing</div></div>
+<div class="info-card"><div class="val">Deposit ≤ 2 months; up to 1 month on entry</div><div class="lbl">Covered residential rent ≤ 500,000 XOF/month</div></div>
 </div>
 
 <div class="card"><h2>Property Details</h2>
@@ -116,6 +114,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;color:#1e293b
 <div class="card"><h2>Lease Terms</h2>
 <div class="form-grid">
 <div class="form-group"><label for="rent">Rent Amount (CFA)</label><input aria-label="Line item amount" type="number" id="rent" placeholder="0" inputmode="numeric"></div>
+<div class="form-group"><label for="housingScope">Residential decree status</label><select id="housingScope"><option value="unconfirmed">Unconfirmed or another lease regime</option><option value="covered">Covered residence; Article 2 exception does not apply</option></select></div>
 <div class="form-group"><label for="payFreq">Payment Frequency</label><select id="payFreq"><option value="month">Monthly</option><option value="quarter">Quarterly</option><option value="year">Annually</option></select></div>
 <div class="form-group"><label for="deposit">Security Deposit (CFA)</label><input aria-label="Line item amount" type="number" id="deposit" placeholder="0" inputmode="numeric"></div>
 <div class="form-group"><label for="startDate">Lease Start Date</label><input type="date" id="startDate"></div>
@@ -141,19 +140,16 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;color:#1e293b
 </div></div>
 
 <div style="text-align:center;margin:1.5rem 0"><button type="button" class="btn btn-primary" id="generateBtn" style="font-size:1.05rem;padding:.75rem 2.5rem">Generate Agreement</button></div>
+<p id="snContractError" role="alert"></p>
 <div id="output" style="display:none"><div class="agreement-preview" id="agreementContent"></div>
 <div class="actions"><button type="button" class="btn btn-primary" onclick="window.print()">Print Agreement</button><button type="button" class="btn btn-outline" id="downloadBtn">Download as Text</button></div></div>
 </div>
 
-<section class="seo-section">
-<h2>Senegal Tenancy Agreement — Legal Requirements</h2>
-<p>Tenancy agreements in Senegal are governed by Loi No. 2014-03 portant bail à usage d'habitation au Sénégal. The maximum security deposit is 2 months rent (caution). Landlord notice period: 3 months written notice via huissier for residential. Tenant notice period: 3 months written notice. Disputes are resolved through the Tribunal d'Instance / Commission de Conciliation.</p>
-<p>Tenant protection: Strong tenant protection; eviction requires court order; rent tribunal available. Rent increases: Rent controlled in Dakar and regional capitals; increase cannot exceed 5–10% per year. Stamp duty: Yes — enregistrement fee; lease must be registered within 1 month.</p>
-<p><strong>Disclaimer:</strong> This is a template. Tenancy laws vary and change. Consult a qualified property lawyer in Senegal before signing any lease agreement.</p>
-</section>
+<section class="seo-section"><h2>Source and scope</h2><p><a href="https://commerce.gouv.sn/wp-content/uploads/2023/03/SITE-LOPYER-20.-JO-N%C2%B0-7605-DU-JEUDI-02-MARS-2023.pdf">Decree 2023-382, arts. 1–2, 24 February 2023</a></p><p>Confirm whether the lease falls under the residential decree or its documented 2014-reductions exception. The percentages introduced from 1 March 2023 reduced rents; they are not annual increases. Commercial premises and bare land need a separate review.</p></section>
 <afro-footer></afro-footer>
 <script src="/data/legal/tenancy-data.js?v=979173da"></script>
 <script src="/engines/tenancy-agreement-engine.js?v=89434273"></script>
+<script src="/assets/js/pages/senegal-contract-terms.js"></script>
 <script>
 !function(){"use strict";
 var CC='SN';
@@ -162,14 +158,15 @@ if(!E)return;
 
 document.getElementById('generateBtn').addEventListener('click',function(){
   var form={};
-  ['propAddr','propType','bedrooms','furnished','llName','llAddr','llPhone','agentName','tenName','tenAddr','tenPhone','tenOccupation','rent','payFreq','deposit','startDate','duration','rentReview','utilElec','utilWater','utilWaste','utilInternet'].forEach(function(id){
+  ['propAddr','propType','bedrooms','furnished','llName','llAddr','llPhone','agentName','tenName','tenAddr','tenPhone','tenOccupation','rent','payFreq','deposit','startDate','duration','rentReview','utilElec','utilWater','utilWaste','utilInternet','housingScope'].forEach(function(id){
     var el=document.getElementById(id);form[id]=el?el.value:'';
   });
   ['clSublet','clPets','clRenovation','clFirstRefusal','clDiplomatic'].forEach(function(id){
     var el=document.getElementById(id);form[id]=el?el.checked:false;
   });
   var result=E.generate(form,CC);
-  if(result.error){alert(result.error);return;}
+  document.getElementById("snContractError").textContent=result.error||"";
+  if(result.error){document.getElementById("output").style.display="none";return;}
   document.getElementById('agreementContent').innerHTML=result.html;
   document.getElementById('output').style.display='block';
   document.getElementById('output').scrollIntoView({behavior:'smooth',block:'start'});

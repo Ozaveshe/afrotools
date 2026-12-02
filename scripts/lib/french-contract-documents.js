@@ -53,6 +53,6 @@ function localizeContractPage(html,kind) {
       out=out.replace(/<aside data-language-fallback-notice="fr-generated-country-reference-copy"[^>]*>[\s\S]*?<\/aside>/,'');
     }
   }
-  return out;
+  return /var CC\s*=\s*['"]SN['"]/.test(out) ? require("./senegal-contract-page").applySenegalTerms(out,kind,"fr") : out;
 }
 module.exports={localizeContractPage};

@@ -8,7 +8,7 @@ const {localizeContractPage} = require("../scripts/lib/french-contract-documents
 const root = path.resolve(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root,file),"utf8");
 const context = vm.createContext({window:{}});
-for(const file of ["data/legal/tenancy-data.js","data/legal/employment-contract-data.js","engines/tenancy-agreement-engine.js","engines/employment-contract-engine.js","assets/js/pages/fr-contract-documents.js"]){
+for(const file of ["data/legal/tenancy-data.js","data/legal/employment-contract-data.js","engines/tenancy-agreement-engine.js","engines/employment-contract-engine.js","assets/js/pages/fr-contract-documents.js","assets/js/pages/senegal-contract-terms.js"]){
   vm.runInContext(read(file),context);
 }
 for (const [hub,kind,en,engineName,title] of [

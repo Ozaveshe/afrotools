@@ -25,6 +25,7 @@
       } : null;
     },
     checkMinWage: function(e, o) {
+      if (e === "SN") return {ok: null, msg: "Verify the applicable wage floor for this sector, classification and pay period."};
       var t = this.getCountryData(e);
       if (!t) {
         return null;
@@ -48,6 +49,10 @@
       };
     },
     generate: function(e, n) {
+      if (n === "SN") {
+        var reviewed = window.AfroTools.SenegalContractTerms;
+        return reviewed ? reviewed.generate("employment", e, "en") : { error: "The reviewed Senegal terms could not load. Reload this page." };
+      }
       var r = this.getCountryData(n);
       if (!r) {
         return {

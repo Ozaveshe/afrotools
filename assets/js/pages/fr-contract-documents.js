@@ -31,10 +31,9 @@
     let number=0;
     return {parts,clause(value){parts.push('<div class="clause"><strong>'+ (++number) +'.</strong> '+value+'</div>');}};
   }
-  function lease(v, data, code) {
+  function lease(v, data) {
     const c=data.country, d=data.tenancy, doc=documentParts("CONTRAT DE BAIL","Les indications de la fiche pays, notamment les plafonds, le préavis et les formalités, doivent être vérifiées à la date de signature.");
     const p=doc.parts, clause=doc.clause;
-    if(code==="SN")p.push('<p>Vérifiez le régime du bail, les formalités et les montants applicables auprès d’un professionnel. Le <a href="https://justice.sec.gouv.sn/wp-content/uploads/2021/01/COCC.pdf">Code des obligations civiles et commerciales</a> distingue plusieurs régimes de location.</p>');
     const landlord=field(v.llName,"[Nom du bailleur]"), tenant=field(v.tenName,"[Nom du locataire]");
     const property={apartment:"appartement",house:"maison",commercial:"local commercial",land:"terrain"}[v.propType]||"bien immobilier";
     const period={month:"mois",quarter:"trimestre",year:"an"}[v.payFreq]||"mois";
@@ -69,8 +68,7 @@
     const doc=documentParts("CONTRAT DE TRAVAIL","Vérifiez la convention collective applicable et les données de la fiche pays avant de retenir les montants, plafonds, taux et délais.");
     const p=doc.parts,clause=doc.clause,employer=field(v.compName,"[Entreprise]"),employee=field(v.empName,"[Nom du salarié]");
     const country=new Intl.DisplayNames(["fr"],{type:"region"}).of(code);
-    const law=code==="SN"?"Code du travail du Sénégal (loi n° 2026-18 du 3 septembre 2026)":source(d.labourLaw);
-    if(code==="SN")p.push('<p>La fiche chiffrée utilisée renvoie au précédent Code de 1997. Avant signature, vérifiez chaque disposition au regard du <a href="https://dgtss.gouv.sn/lois/">Code du travail publié au Journal officiel n° 7931</a> et des textes applicables.</p>');
+    const law=source(d.labourLaw);
     p.push("<p>Le présent contrat est conclu le "+date(v.startDate)+" entre :</p><p><strong>L’employeur :</strong> "+employer+", dont le siège est à "+field(v.compAddr,"[Adresse]")+".</p>");
     p.push("<p><strong>Le salarié :</strong> "+employee+", domicilié à "+field(v.empAddr,"[Adresse]")+".</p><h2>Conditions du contrat</h2>");
     clause("Le salarié est engagé en qualité de "+field(v.jobTitle,"[Poste]")+", au sein du service "+field(v.dept,"[Service]")+", sous la responsabilité de "+field(v.reportsTo,"[Responsable]")+".");
@@ -109,6 +107,10 @@
   }
   root.AfroTools.FrenchContractDocuments = {
     generate(kind,engine,code,values) {
+      if(code==="SN") {
+        const reviewed=root.AfroTools.SenegalContractTerms;
+        return reviewed ? reviewed.generate(kind,values,"fr") : {error:"Les clauses vérifiées pour le Sénégal sont indisponibles. Rechargez la page."};
+      }
       const data=engine.getCountryData(code);
       if(!data)return {error:"Les données de ce pays sont indisponibles."};
       return {html:kind==="lease"?lease(values,data,code):employment(values,data,code)};
