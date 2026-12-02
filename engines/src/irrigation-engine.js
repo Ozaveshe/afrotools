@@ -134,6 +134,18 @@
         max: 7,
         typical: 6
       }, D = y.cropCoefficients || M && M.cropCoefficients || null, I = y.growingPeriodDays || 120, P = y.plantingMonths && y.plantingMonths[0] || 1, H = d.monthlyETo || [], b = d.monthlyRainfall || [];
+      if (g.requireRegionalClimate) {
+        var periods = g.month ? 1 : Math.ceil(I / 30);
+        var firstMonth = g.month || P;
+        for (var period = 0; period < periods; period++) {
+          var monthIndex = (firstMonth - 1 + period) % 12;
+          if (!Number.isFinite(H[monthIndex]) || H[monthIndex] < 0 ||
+              !Number.isFinite(b[monthIndex]) || b[monthIndex] < 0) {
+            return { error: true, code: "missing-regional-climate",
+              message: "This region lacks monthly rainfall or reference evapotranspiration data for the period you selected." };
+          }
+        }
+      }
       if (!g.month || 0 === g.month) {
         return function(e) {
           for (var g = function(r, e) {
@@ -142,13 +154,14 @@
             }
             return o;
           }(e.plantingMonth, e.growingPeriodDays), u = g.length, h = [], d = 0, p = 0, y = 0, w = 0, M = 0, v = 0; v < u; v++) {
-            var _ = g[v], E = _ - 1, S = l(v, u), D = f(e.cropCoeff, S), I = e.monthlyETo[E] || 4, P = e.monthlyRainfall[E] || 0, H = m(P), b = H / 30, N = I * D, R = Math.max(0, N - b), T = R / e.efficiency, k = 30;
+            var _ = g[v], E = _ - 1, S = l(v, u), D = f(e.cropCoeff, S), I = e.monthlyETo[E] ?? 4, P = e.monthlyRainfall[E] || 0, H = m(P), b = H / 30, N = I * D, R = Math.max(0, N - b), T = R / e.efficiency, k = 30;
             if (v === u - 1) {
               var x = e.growingPeriodDays - 30 * (u - 1);
               x > 0 && x < 30 && (k = x);
             }
             var C = R * k, z = T * k;
-            d += N * k, p += P, y += H, w += C, M += z, h.push({
+            var periodRain = P * k / 30, periodEffectiveRain = H * k / 30;
+              d += N * k, p += periodRain, y += periodEffectiveRain, w += C, M += z, h.push({
               month: _,
               monthName: r[E],
               stage: S,
@@ -156,8 +169,8 @@
               eto: a(I),
               kc: a(D),
               etc: a(N),
-              rainfall_mm: n(P),
-              effectiveRainfall_mm: i(H),
+              rainfall_mm: n(periodRain),
+              effectiveRainfall_mm: i(periodEffectiveRain),
               nir_mm_day: a(R),
               gir_mm_day: a(T),
               nir_mm_month: n(C),
@@ -215,7 +228,7 @@
           countryData: u
         });
       }
-      var N = g.month - 1, R = g.growthStage || "flowering", T = f(D, R), k = H[N] || 4, x = b[N] || 0, C = m(x), z = C / 30, A = a(k * T), L = a(Math.max(0, A - z)), F = a(L / E), O = i(F / 1e3 * v * 1e4), V = i(O * S.typical), J = n(30 * O), W = n(J - L / 1e3 * v * 1e4 * 30), B = s(J, u);
+      var N = g.month - 1, R = g.growthStage || "flowering", T = f(D, R), k = H[N] ?? 4, x = b[N] || 0, C = m(x), z = C / 30, A = a(k * T), L = a(Math.max(0, A - z)), F = a(L / E), O = i(F / 1e3 * v * 1e4), V = i(O * S.typical), J = n(30 * O), W = n(J - L / 1e3 * v * 1e4 * 30), B = s(J, u);
       return {
         error: !1,
         mode: "single",

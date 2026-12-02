@@ -393,6 +393,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--ir-bg); color: var(
 
       <div class="ir-field full">
         <p id="irInputError" role="alert"></p>
+        <p id="irMeasuredDepth" hidden><a href="/agriculture/irrigation/#field-water-budget">Estimate water volume using your own net irrigation depth</a></p>
         <button type="button" class="ir-btn ir-btn-primary" onclick="calculate()">&#128167; Calculate Water Needs</button>
       </div>
     </div>
@@ -485,7 +486,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--ir-bg); color: var(
           </div>
           <div class="ir-stat-card">
             <div class="ir-stat-value" id="rSeasonRain">--</div>
-            <div class="ir-stat-label">From rainfall (m&sup3;)</div>
+            <div class="ir-stat-label">Effective rainfall over the field (m&sup3;)</div>
           </div>
           <div class="ir-stat-card orange">
             <div class="ir-stat-value" id="rSeasonIrrig">--</div>
@@ -718,6 +719,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--ir-bg); color: var(
   function invalidateIrrigationResult() {
     $('resultsPanel').classList.remove('visible');
     $('irInputError').textContent = '';
+    $('irMeasuredDepth').hidden = true;
   }
   ['inpFarm','selCrop','selRegion','selStage','selMonth','selMethod'].forEach(function (id) {
     $(id).addEventListener('input', invalidateIrrigationResult);
@@ -737,11 +739,16 @@ body { font-family: 'DM Sans', sans-serif; background: var(--ir-bg); color: var(
       farmSizeHa:       farmArea,
       growthStage:      $('selStage').value,
       month:            parseInt($('selMonth').value, 10),
+      requireRegionalClimate: true,
       irrigationMethod: $('selMethod').value
     };
 
     var r = ENG.calculate(inputs, CD, CDB);
-    if (r.error) { $('irInputError').textContent = r.message; return; }
+    if (r.error) {
+      $('irInputError').textContent = r.message;
+      $('irMeasuredDepth').hidden = r.code !== 'missing-regional-climate';
+      return;
+    }
 
     var panel = $('resultsPanel');
     panel.classList.add('visible');
@@ -804,7 +811,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--ir-bg); color: var(
       var m = md[i];
       var tr = document.createElement('tr');
       tr.innerHTML =
-        '<td>' + m.monthName + '</td>' +
+        '<td>' + m.monthName + (m.daysInMonth < 30 ? ' (' + m.daysInMonth + ' days)' : '') + '</td>' +
         '<td>' + stageLabel(m.stage) + '</td>' +
         '<td>' + m.eto + '</td>' +
         '<td>' + m.kc + '</td>' +
