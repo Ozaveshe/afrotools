@@ -1,13 +1,13 @@
 # Calculation Quality Report
 
-As of: 2026-11-12
+As of: 2026-12-02
 
 ## Inventory
 
-- Total artifacts: 800
+- Total artifacts: 802
 - High risk: 552
-- Medium risk: 110
-- Low risk: 138
+- Medium risk: 111
+- Low risk: 139
 
 ## Traceability
 
@@ -30,12 +30,12 @@ As of: 2026-11-12
 - Public PAYE numeric assertions: 169
 - Withheld availability assertions (no numeric acceptance): 3
 - Other operation assertions: 265
-- Documented result changes: 20
+- Documented result changes: 22
 
 ## External data
 
 - Registered datasets: 3
-- Stale: forex-live-rates
+- Stale: none
 - Incompatible: none
 
 ## Findings
@@ -43,4 +43,3 @@ As of: 2026-11-12
 - WARNING CURRENCY_OVERRIDE_REVIEW_REQUIRED formula-registry: 3 formula currency override remains explicitly review-required.
 - WARNING EFFECTIVE_DATE_REVIEW_REQUIRED formula-registry: 205 high-risk and 0 medium-risk formula records have unknown statutory effective dates; they remain explicitly review-required.
 - WARNING SOURCE_REVIEW_REQUIRED formula-registry: 6 high-risk and 42 medium-risk formula records still require authoritative-source review.
-- WARNING STALE_EXTERNAL_DATA forex-live-rates: Stale exchange-rate estimate

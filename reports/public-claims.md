@@ -4,7 +4,7 @@ Generated: 2026-12-02
 
 - Canonical claims: 21
 - Feature data flows: 10
-- Public HTML/shared script files scanned: 13076
+- Public HTML/shared script files scanned: 13077
 - Approved claim hits: 46706
 - Validation errors: 0
 
