@@ -36,6 +36,10 @@
         }
       }
 
+      var localPrice = r.seedPricePerKg;
+      if (localPrice != null && localPrice !== '' && (!Number.isFinite(Number(localPrice)) || Number(localPrice) < 0)) {
+        return { error: true, message: "Enter a finite seed price of zero or more, or leave it blank for the planning default." };
+      }
       var l = r.cropId;
       if (!l) {
         return {
@@ -74,7 +78,14 @@
       }
       m || (m = S * (e.seedWeightPer1000 || 100) / (1e6 * s * i));
       var y = m * l, w = y * c, F = a.bagSize_kg || e.bagSize_kg || 25, k = Math.ceil(w / F), M = g.seedPricing && g.seedPricing[d], R = o.cropId, T = M && M[R], x = p && p.currencySymbol || "", z = null, L = null, N = null;
-      return T && (N = (z = n(w * T)) - (L = n(w * T * .45))), Object.assign({}, o, {
+      var userPrice = t.seedPricePerKg != null && t.seedPricePerKg !== '';
+      if (userPrice) T = Number(t.seedPricePerKg);
+      var hasPrice = T != null && Number.isFinite(Number(T)) && Number(T) >= 0;
+      if (hasPrice) {
+        z = n(w * T);
+        if (!userPrice) { L = n(w * T * .45); N = z - L; }
+      }
+      return Object.assign({}, o, {
         propagation: "seed",
         plantingMethod: u,
         isBroadcast: _,
@@ -97,13 +108,17 @@
         costSavings: N,
         currency: p && p.currency || "",
         currencySymbol: x,
-        pricePerKg: T || null
+        pricePerKg: hasPrice ? Number(T) : null,
+        priceSource: userPrice ? "user" : "undated-planning-default"
       });
     },
     _vegetative: function(e, a, t, o) {
-      var s, i = o.farmSizeHa, l = a.spacing || e.defaultSpacing || {}, c = parseFloat(t.rowSpacing_cm) || (l.row_cm ? parseFloat(l.row_cm) : 100), d = parseFloat(t.plantSpacing_cm) || (l.plant_cm ? parseFloat(l.plant_cm) : 100);
-      s = a.plantsPerHa ? a.plantsPerHa : e.plantsPerHa ? Math.round((e.plantsPerHa.min + e.plantsPerHa.max) / 2) : c && d ? n(1e4 / (c / 100 * d / 100)) : 1e4;
-      var g = n(s * i), p = r(c / 100 * d / 100), m = null, u = a.materialLabel || e.materialLabel || "plants";
+      var i = o.farmSizeHa, spacing = a.spacing || e.defaultSpacing || {};
+      var rowCm = Number(t.rowSpacing_cm || spacing.row_cm || 100);
+      var withinRowCm = Number(t.plantSpacing_cm || spacing.plant_cm || 100);
+      var areaPerPosition = rowCm * withinRowCm / 10000;
+      var positionsPerHa = 10000 / areaPerPosition;
+      var g = n(positionsPerHa * i), m = null, u = a.materialLabel || e.materialLabel || "plants";
       if (e.seedYamPerHa_kg) {
         var _ = a.seedYamPerHa_kg || (e.seedYamPerHa_kg.min + e.seedYamPerHa_kg.max) / 2;
         m = {
@@ -119,7 +134,7 @@
           unit: "kg"
         };
       } else if (e.settsPerHa) {
-        var v = (e.settsPerHa.min + e.settsPerHa.max) / 2;
+        var v = positionsPerHa;
         m = {
           perHa: n(v),
           total: n(v * i),
@@ -130,10 +145,11 @@
         propagation: "vegetative",
         plantingMaterial: e.plantingMaterial,
         materialLabel: u,
-        rowSpacing_cm: c,
-        plantSpacing_cm: d,
-        spacingArea_m2: p,
-        plantsPerHa: s,
+        rowSpacing_cm: rowCm,
+        plantSpacing_cm: withinRowCm,
+        spacingArea_m2: areaPerPosition,
+        plantsPerHa: n(positionsPerHa),
+        spacingSource: a.spacingSource || null,
         totalPlants: g,
         materialWeight: m,
         notes: e.notes || null
