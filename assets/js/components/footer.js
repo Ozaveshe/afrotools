@@ -44,7 +44,7 @@
     privacy:    { en: 'Privacy', fr: 'Confidentialité', sw: 'Faragha', yo: 'Aṣírí - ojú ìwé Gẹẹsi', ha: 'Sirri - shafi na Turanci' },
     terms:      { en: 'Terms', fr: 'Conditions', sw: 'Masharti', yo: 'Òfin - ojú ìwé Gẹẹsi', ha: 'Sharudda - shafi na Turanci' },
     sitemap:    { en: 'Sitemap', fr: 'Plan du site', sw: 'Ramani', yo: 'Àtòjọ ojú-ìwé', ha: 'Taswirar shafi' },
-    contact:    { en: 'Contact', fr: 'Contact', sw: 'Wasiliana', yo: 'Kan sí wa - ojú ìwé Gẹẹsi', ha: 'Tuntuɓe mu' },
+    contact:    { en: 'Contact', fr: 'Contact', sw: 'Wasiliana', yo: 'Kàn sí wa', ha: 'Tuntuɓe mu' },
     emailLabel: { en: 'Email address', fr: 'Adresse e-mail', sw: 'Anwani ya barua pepe', yo: 'Àdírẹ́sì imeeli', ha: 'Adireshin imel' },
     subscribed: { en: '✓ Subscribed!', fr: '✓ Inscription confirmée !', sw: '✓ Umejiandikisha!', yo: '✓ A ti forúkọ sílẹ̀!', ha: '✓ An yi rajista!' },
     retry:      { en: '✗ Try again', fr: '✗ Réessayer', sw: '✗ Jaribu tena', yo: '✗ Gbìyànjú lẹ́ẹ̀kan sí', ha: '✗ Sake gwadawa' },
@@ -82,7 +82,7 @@
     company: [
       { en: 'About',       fr: 'À propos',        sw: 'Kuhusu',        yo: 'Nípa wa - ojú ìwé Gẹẹsi',          ha: 'Game da mu',    href: '/about/', hrefSw: '/sw/kuhusu/', hrefHa: '/ha/game-da-mu/' },
       { en: 'Blog',        fr: 'Blog',             sw: 'Blogu',         yo: 'Blọ́ọ̀gì - ojú ìwé Gẹẹsi',          ha: 'Labaran shafi - shafi na Turanci',          href: '/blog/', hrefSw: '/sw/blogu/' },
-      { en: 'Contact',     fr: 'Contact',          sw: 'Wasiliana',     yo: 'Kan sí wa - ojú ìwé Gẹẹsi',        ha: 'Tuntuɓe mu',    href: '/contact/', hrefSw: '/sw/wasiliana/', hrefHa: '/ha/tuntube-mu/' },
+      { en: 'Contact',     fr: 'Contact',          sw: 'Wasiliana',     yo: 'Kàn sí wa',        ha: 'Tuntuɓe mu',    href: '/contact/', hrefSw: '/sw/wasiliana/', hrefHa: '/ha/tuntube-mu/', hrefYo: '/yo/kan-si-wa/' },
       { en: 'Help',        fr: 'Aide',             sw: 'Msaada',        yo: 'Ìrànlọ́wọ́ - ojú ìwé Gẹẹsi',       ha: 'Taimako - shafi na Turanci',       href: '/help/', hrefSw: '/sw/msaada/' },
       { en: 'Pricing',     fr: 'Tarifs',           sw: 'Bei na Pro',    yo: 'Iye - ojú ìwé Gẹẹsi',              ha: 'Farashi - gadar Turanci',       href: '/pricing/', hrefSw: '/sw/bei/', hrefHa: '/ha/farashi/' },
       { en: 'Changelog',   fr: 'Mises à jour',     sw: 'Mabadiliko (Kiingereza)',    yo: 'Àwọn àyípadà - ojú ìwé Gẹẹsi',    ha: 'Canje-canje - shafi na Turanci',   href: '/changelog/', hrefSw: '/changelog/' },
@@ -545,7 +545,7 @@
                 <a href="${this._lang === 'sw' ? '/sw/faragha/' : this._footerHref('/privacy/', '/ha/sirri/', null, '/privacy/')}">${this._l(L.privacy)}</a>
                 <a href="${this._lang === 'sw' ? '/sw/masharti/' : this._lang === 'fr' ? '/fr/terms-of-use/' : this._footerHref('/terms/', '/ha/sharuddan-amfani/', null, '/terms/')}">${this._l(L.terms)}</a>
                 <a href="/sitemap.xml">${this._l(L.sitemap)}</a>
-                <a href="${this._footerHref('/contact/', '/ha/tuntube-mu/', null, '/sw/wasiliana/')}">${this._l(L.contact)}</a>
+                <a href="${this._footerHref('/contact/', '/ha/tuntube-mu/', '/yo/kan-si-wa/', '/sw/wasiliana/')}">${this._l(L.contact)}</a>
               </div>
               <p class="disc">${disc}</p>
               <p class="disc">${affDisc}</p>
