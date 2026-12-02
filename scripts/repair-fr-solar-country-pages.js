@@ -159,8 +159,8 @@ const REGEX_RULES = [
   [new RegExp(`Solar payback in (${CN}) starts with grid bills, generator fuel, and outages\\. This page preloads ([A-Z]{2,4}) defaults: ([\\d.,]+) [A-Z]{2,4}\\/kWh electricity, ([\\d.,]+) [A-Z]{2,4}\\/litre fuel, [A-Z]{2,4} ([\\d.,]+)\\/kW install cost, [A-Z]{2,4} ([\\d.,]+) battery-cost band, and ([\\d.,]+) peak sun hours\\/day\\. Treat the output as a planning estimate, not a quote\\.`, "g"),
     (m, c, cur, t, f, ic, bb, sh) => `Le retour solaire ${locName(c)} commence par les factures d'électricité, le carburant générateur et les coupures. Cette page précharge les valeurs ${cur} : électricité ${t} ${cur}/kWh, carburant ${f} ${cur}/litre, coût d'installation ${cur} ${ic}/kW, budget batterie ${cur} ${bb}, et ${sh} heures de soleil de pointe/jour. Considérez le résultat comme une estimation de planification, pas un devis.`],
   [new RegExp(`Solar payback in (${CN})(?=[<.,"]|$)`, "g"), (m, c) => `Retour solaire ${locName(c)}`],
-  [new RegExp(`Before asking for a final price in (${CN}), collect a récent bill or prepaid history, one fuel receipt if a generator is used, essential appliances, and real outage hours\\. The calculator starts at ([A-Z]{2,4}) ([\\d.,]+) grid bill and [A-Z]{2,4} ([\\d.,]+) generator spend\\. Ask the installer to verify pumps, freezers, AC units, médical fridges, and other surge loads\\.`, "g"),
-    (m, c, cur, b, g) => `Avant de demander un prix final ${locName(c)}, rassemblez une facture récente ou l'historique prépayé, un reçu de carburant si un générateur est utilisé, les appareils essentiels et les heures réelles de coupure. Le calculateur démarre à ${cur} ${b} de facture réseau et ${cur} ${g} de dépenses générateur. Demandez à l'installateur de vérifier pompes, congélateurs, climatiseurs, réfrigérateurs médicaux et autres charges à fort appel.`],
+  [new RegExp(`Before asking for a final price in (${CN}), collect a r[ée]cent bill or prepaid history, one fuel receipt if a generator is used, essential appliances, and real outage hours\\. The calcula(?:tor|teur) starts at ([^"<]+?) grid bill and ([^"<]+?) generator spend\\. Ask the installer to verify pumps, freezers, AC units, m[ée]dical fridges, and other surge loads\\.`, "g"),
+    (m, c, b, g) => `Avant de demander un prix final ${locName(c)}, rassemblez une facture récente ou l'historique prépayé, un reçu de carburant si un générateur est utilisé, les appareils essentiels et les heures réelles de coupure. Le calculateur démarre à ${b} de facture réseau et ${g} de dépenses générateur. Demandez à l'installateur de vérifier pompes, congélateurs, climatiseurs, réfrigérateurs médicaux et autres charges à fort appel.`],
   [new RegExp(`At the (${CN}) default of ([\\d.,]+) ([A-Z]{2,4})\\/kWh, every solar kWh used on site offsets that tariff\\. Higher tariffs can improve payback; subsidized, fixed-charge heavy, or low daytime-use bills can stretch it\\.`, "g"),
     (m, c, t, cur) => `Au tarif par défaut ${frName(c)} de ${t} ${cur}/kWh, chaque kWh solaire consommé sur place compense ce tarif. Des tarifs plus élevés peuvent améliorer le retour ; des factures subventionnées, à forte part fixe ou à faible usage diurne peuvent l'allonger.`],
   [/Schools, clinics, landlords, and SMEs should check whether commercial tariffs differ from residential tariffs\./g,
@@ -197,7 +197,7 @@ const REGEX_RULES = [
   [new RegExp(`Not always\\. A battery is mainly for backup and night-time essential loads, not cheaper solar by default\\. If outages affect stock, safety, médical refrigeration, trading hours, or night power, compare no-battery solar with an essential-load battery using the ([A-Z]{2,4}) ([\\d.,]+) planning band\\.`, "g"),
     (m, cur, bb) => `Pas toujours. Une batterie sert surtout au secours et aux charges essentielles de nuit, pas à rendre le solaire moins cher par défaut. Si les coupures affectent le stock, la sécurité, la réfrigération médicale, les heures d'ouverture ou l'alimentation nocturne, comparez le solaire sans batterie avec une batterie charges essentielles sur la base du budget ${cur} ${bb}.`],
   [new RegExp(`What size solar system do I need in (${CN})\\?`, "g"), (m, c) => `Quelle taille de système solaire faut-il ${locName(c)} ?`],
-  [/Start with daily kWh, peak load, outage hours, and appliances that must run during à? ?power cut\. A small home may start around 1-2 kW, a family home around 3-5 kW, and a shop or clinic should check load, surge, refrigeration, and trading hours before choosing a size\./g,
+  [/Start with daily kWh, peak load, outage hours, and appliances that must run during [aà]? ?power cut\. A small home may start around 1-2 kW, a family home around 3-5 kW, and a shop or clinic should check load, surge, refrigeration, and trading hours before choosing a size\./g,
     "Partez des kWh quotidiens, de la charge de pointe, des heures de coupure et des appareils qui doivent fonctionner pendant une coupure. Une petite maison peut commencer autour de 1-2 kW, une maison familiale autour de 3-5 kW ; une boutique ou une clinique doit vérifier charge, appels de courant, réfrigération et heures d'ouverture avant de choisir une taille."],
   [new RegExp(`Why is my payback différent from installer quotes in (${CN})\\?`, "g"), (m, c) => `Pourquoi mon retour diffère-t-il des devis d'installateurs ${locName(c)} ?`],
   [new RegExp(`Quotes in ([A-Z]{2,4}) change with panel wattage, inverter brand, battery chemistry, usable capacity, protection devices, mounting, wiring distance, roof work, labour, warranty, maintenance, and finance charges\\. Treat [A-Z]{2,4} ([\\d.,]+)\\/kW install cost and the [A-Z]{2,4} ([\\d.,]+) battery band as planning defaults, not a price list\\.`, "g"),
@@ -209,7 +209,7 @@ const REGEX_RULES = [
   [/No\. Use this for early planning and quote comparison\. PVWatts, PVGIS, Global Solar Atlas, and installer design tools can model location, roof angle, shading, inverter limits, cable runs, and production more precisely\./g,
     "Non. Utilisez cette page pour la planification initiale et la comparaison de devis. PVWatts, PVGIS, Global Solar Atlas et les outils de dimensionnement installateur modélisent plus précisément l'emplacement, l'inclinaison du toit, l'ombrage, les limites d'onduleur, les longueurs de câble et la production."],
   [new RegExp(`How accurate is the (${CN}) solar estimate\\?`, "g"), (m, c) => `Quelle est la précision de l'estimation solaire ${frName(c)} ?`],
-  [new RegExp(`It is a planning estimate, not a quote\\. The (${CN}) dataset was last reviewed on ([^"<]+?) and confidence is (High|Medium|Low|Very high)\\. Accuracy improves with récent ([A-Z]{2,4}) bills, real fuel receipts, a load profile, local solar-yield data, current equipment quotes, and provider finance terms\\.`, "g"),
+  [new RegExp(`It is a planning estimate, not a quote\\. The (${CN}) dataset was last reviewed on ([^"<]+?) and confidence is (High|Medium|Low|Very high)\\. Accuracy improves with r[ée]cent ([A-Z]{2,4}) bills, real fuel receipts, a load profile, local solar-yield data, current equipment quotes, and provider finance terms\\.`, "g"),
     (m, c, d, conf, cur) => `C'est une estimation de planification, pas un devis. Le jeu de données ${frName(c)} a été révisé le ${d} et la confiance est ${confFr(conf)}. La précision s'améliore avec des factures ${cur} récentes, de vrais reçus de carburant, un profil de charge, des données locales de rendement solaire, des devis d'équipement actuels et les conditions de financement du fournisseur.`],
 ];
 
@@ -227,6 +227,8 @@ const FIXED = [
     "Utilisez cette estimation courte pour demander à un installateur un devis sur les mêmes hypothèses. Elle inclut la taille de système sélectionnée, la facture réseau, la dépense générateur, les heures de coupure et le niveau de batterie. N'ajoutez pas de données personnelles sauf si vous le décidez."],
   ["Export a practical quote-checking packet with inputs, assumptions, results, payback timeline, battery backup, generator savings, roof planning, source freshness, and installer questions.",
     "Exportez un dossier pratique de vérification de devis avec entrées, hypothèses, résultats, calendrier de retour, batterie de secours, économies générateur, planification toiture, fraîcheur des sources et questions installateur."],
+  ["Use these only when they answer the suivant question in your solar decision. For background reading, start with the",
+    "Pour approfondir la comparaison des solutions, consultez le"],
   ["Use these only when they answer the next question in your solar décision. For background reading, start with the",
     "Utilisez ces liens seulement s'ils répondent à la prochaine question de votre décision solaire. Pour le contexte, commencez par le"],
   ["Use this for tariff, fuel price, install cost, battery cost, solar-yield, or source corrections. The draft is saved in this browser with a timestamp and opened as an email you can review before sending.",
@@ -495,6 +497,8 @@ function frenchSolarCountryDisplayNames() {
 
 function localizeSolarRuntimeCopy(html) {
   const copy = new Map([
+    ["Solar ROI engine could not load. Open the full Africa calculator as a fallback.", "Le calculateur solaire n’a pas pu se charger. Rechargez la page ou ouvrez le calculateur pour l’Afrique."],
+    ["Fix highlighted inputs before results can update.", "Corrigez les champs signalés pour actualiser les résultats."],
     [" years", " ans"],
     ["en-US", "fr-FR"],
     [" kWh/mo</td><td>", " kWh/mois</td><td>"],
@@ -697,7 +701,15 @@ function processHtml(html) {
     if (inPlainScript || inStyle) { out += part; continue; }
     out += translateSegment(part); // text nodes + JSON-LD content
   }
-  return localizeEstimateForm(out);
+  out = localizeEstimateForm(out);
+  out = out.replace(/(<p\b[^>]*\bid="resultStatus"[^>]*) lang="en" data-explicit-language-fallback="true">(?=Cette estimation utilise les hypothèses du pays sélectionné)/g, "$1>");
+  // Older generated pages marked these four paragraphs when their English text survived.
+  // Only clear a marker when the corresponding French paragraph was produced.
+  out = out.replace(/<p lang="en" data-explicit-language-fallback="true">(?=Avant de demander un prix final |Partez des kWh quotidiens|C'est une estimation de planification|Pour approfondir la comparaison|Utilisez ces liens seulement)/g, "<p>");
+  if (!out.includes('data-explicit-language-fallback=')) {
+    out = out.replace(/<aside data-language-fallback-notice="fr-generated-country-reference-copy"[^>]*>[\s\S]*?<\/aside>\s*/g, "");
+  }
+  return out;
 }
 
 function main() {
