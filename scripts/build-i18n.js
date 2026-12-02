@@ -1600,6 +1600,13 @@ window.addEventListener('load', function() {
     processed = processed.replace('<body', frShareOverride + '\n<body');
   }
 
+  if (lang === 'fr') {
+    const contract = cleanPagePath.match(/^tools\/(tenancy-agreement|employment-contract)\/[^/]+$/);
+    if (contract) {
+      processed = require('./lib/french-contract-documents').localizeContractPage(processed,
+        contract[1] === 'tenancy-agreement' ? 'lease' : 'employment');
+    }
+  }
   return processed;
 }
 
