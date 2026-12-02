@@ -980,7 +980,7 @@ const recipes = [
       ingredient("Sauce", 2, "medium", "tomatoes"),
       ingredient("Sauce", 1, "large", "onion"),
       ingredient("Sauce", 2, "whole", "hot peppers"),
-      ingredient("Seasoning", 1, "small", "piece", "adjovan or fermented fish", "optional"),
+      { ...ingredient("Seasoning", 1, "small piece", "adjovan or fermented fish"), is_optional: true },
       ingredient("Finishing", 0, "", "salt", "to taste")
     ],
     steps: [
