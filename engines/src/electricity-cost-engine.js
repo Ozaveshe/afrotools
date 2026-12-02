@@ -81,7 +81,7 @@
     var breakdown = [];
     var tiers = (record.tiers || []).slice().sort(function (a, b) { return number(a.from) - number(b.from); });
     if (record.pricing_model === 'whole_month_block') {
-      var block = tiers.find(function (tier) { return remaining > tier.from && (tier.up_to == null || remaining <= tier.up_to); });
+      var block = tiers.find(function (tier) { return (remaining > tier.from || (remaining === 0 && tier.from === 0)) && (tier.up_to == null || remaining <= tier.up_to); });
       if (!block) return { ok: false, error: 'Monthly usage falls outside the published blocks.' };
       var charge = round(remaining * block.rate, 6);
       return { ok: true, energy_charge: charge, fixed_charge: block.monthly_service_charge,
@@ -104,8 +104,9 @@
 
   function calculateBill(record, units, options) {
     options = options || {};
-    units = number(units);
-    if (!record || units <= 0) return { ok: false, error: 'Enter electricity units greater than zero.' };
+    var quantity = typeof units === 'number' || (typeof units === 'string' && units.trim() !== '') ? Number(units) : NaN;
+    if (!record || !Number.isFinite(quantity) || quantity < 0) return { ok: false, error: 'Enter billing-period consumption in kWh, including zero.' };
+    units = quantity;
     var energy = energyCost(record, units);
     if (!energy.ok) return energy;
     var fixed = Math.max(0, number(energy.fixed_charge == null ? record.fixed_charge : energy.fixed_charge));
@@ -126,7 +127,7 @@
       minimum_charge_applied: total > rawTotal,
       total_unrounded: total,
       total: round(total, 2),
-      effective_rate: round(total / units, 4),
+      effective_rate: units === 0 ? null : round(total / units, 4),
       tier_breakdown: energy.tier_breakdown,
       currency: record.currency,
       tariff_id: record.tariff_id,

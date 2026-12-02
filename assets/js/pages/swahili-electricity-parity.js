@@ -147,6 +147,7 @@
     [" Custom rates are not verified by AfroTools.", " Tarifa maalum hazijathibitishwa na AfroTools."],
     [" This is a planning estimate, not an official bill or token receipt.", " Haya ni makadirio ya kupanga, si bili rasmi wala risiti ya tokeni."],
     ["Enter a purchase amount greater than zero.", "Weka kiasi cha kununua kilicho zaidi ya sifuri."],
+    ["Enter billing-period consumption in kWh, including zero.", "Weka matumizi ya kipindi cha bili kwa kWh, ikiwemo sifuri."],
     ["Enter electricity units greater than zero.", "Weka unit za umeme zilizo zaidi ya sifuri."],
     ["Enter a current tariff rate greater than zero.", "Weka tarifa ya sasa iliyo zaidi ya sifuri."],
     ["Tariff charges use the available purchase amount; no money remains for electricity units.", "Ada za tarifa zimetumia kiasi chote cha ununuzi; hakuna pesa iliyobaki kwa unit za umeme."],

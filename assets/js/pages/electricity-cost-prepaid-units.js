@@ -225,7 +225,7 @@
     document.getElementById('electricityMetricOneLabel').textContent = isUnits ? 'Amount for energy' : 'Energy charge';
     document.getElementById('electricityMetricOne').textContent = engine.formatMoney(isUnits ? calculation.amount_for_energy : calculation.energy_charge, record.currency);
     document.getElementById('electricityMetricTwoLabel').textContent = isUnits ? 'Deductions' : 'Effective cost per kWh';
-    document.getElementById('electricityMetricTwo').textContent = isUnits ? engine.formatMoney(calculation.deduction_total, record.currency) : engine.formatMoney(calculation.effective_rate, record.currency) + '/kWh';
+    document.getElementById('electricityMetricTwo').textContent = isUnits ? engine.formatMoney(calculation.deduction_total, record.currency) : (calculation.effective_rate == null ? '— (0 kWh)' : engine.formatMoney(calculation.effective_rate, record.currency) + '/kWh');
     var breakdown = calculation.tier_breakdown.map(function (tier) {
       return '<li>' + tier.label + ': ' + tier.units.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' kWh × ' + engine.formatMoney(tier.rate, record.currency) + ' = ' + engine.formatMoney(tier.cost, record.currency) + '</li>';
     });
@@ -247,8 +247,9 @@
   function calculate(event) {
     if (event) event.preventDefault();
     clearError();
-    var value = Number(amount.value);
-    if (!(value > 0)) return fail(amount, mode() === 'money_to_units' ? 'Enter a purchase amount greater than zero.' : 'Enter electricity units greater than zero.');
+    var value = amount.valueAsNumber;
+    if (mode() === 'money_to_units' && !(value > 0)) return fail(amount, 'Enter a purchase amount greater than zero.');
+    if (!Number.isFinite(value) || value < 0) return fail(amount, 'Enter billing-period consumption in kWh, including zero.');
     var record = activeRecord();
     if (!record) return fail(customRate, 'Enter a current tariff rate greater than zero.');
     var official = record.status !== 'custom';

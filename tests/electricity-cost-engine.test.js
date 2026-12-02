@@ -59,13 +59,19 @@ assert(Math.abs(deductedUnits.units - 72.749) < 0.001);
 assert.equal(deductedUnits.total_charged, 898);
 
 assert.equal(engine.calculateBill(null, 100).ok, false);
-assert.equal(engine.calculateBill(ugStandard, 0).ok, false);
+assert.equal(engine.calculateBill(ugStandard, 0).total, 3964.8);
+for (const missing of [null, undefined, '', ' ', false, NaN, Infinity]) {
+  assert.equal(engine.calculateBill(ugStandard, missing).ok, false);
+}
 assert.equal(engine.calculateBill(ugStandard, -5).ok, false);
 assert.equal(engine.calculateUnits(ugStandard, 0).ok, false);
 assert.equal(engine.calculateUnits(ugStandard, -5).ok, false);
 assert.equal(engine.round(1.005, 2), 1.01);
 
 const custom = engine.customRateRecord({ country_code: 'GH', country_name: 'Ghana', currency: 'GHS', rate: 2.5, fixed_charge: 10 });
+assert.equal(engine.calculateBill(custom, 0).total, 10);
+assert.equal(engine.calculateBill(custom, '0').effective_rate, null);
+assert.equal(engine.calculateBill(engine.customRateRecord({ rate: 2 }), 0).total, 0);
 assert.equal(custom.status, 'custom');
 assert.equal(engine.calculateBill(custom, 20).total, 60);
 const customWithTax = engine.customRateRecord({ currency: 'GHS', rate: 2.5, fixed_charge: 10, tax_percent: 10 });
@@ -81,6 +87,8 @@ assert.equal(new Set(ugRows.map((record) => record.customer_class)).size, 3);
 assert.equal(engine.recordsForCountry(dataset, 'GH').length, 0);
 
 const [eeuPrepaid, eeuPostpaid] = dataset.records.filter(record => record.country_code === 'ET');
+assert.equal(engine.calculateBill(eeuPrepaid, 0).total, 5.24);
+assert.equal(engine.calculateBill(eeuPostpaid, 0).total, 12.43);
 for (const [units, rate] of [[50, 1.08], [51, 2.57], [101, 4.24], [201, 6.60], [301, 6.78], [401, 6.83], [501, 6.84]]) {
   const bill = engine.calculateBill(eeuPrepaid, units);
   assert.equal(bill.energy_charge, engine.round(units * rate));

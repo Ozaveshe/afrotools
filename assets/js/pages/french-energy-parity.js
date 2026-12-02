@@ -146,6 +146,7 @@
     [" Custom rates are not verified by AfroTools.", " Les tarifs personnalisés ne sont pas vérifiés par AfroTools."],
     [" This is a planning estimate, not an official bill or token receipt.", " Il s’agit d’une estimation de planification, pas d’une facture officielle ni d’un reçu de recharge."],
     ["Enter a purchase amount greater than zero.", "Saisissez un montant d’achat supérieur à zéro."],
+    ["Enter billing-period consumption in kWh, including zero.", "Saisissez la consommation de la période de facturation en kWh, y compris zéro."],
     ["Enter electricity units greater than zero.", "Saisissez un nombre d’unités supérieur à zéro."],
     ["Enter a current tariff rate greater than zero.", "Saisissez un tarif actuel supérieur à zéro."],
     ["Tariff charges use the available purchase amount; no money remains for electricity units.", "Les frais tarifaires utilisent tout le montant disponible ; aucun montant ne reste pour les unités d’électricité."],
