@@ -1771,6 +1771,127 @@ var AfroKitchenEngine = function() {
   // Four finite source-attributed display methods. These do not authorize publication
   // or write canonical recipe data. Shared by browser, static/index owners and API.
   var attributedMethods = {
+    "ibiharage-bi": {
+      "id": "8734f236-938b-489f-ad36-217e5b65fc11",
+      "revision": "ibiharage-bizomenya-20261202",
+      "fields": {
+        "description": "Fully cooked kidney beans folded into a sauce of ripe tomatoes and thinly sliced onion softened in red palm oil.",
+        "story": "John Bizomenya contributed this bean dish alongside igitoke, a separate plantain dish, to Tværkulturelt Center. This adaptation uses his kidney-bean option and starts with ready-to-eat beans.",
+        "author": "AfroKitchen adaptation of John Bizomenya’s Ibiharage",
+        "source": "https://www.tvaerkulturelt-center.dk/index.php/docman-dokumenter/information/641-burundi-ibiharage-og-igitoke/file",
+        "best_served_with": "Igitoke or cassava",
+        "default_servings": 4,
+        "serving_unit": "servings",
+        "yield_status": "recorded",
+        "prep_time_minutes": null,
+        "cook_time_minutes": null,
+        "total_time_minutes": null,
+        "ethnic_group": null,
+        "regional_variations": null,
+        "occasion": null,
+        "chef_notes": null,
+        "calories": null,
+        "protein_g": null,
+        "carbs_g": null,
+        "fat_g": null,
+        "fiber_g": null,
+        "diet_tags": [
+          "vegan"
+        ],
+        "image_url": "/assets/img/kitchen/ibiharage-bi.webp",
+        "image_alt": "Serving illustration of Ibiharage beans.",
+        "ingredients": [
+          {
+            "id": "source-ibiharage-ingredient-1",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "sort_order": 10,
+            "amount": 500,
+            "unit": "g",
+            "name": "cooked kidney beans",
+            "prep_note": "drained weight; ready-to-eat canned beans work well",
+            "is_optional": false
+          },
+          {
+            "id": "source-ibiharage-ingredient-2",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "sort_order": 20,
+            "amount": 1,
+            "unit": "whole",
+            "name": "onion",
+            "prep_note": "thinly sliced",
+            "is_optional": false
+          },
+          {
+            "id": "source-ibiharage-ingredient-3",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "sort_order": 30,
+            "amount": 2,
+            "unit": "tbsp",
+            "name": "red palm oil",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "source-ibiharage-ingredient-4",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "sort_order": 40,
+            "amount": 2,
+            "unit": "large",
+            "name": "ripe tomatoes",
+            "prep_note": "peeled and chopped",
+            "is_optional": false
+          },
+          {
+            "id": "source-ibiharage-ingredient-5",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "sort_order": 50,
+            "amount": null,
+            "unit": null,
+            "name": "salt",
+            "prep_note": "to taste",
+            "is_optional": false
+          }
+        ],
+        "steps": [
+          {
+            "id": "source-ibiharage-step-1",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "step_number": 1,
+            "title": "Drain and weigh the cooked beans",
+            "instruction": "Drain the ready-to-eat beans in a sieve, then weigh them. They should already be soft enough to crush with a fork. If starting from dried beans, cook them separately according to the packet directions before weighing them for this pan.",
+            "timer_seconds": null,
+            "timer_label": null
+          },
+          {
+            "id": "source-ibiharage-step-2",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "step_number": 2,
+            "title": "Soften the onion",
+            "instruction": "Warm the red palm oil in a saucepan over medium heat. Stir in the sliced onion and cook for a few minutes until it softens.",
+            "timer_seconds": null,
+            "timer_label": null
+          },
+          {
+            "id": "source-ibiharage-step-3",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "step_number": 3,
+            "title": "Make the tomato sauce",
+            "instruction": "Add the chopped tomatoes and their juice. Cover the pan and lower the heat. After about 5 minutes, press the tomatoes with a spoon; they should break down into a sauce. If the pan is catching, loosen it with a splash of water.",
+            "timer_seconds": 300,
+            "timer_label": "Make the tomato sauce"
+          },
+          {
+            "id": "source-ibiharage-step-4",
+            "recipe_id": "8734f236-938b-489f-ad36-217e5b65fc11",
+            "step_number": 4,
+            "title": "Coat the beans and serve",
+            "instruction": "Fold the cooked beans into the sauce without crushing them. Season to taste with salt and simmer gently for about 3 minutes, stirring occasionally, until the beans are hot throughout and coated in tomato. Serve warm.",
+            "timer_seconds": 180,
+            "timer_label": "Coat the beans and serve"
+          }
+        ]
+      }
+    },
     "mandazi-tanzania-tz": {
       "id": "7b24d43e-e00f-47fe-8943-0dbf74b81bc0",
       "revision": "mandazi-malaquias-20171122-v1",
@@ -4304,6 +4425,10 @@ var AfroKitchenEngine = function() {
     projectAttributedRecipe: projectAttributedRecipe,
     isAttributedRecipe: isAttributedRecipe,
     isAttributedTarget: isAttributedTarget,
+    ibiharageAuthoringMethod: function() {
+      var method = attributedMethods['ibiharage-bi'];
+      return Object.assign(JSON.parse(JSON.stringify(method.fields)), {method_revision: method.revision});
+    },
     COUNTRIES: i,
     REGIONS: [ "West Africa", "East Africa", "North Africa", "Southern Africa", "Central Africa" ],
     CATEGORIES: [ {

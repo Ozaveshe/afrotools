@@ -1401,6 +1401,19 @@ function recipe(row) {
 };
   if (Object.prototype.hasOwnProperty.call(attributed, row.slug)) return Object.assign(result, attributed[row.slug]);
   // These source rows lack UUIDs; browser/API projection independently enforces UUID + slug.
+  if (row.slug === 'ibiharage-bi') {
+    const fields = require('../engines/src/afrokitchen-engine').ibiharageAuthoringMethod();
+    return Object.assign(result, fields, {
+      ingredients: fields.ingredients.map(({id, recipe_id, ...ingredient}) => ingredient),
+      steps: fields.steps.map(({id, recipe_id, ...step}) => step),
+      sources: [
+        {title: 'John Bizomenya, Ibiharage og igitoke', url: fields.source, supports: ['cooked bean weight, four portions, separate onion and tomatoes, cooking sequence']},
+        {title: 'Ingmar Niezen and Sean Fitzpatrick, Burundi comfort food', url: 'https://newafricancookbook.blogspot.com/2011/04/burundi-comfort-food.html', supports: ['another Burundian preparation starting with cooked kidney beans']}
+      ],
+      official_source_status: 'Attributed recipe adaptation', recommended_changes: [],
+      review_summary: 'Cooked, drained weights for the tomato-and-onion version.', confidence: 'Source-attributed, not kitchen-tested'
+    });
+  }
   const pending = {
   "ikivuguto-rw": {
     "description": "Rwandan cultured milk. A reviewed preparation method, quantities, duration and yield are not available on this page.",
@@ -1446,7 +1459,7 @@ const rows = [
   d("bilola-gq", "Bilola", "GQ", "Equatorial Guinea", "Central Africa", "snack", "grill", "land snails or mushrooms", "garlic chili oil", "plantain or bread", ["snails", "grill"]),
   d("banana-fritters-gq", "Equatoguinean Banana Fritters", "GQ", "Equatorial Guinea", "Central Africa", "dessert", "snack", "ripe banana and flour", "cinnamon and sugar", "tea or coffee", ["banana", "fritters"]),
   d("ginger-pineapple-drink-gq", "Ginger Pineapple Drink", "GQ", "Equatorial Guinea", "Central Africa", "beverage", "beverage", "pineapple peel and ginger", "lime and sugar", "cold over ice", ["pineapple", "ginger"]),
-  d("ibiharage-bi", "Ibiharage", "BI", "Burundi", "East Africa", "stew", "stew", "red beans", "tomato and onion", "ugali or rice", ["beans", "tomato"]),
+  d("ibiharage-bi", "Ibiharage", "BI", "Burundi", "East Africa", "stew", "stew", "cooked kidney beans", "tomato sauce", "ugali or rice", ["beans", "tomato"]),
   d("burundian-brochettes-bi", "Burundian Brochettes", "BI", "Burundi", "East Africa", "grill", "grill", "beef or goat cubes", "onion and pili pili", "chips, salad, or plantain", ["brochettes", "grill"]),
   d("isombe-peanut-bi", "Isombe with Peanut", "BI", "Burundi", "East Africa", "stew", "leaf", "cassava leaves", "peanut and smoked fish", "ugali or rice", ["cassava-leaves", "peanut"]),
   d("agatoke-bi", "Agatoke", "BI", "Burundi", "East Africa", "main", "stew", "green bananas", "peanut sauce and beans", "grilled meat or greens", ["green-banana", "stew"]),
