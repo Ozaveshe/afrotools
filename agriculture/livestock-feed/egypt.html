@@ -195,7 +195,7 @@ body{font-family:'DM Sans',sans-serif;background:#F8F9FA;color:#1A1A2E;margin:0;
       </div>
       <div class="field">
         <label class="f-label-text" for="inpNum">Number of Animals</label>
-        <input aria-label="Line item quantity" class="f-input" id="inpNum" type="number" min="1" step="1" value="1">
+        <input aria-label="Number of animals" class="f-input" id="inpNum" type="number" min="1" max="10000" step="1" required value="1">
       </div>
       <div class="field" style="display:flex;align-items:flex-end;">
         <div class="dmi-hint" id="dmiHintBox"></div>
@@ -288,7 +288,7 @@ body{font-family:'DM Sans',sans-serif;background:#F8F9FA;color:#1A1A2E;margin:0;
 <afro-footer></afro-footer>
 
 <script src="/data/agriculture/livestock-feed-data.js?v=b3cc4c52"></script>
-<script src="/engines/livestock-feed-engine.js?v=fa1cf794"></script>
+<script src="/engines/livestock-feed-engine.js?v=019952cb"></script>
 <script>
 var COUNTRY_CODE='EG',COUNTRY_NAME='Egypt',COUNTRY_FLAG='🇪🇬',COUNTRY_SLUG='egypt';
 (function(){
@@ -339,9 +339,12 @@ function buildFeeds(){
   });
 }
 
+function clearRationResult(){var wrap=document.getElementById('resultsWrap');wrap.classList.remove('on');wrap.replaceChildren();}
+['input','change'].forEach(function(eventName){document.addEventListener(eventName,function(event){if(event.target.matches('#selType,#selClass,#selBreed,#inpBW,#inpNum,#inpBudget,.feed-cb'))clearRationResult();});});
 window.doCalc=function(){
+  clearRationResult();
   var sel=[];document.querySelectorAll('.feed-cb:checked').forEach(function(cb){sel.push(cb.value);});
-  var res=ENG.calculate({animalType:selType.value,animalClass:selClass.value,bodyWeight:parseFloat(inpBW.value)||300,numAnimals:parseInt(document.getElementById('inpNum').value)||1,selectedFeeds:sel,maxBudget:parseFloat(document.getElementById('inpBudget').value)||0,countryCode:COUNTRY_CODE},D);
+  var res=ENG.calculate({animalType:selType.value,animalClass:selClass.value,bodyWeight:Number(inpBW.value),numAnimals:Number(document.getElementById('inpNum').value),selectedFeeds:sel,maxBudget:Number(document.getElementById('inpBudget').value),countryCode:COUNTRY_CODE},D);
   var wrap=document.getElementById('resultsWrap');
   if(res.error){wrap.className='results-wrap on';wrap.innerHTML='<div class="card"><div class="card-body" style="color:#ef4444;font-weight:600;">&#x26A0; '+res.msg+'</div></div>';return;}
   renderRes(res,wrap);wrap.className='results-wrap on';wrap.scrollIntoView({behavior:'smooth',block:'start'});

@@ -88,6 +88,7 @@
         + ' workdays. Add overtime, allowances, statutory deductions and employer contributions required locally.';
     },
     'livestock-feed-calculator': function (values) {
+      if (!Number.isInteger(values.animals) || values.animals < 1 || values.animals > 10000) throw new RangeError('Enter a whole number of animals between 1 and 10,000.');
       var kg = values.animals * values.kgPerDay * values.days;
       var cost = kg * values.feedPrice;
       return 'Estimate: ' + number(kg, 1) + ' kg feed and ' + money(values.currency, cost)
@@ -157,6 +158,7 @@
     var numeric = Object.keys(values).filter(function (key) { return typeof values[key] === 'number'; });
     if (numeric.some(function (key) { return !Number.isFinite(values[key]); })) return 'Complete every field with a valid number.';
     if (numeric.some(function (key) { return values[key] < 0; })) return 'Values cannot be negative.';
+    if ('animals' in values && 'kgPerDay' in values && (!Number.isInteger(values.animals) || values.animals < 1 || values.animals > 10000)) return 'Enter a whole number of animals between 1 and 10,000.';
     if ('bagKg' in values && values.bagKg <= 0) return 'Bag size must be greater than zero.';
     if ('efficiencyPct' in values && (values.efficiencyPct <= 0 || values.efficiencyPct > 100)) return 'Efficiency must be above 0% and no more than 100%.';
     if ('germinationPct' in values && (values.germinationPct <= 0 || values.germinationPct > 100)) return 'Germination must be above 0% and no more than 100%.';

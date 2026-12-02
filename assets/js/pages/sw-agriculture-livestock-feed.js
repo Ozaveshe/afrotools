@@ -286,7 +286,17 @@
         var JsPdf = root.jspdf && root.jspdf.jsPDF;
         if (!JsPdf) throw new Error('Maktaba ya PDF haipatikani.');
         var pdf = new JsPdf({ unit: 'pt', format: 'a4' });
-        pdf.text(pdf.splitTextToSize(text.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), 500), 48, 58);
+        var printable = (prices.symbol ? text.split(prices.symbol).join(prices.currency) : text)
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\u00a0\u202f]/g, ' ').replace(/[\u2010-\u2015]/g, '-')
+          .replace(/[\u2018\u2019]/g, "'");
+        pdf.setFontSize(11);
+        var y = 48;
+        pdf.splitTextToSize(printable, 500).forEach(function (line) {
+          if (y > 790) { pdf.addPage(); y = 48; }
+          pdf.text(line, 48, y);
+          y += 15;
+        });
         pdf.save(slug + '.pdf');
         setStatus('Faili ya PDF imepakuliwa.');
       }

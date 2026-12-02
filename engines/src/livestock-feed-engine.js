@@ -5,6 +5,16 @@
     return "number" != typeof n || isNaN(n) ? 0 : Math.round(n * Math.pow(10, t || 0)) / Math.pow(10, t || 0);
   }
   n.calculate = function(e, a) {
+    var bodyWeight = Number(e.bodyWeight), herdSize = Number(e.numAnimals), budget = e.maxBudget == null || e.maxBudget === '' ? 0 : Number(e.maxBudget);
+    if (!Number.isFinite(bodyWeight) || bodyWeight < 1 || bodyWeight > 2000) {
+      return { error: true, msg: 'Enter a body weight between 1 and 2,000 kg.' };
+    }
+    if (!Number.isInteger(herdSize) || herdSize < 1 || herdSize > 10000) {
+      return { error: true, msg: 'Enter a whole number of animals between 1 and 10,000.' };
+    }
+    if (!Number.isFinite(budget) || budget < 0) {
+      return { error: true, msg: 'Enter a daily budget of zero or more, or leave it blank.' };
+    }
     var r = a[e.animalType];
     if (!r) {
       return {
@@ -19,7 +29,7 @@
         msg: "Unknown animal class."
       };
     }
-    var o = parseFloat(e.bodyWeight) || 300, c = parseInt(e.numAnimals) || 1, l = a.prices[e.countryCode] || {}, s = l.symbol || "", h = a.ingredients, u = o * i.dmi_pct / 100, m = u * i.cp_pct / 100 * 1e3, g = u * i.tdn_pct / 100 * 1e3, f = u * (i.me_mj || 9), d = e.selectedFeeds || [];
+    var o = bodyWeight, c = herdSize, l = a.prices[e.countryCode] || {}, s = l.symbol || "", h = a.ingredients, u = o * i.dmi_pct / 100, m = u * i.cp_pct / 100 * 1e3, g = u * i.tdn_pct / 100 * 1e3, f = u * (i.me_mj || 9), d = e.selectedFeeds || [];
     if (!d.length) {
       return {
         error: !0,
