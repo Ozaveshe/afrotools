@@ -198,6 +198,9 @@ function setMeta(html, selector, value) {
 
 function localizedFaqs(row, name, estimate, date) {
   const location = COUNTRY_PHRASES[row.code] || `en ${name}`;
+  const dateSummary = ["petrol", "diesel", "lpg"].some(type => productDate(row, type))
+    ? `Le dernier prix daté sur cette page est du ${date}.` + (row.dataset_row_date ? ` Date de la ligne du jeu de données : ${formatDate(row.dataset_row_date)} ; elle ne constitue pas une date d’observation pour les autres carburants.` : "")
+    : `La ligne du jeu de données porte la date du ${date}, mais aucune date de prix n’est renseignée pour l’essence, le diesel ou le GPL.`;
   return [
     {
       q: `Quel est le prix de l’essence ${location} ?`,
@@ -217,7 +220,7 @@ function localizedFaqs(row, name, estimate, date) {
     },
     {
       q: `À quelle date ces prix du carburant ${location} ont-ils été mis à jour ?`,
-      a: `Le dernier prix daté sur cette page est du ${date}. Les dates sont propres à chaque carburant ; le GPL peut être plus ancien ou sans date. Il s’agit d’une estimation de planification : vérifiez le prix auprès d’une station, d’un dépôt ou d’un fournisseur local avant un achat ou un devis.`,
+      a: `${dateSummary} Les dates sont propres à chaque carburant ; le GPL peut être plus ancien ou sans date. Il s’agit d’une estimation de planification : vérifiez le prix auprès d’une station, d’un dépôt ou d’un fournisseur local avant un achat ou un devis.`,
     },
     {
       q: `Puis-je comparer ${name} avec un autre pays africain ?`,
@@ -335,7 +338,9 @@ function visiblePage(row, rows, country) {
   const source = sourceDisclosure(row);
   const intent = searchIntentCopy(row, location, date);
   if (intent) { faqs[4] = { q: `Ces prix du carburant ${location} sont-ils ceux d’aujourd’hui ?`, a: intent.faqAnswer }; }
-  const description = intent ? intent.description : `Carburant ${location} : relevé du ${date}, à vérifier localement. Consultez essence, diesel et GPL, puis calculez votre budget selon la quantité consommée.`;
+  const description = intent ? intent.description : ["petrol", "diesel", "lpg"].some(type => productDate(row, type))
+    ? `Carburant ${location} : relevé du ${date}, à vérifier localement. Consultez essence, diesel et GPL, puis calculez votre budget selon la quantité consommée.`
+    : `Carburant ${location} : prix de planification sans date de prix connue. Ligne du jeu de données du ${date}. Calculez votre budget avec le prix local de votre choix.`;
   const canonical = `${BASE_URL}/fr/tools/suivi-carburant/${slug}/`;
   const compareHref = '#related-countries';
   const generatorHref = '/fr/tools/couts-secours-energie/';
@@ -352,7 +357,7 @@ function visiblePage(row, rows, country) {
         <div class="fuel-country-kicker"><span aria-hidden="true">${flag}</span><span>Prix du carburant — ${escapeHtml(region)}</span></div>
         <h1${intent ? ' style="color:#173e32"' : ""}>${escapeHtml(intent ? intent.title.replace(" | AfroFuel", "") : `Prix du carburant — ${name}`)}</h1>
         <p class="fuel-lede">Consultez le dernier relevé disponible des prix de l’essence, du diesel et du GPL ${escapeHtml(location)}, en ${escapeHtml(row.currency)}. Estimez un budget de transport, de groupe électrogène ou de ménage, puis vérifiez le prix local.</p>
-        ${intent ? `<p class="fuel-note">${escapeHtml(intent.note)}</p>\n        ` : ""}<p class="fuel-trust">${["petrol","diesel","lpg"].some(type => productDate(row,type)) ? "Dernier prix daté : " : "Date de la ligne du jeu de données : "}${escapeHtml(date)}. Chaque carburant indique sa propre source et sa propre date ci-dessous. Ne constitue pas un prix actuel en station. Prix à revalider avant utilisation.</p>
+        ${intent ? `<p class="fuel-note">${escapeHtml(intent.note)}</p>\n        ` : ""}<p class="fuel-trust">${["petrol","diesel","lpg"].some(type => productDate(row,type)) ? "Dernier prix daté : " : "Date de la ligne du jeu de données : "}${escapeHtml(date)}.${row.dataset_row_date && ["petrol","diesel","lpg"].some(type => productDate(row,type)) ? " Date de la ligne du jeu de données : " + escapeHtml(formatDate(row.dataset_row_date)) + " ; elle ne constitue pas une date d’observation pour les autres carburants." : ""} Chaque carburant indique sa propre source et sa propre date ci-dessous. Ne constitue pas un prix actuel en station. Prix à revalider avant utilisation.</p>
       </div>
       <aside class="fuel-price-card" aria-label="Résumé des prix du carburant ${escapeHtml(location)}">
         <div class="fuel-card-top"><div><strong>${escapeHtml(name)}</strong><div class="fuel-date">${["petrol","diesel","lpg"].some(type => productDate(row,type)) ? "Dernier prix daté : " : "Date de la ligne du jeu de données : "}${escapeHtml(date)}</div></div><div class="fuel-flag" aria-hidden="true">${flag}</div></div>

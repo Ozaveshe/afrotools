@@ -31,6 +31,7 @@ test('old, missing, and absent source dates never inherit a newer row refresh', 
     diesel:{price:0.15,unit:'liter',observed_at:'2026-11-23'},lpg:{price:0.2,unit:'kg'}};
   const result=countryPageRows({countries:[row]},{markets:[]},'2026-12-02T00:00:00Z')[0];
   assert.equal(result.last_updated,'2026-11-30');assert.equal(productDate(result,'diesel'),'2026-11-23');
+  assert.equal(result.dataset_row_date,'2026-12-02');
   assert.equal(productDate(result,'lpg'),null);
   assert.match(sourceLine(result,'lpg','fr',x=>x,x=>x),/Date du prix inconnue/);
   assert.ok(datedProperties(result,'lpg',false).some(p=>p.value==='Observation date unavailable'));

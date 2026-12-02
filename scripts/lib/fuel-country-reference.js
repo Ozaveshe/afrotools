@@ -8,7 +8,7 @@ function productDate(row, type) {
 
 function countryPageRows(snapshot, marketData, now = new Date().toISOString()) {
   return snapshot.countries.map(original => {
-    const row = {...original};
+    const row = {...original, dataset_row_date: original.last_updated || null};
     const candidates = marketData.markets.filter(m => m.country_code === row.code && m.granularity === 'national');
     for (const type of ['petrol', 'diesel']) {
       if (!row[type] || !['liter', 'litre'].includes(row[type].unit)) continue;

@@ -63,3 +63,28 @@ test('an older reference keeps its date, and the regular build regenerates Engli
   const pkg=require('../package.json');
   assert.ok(pkg.scripts['build:surfaces'].startsWith('node scripts/generate-fuel-tracker-country-pages.js && '));
 });
+
+for (const [slug,currency] of [['nigeria','NGN'],['congo','XAF']]) {
+  for (const [index,fuel,unit,phrase] of [[0,'petrol','L','d’essence'],[1,'diesel','L','de diesel'],[2,'lpg','kg','de GPL']]) {
+    test(`${slug} ${fuel}: dated, undated and local-price planning remain distinct`,()=>{
+      const p=planner(slug),option=p.type.options[index],original=option.getAttribute;
+      let observed='2026-11-23';
+      option.getAttribute=name=>name==='data-observed-date'?observed:name==='data-price'?'100':original(name);
+      p.type.selectedIndex=index;p.events.change();
+      assert.match(p.output.textContent,/Référence du 2026-11-23/);
+      assert.ok(p.output.textContent.includes(`20 ${unit}/jour ${phrase}`));
+      assert.match(p.output.textContent,/pendant 1 jour\./);
+      assert.doesNotMatch(p.output.textContent,/de Essence|Date du prix inconnue/);
+      observed='';p.events.input();
+      assert.match(p.output.textContent,/Date du prix inconnue/);
+      assert.doesNotMatch(p.output.textContent,/2026-11-23|2026-11-30|2026-03-01|Référence du/);
+      assert.ok(p.output.textContent.replace(/[\s\u202f\u00a0]/g,'').includes('2000'+currency));
+      p.price.value='125';p.events.input();
+      assert.match(p.output.textContent,/prix local que vous avez saisi/);
+      assert.doesNotMatch(p.output.textContent,/Date du prix inconnue|Référence du/);
+      assert.ok(p.output.textContent.replace(/[\s\u202f\u00a0]/g,'').includes('2500'+currency));
+      p.price.value='';p.events.input();assert.match(p.output.textContent,/Date du prix inconnue/);
+      p.quantity.value='0';p.events.input();assert.match(p.output.textContent,new RegExp('0 '+currency));
+    });
+  }
+}

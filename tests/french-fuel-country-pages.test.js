@@ -29,6 +29,22 @@ function schemas(html) {
     .map((match) => JSON.parse(match[1]));
 }
 
+test('Congo row date is not attributed to undated products in visible or structured FAQ',()=>{
+ const snapshot=require('../data/fuel/latest.json');const original=structuredClone(snapshot.countries.find(item=>item.code==='CG'));
+ original.last_updated='2026-03-01';delete original.references;
+ for(const fuel of ['petrol','diesel','lpg']){delete original[fuel].observed_at;delete original[fuel].snapshot_date;}
+ const row=countryPageRows({countries:[original]},{markets:[]})[0];
+ const registry=require('../data/registry/countries.json'),country={...registry.find(item=>item.id==='CG'),registryByCode:new Map(registry.map(item=>[item.id,item]))};
+ const {localizePage}=require('../scripts/build-french-fuel-country-pages');
+ const html=localizePage(fs.readFileSync(path.join(FUEL_DIR,'congo','index.html'),'utf8'),row,[row],country);
+ assert.match(html,/Date de la ligne du jeu de données : 1 mars 2026/);
+ assert.match(html,/aucune date de prix n’est renseignée/);
+ assert.doesNotMatch(html,/Le dernier prix daté sur cette page est du 1 mars 2026/);
+ const faq=schemas(html).find(item=>item['@type']==='FAQPage');
+ assert.match(faq.mainEntity[4].acceptedAnswer.text,/ligne du jeu de données.*aucune date de prix n’est renseignée/);
+ for(const option of html.matchAll(/<option\b([^>]+)>(Essence|Diesel|GPL)<\/option>/g))assert.match(option[1],/data-observed-date=""/);
+});
+
 test("all French fuel country routes use the native French owner", () => {
   assert.equal(pages.length, 54);
   for (const page of pages) {
