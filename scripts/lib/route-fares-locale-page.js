@@ -17,7 +17,7 @@ const COPY = {
     h1: "Planifiez le coût d'un trajet avant de partir.",
     lead: "Commencez par un tarif confirmé localement. Ajoutez les correspondances, les jours de trajet et une marge—sans envoyer votre itinéraire ni votre budget.",
     badges: [
-      "Sans inscription",
+      "Gratuit, sans inscription",
       "Toute devise",
       "Calcul privé",
       "Impression ou PDF",
@@ -117,7 +117,7 @@ const COPY = {
     h1: "Panga gharama ya ruti kabla ya kusafiri.",
     lead: "Anza na nauli uliyothibitisha mahali ulipo. Ongeza safari za kuunganisha, siku na akiba—bila kutuma ruti au bajeti yako.",
     badges: [
-      "Hakuna usajili",
+      "Bure, bila usajili",
       "Sarafu yoyote",
       "Hesabu ya faragha",
       "Chapisha au PDF",
@@ -228,6 +228,7 @@ function render(locale) {
         operatingSystem: "Any",
         inLanguage: c.lang,
         isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
         description: c.description,
         isBasedOn: en,
       },
