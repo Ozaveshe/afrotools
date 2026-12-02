@@ -668,7 +668,7 @@ function renderRows(R, period) {
     <div class="res-section">
       <div class="res-section-title">LRA PAYE</div>
       ${row(`Tax Before Credit${lbl}`, fmt(isMonthly ? (R.annualTax + R.taxCredit)/12 : R.annualTax + R.taxCredit), 'c-mut')}
-      ${row(`Tax Credit (M12,240)${lbl}`, fmt(isMonthly ? R.taxCredit/12 : R.taxCredit), 'c-grn')}
+      ${row(`Tax credit applied${lbl}`, fmt(isMonthly ? R.taxCredit/12 : R.taxCredit), 'c-grn')}
       ${row(`PAYE Tax${lbl}`, fmt(tax), 'c-red')}
     </div>
     <div class="res-section">
@@ -744,7 +744,7 @@ async function downloadPdfSummary() {
   const R = RESULT;
   const rows = [
     ['Annual gross salary', fmt(R.gross)],
-    ['Tax credit applied', fmt(R.taxCredit)],
+    ['Annual tax credit applied', fmt(R.taxCredit)],
     ['Annual PAYE after credit', fmt(R.annualTax)],
     ['Annual take-home pay', fmt(R.netAnnual)],
     ['Monthly take-home pay', fmt(R.monthlyNet)],
@@ -852,7 +852,7 @@ tr.total td{border-top:1.5px solid #d1d5db;padding-top:7px;font-weight:800;font-
   <div class="sec-head">Section 2 — LRA PAYE Computation (2026/27)</div>
   <table>
     <tr><td>Tax Before Credit (M77,760 @ 20% + above @ 30%)</td><td class="num red">M${Math.round(R.annualTax + R.taxCredit).toLocaleString()}</td></tr>
-    <tr><td style="padding-left:14px;color:#4b5563">Less: Tax Credit (M12,240)</td><td class="num green">M${Math.round(R.taxCredit).toLocaleString()}</td></tr>
+    <tr><td style="padding-left:14px;color:#4b5563">Annual tax credit applied</td><td class="num green">M${Math.round(R.taxCredit).toLocaleString()}</td></tr>
     <tr class="total"><td>Annual PAYE</td><td class="num red">M${Math.round(R.annualTax).toLocaleString()}</td></tr>
   </table>
 

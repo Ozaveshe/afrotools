@@ -266,7 +266,8 @@ const globalExact = [
   ['Total Annual Makato', 'Jumla ya Makato ya Mwaka'],
   ['Monthly Mshahara Ghafi', 'Mshahara Ghafi wa Mwezi'],
   ['Tax Before Credit', 'Kodi Kabla ya Punguzo'],
-  ['Tax Credit (M12,240)', 'Punguzo la Kodi (M12,240)'],
+  ['Annual tax credit applied', 'Punguzo la kodi lililotumika kwa mwaka'],
+  ['Tax credit applied', 'Punguzo la kodi lililotumika'],
   ['Annual PAYE', 'PAYE ya Mwaka'],
   ['Annual OTR Tax', 'Kodi ya OTR ya Mwaka'],
   ['OTR income tax', 'Kodi ya mapato ya OTR'],
@@ -1269,7 +1270,6 @@ const equatorialGuineaExact = [
 
 const lesothoExact = [
   ['Tax Before Credit (M74,040 @ 20% + above @ 30%)', 'Kodi Kabla ya Punguzo (M74,040 @ 20% + juu ya hapo @ 30%)'],
-  ['Less: Tax Credit (M12,240)', 'Punguza: Punguzo la Kodi (M12,240)'],
   ['Two-band progressive tax calculated annually on gross salary. Tax credit of M12,240 applied after tax calculation. No mandatory pension contributions.', 'Kodi ya hatua ya mabanda mawili hukokotolewa kwa mwaka kwenye mshahara ghafi. Punguzo la kodi la M12,240 hutumika baada ya hesabu ya kodi. Hakuna michango ya lazima ya pensheni.'],
   ['Annual PAYE (after M12,240 credit):', 'PAYE ya Mwaka (baada ya punguzo la M12,240):'],
 ];
