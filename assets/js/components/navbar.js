@@ -1067,12 +1067,9 @@
           <span class="mob-arr">›</span>
         </a>`;
       }).join('');
-      var allLabel = isSw ? 'Makundi Yote →' : isFr ? 'Toutes les catégories →' : isYo ? 'Gbogbo ẹ̀ka - ojú ìwé Gẹẹsi ->' : isHa ? 'Dukkan rukuni →' : 'All 28 Categories →';
-      var allDesc = isSw ? 'Tazama makundi yote' : isFr ? 'Voir toutes les catégories' : isYo ? 'Wo gbogbo ẹ̀ka ní Gẹẹsi' : isHa ? 'Duba kowane rukuni na kayan aiki' : 'Browse every tool category';
-      var allHref = isFr ? '/fr/categories/' : '/categories/';
-      allLabel = isSw ? 'Zana zote za Kiswahili ->' : isFr ? 'Tous les outils ->' : isYo ? 'Gbogbo irinṣẹ - ojú ìwé Gẹẹsi ->' : isHa ? 'Duk kayan aikin Hausa ->' : 'All Tools ->';
-      allDesc = isSw ? 'PAYE, PDF, VAT, nchi na makundi yote' : isFr ? 'Rechercher et filtrer tous les outils' : isYo ? 'PAYE, PDF, VAT, JAMB, WAEC àti orílẹ̀-èdè' : isHa ? 'PAYE, PDF, VAT, JAMB, WAEC da kasashe' : 'Search and filter every tool';
-      allHref = isSw ? '/sw/zana-zote/' : isFr ? '/fr/all-tools/' : isHa ? '/ha/kayan-aiki/' : '/tools/';
+      var allLabel = isSw ? 'Zana zote za Kiswahili ->' : isFr ? 'Tous les outils ->' : isYo ? 'Gbogbo irinṣẹ Yorùbá →' : isHa ? 'Duk kayan aikin Hausa ->' : 'All Tools ->';
+      var allDesc = isSw ? 'PAYE, PDF, VAT, nchi na makundi yote' : isFr ? 'Rechercher et filtrer tous les outils' : isYo ? 'PAYE, PDF, VAT, JAMB, WAEC àti orílẹ̀-èdè' : isHa ? 'PAYE, PDF, VAT, JAMB, WAEC da kasashe' : 'Search and filter every tool';
+      var allHref = isSw ? '/sw/zana-zote/' : isFr ? '/fr/all-tools/' : isHa ? '/ha/kayan-aiki/' : isYo ? '/yo/awon-ise/' : '/tools/';
       html += `
         <a href="${allHref}" class="mob-cat" style="border-top:2px solid #e5e7eb;margin-top:4px">
           <div class="mob-cat-icon" style="background:#EEF4FF">🧭</div>
