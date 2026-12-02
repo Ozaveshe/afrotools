@@ -226,7 +226,18 @@ function vehicleRow(vehicle, country, linkPrefix) {
   return `<tr><td>${label}</td><td>${escapeHtml(vehicle.body || "")}</td><td>${escapeHtml(cells.local)}</td><td>${escapeHtml(cells.usd)}${basis}</td></tr>`;
 }
 
-function vehicleTableHTML(vehicles, country, linkPrefix, caption) {
+function modelQuoteActions(vehicles, country) {
+  const links = vehicles.map(vehicle => {
+    const useCalculator = country.import_enabled && !nigeriaImportAgeRestricted(country, vehicle);
+    const href = useCalculator ? importQuoteUrl(country, vehicle)
+      : `/cars/${country.slug}/${vehicle.makeSlug}/${vehicle.modelSlug}/${vehicle.year}/#car-quote-title`;
+    const text = useCalculator ? "Estimate import costs" : "Compare written on-road quotes";
+    return `<li><a href="${escapeHtml(href)}">${text} for the ${escapeHtml(vehicle.year)} ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model)}</a></li>`;
+  });
+  return `<section class="cars-panel cars-static-summary"><h2>Compare current quotes in ${escapeHtml(country.name)}</h2><p>Choose a model year and verify the trim, engine and body type against the seller&#39;s documents. Use a dated seller quote for the vehicle and a local on-road quote in ${escapeHtml(country.currency_code)}.</p><ul>${links.join("")}</ul></section>`;
+}
+
+function vehicleTableHTML(vehicles, country, linkPrefix, caption, modelHub = false) {
   if (!vehicles.length) return "";
   const rows = vehicles.map((vehicle) => vehicleRow(vehicle, country, linkPrefix)).join("\n");
   const fxNote = fxRate(country) && country.currency_code !== "USD"
@@ -240,7 +251,7 @@ function vehicleTableHTML(vehicles, country, linkPrefix, caption) {
 ${rows}
 </tbody>
 </table>
-<p class="cars-static-note">${vehicles.some(sourceMarketObservation) ? "Rows marked observed use dated marketplace asking-price samples; their source, selection method, and limits are on the vehicle pages. Other bands are older AfroTools planning estimates." : "These are older AfroTools source-market planning estimates."} Seed price updates run through ${escapeHtml(latestVehicleUpdate(vehicles))}; local conversions use the ${escapeHtml(String(forex.timestamp || "undated").slice(0, 10))} FX snapshot. These are not local asking prices or export quotes. Use a current seller quote and the import-cost calculator before comparing with local asking prices.${fxNote}</p>
+<p class="cars-static-note">${vehicles.some(sourceMarketObservation) ? "Rows marked observed use dated marketplace asking-price samples; their source, selection method, and limits are on the vehicle pages. Other bands are older AfroTools planning estimates." : "These are older AfroTools source-market planning estimates."} Seed price updates run through ${escapeHtml(latestVehicleUpdate(vehicles))}; local conversions use the ${escapeHtml(String(forex.timestamp || "undated").slice(0, 10))} FX snapshot. These are not local asking prices or export quotes.${modelHub ? "" : " Use a current seller quote and the import-cost calculator before comparing with local asking prices."}${fxNote}</p>
 </section>`;
 }
 
@@ -262,10 +273,14 @@ ${parts.join("\n")}
 </section>`;
 }
 
+function importQuoteUrl(country, vehicle) {
+  const params = new URLSearchParams({ country: country.code, make: vehicle.make, model: vehicle.model.split("/")[0].trim(), year: String(vehicle.year), newQuote: "1" });
+  return "/tools/car-import-cost/" + country.slug + "/?" + params;
+}
+
 function vehicleQuoteAction(country, vehicle) {
   if (country.import_enabled && !nigeriaImportAgeRestricted(country, vehicle)) {
-    const params = new URLSearchParams({ country: country.code, make: vehicle.make, model: vehicle.model.split("/")[0].trim(), year: String(vehicle.year), newQuote: "1" });
-    return `<p class="cars-static-note"><a href="/tools/car-import-cost/${country.slug}/?${escapeHtml(params.toString())}">Estimate import costs with a seller quote for ${escapeHtml(country.name)}</a>. Check the vehicle details and enter the current purchase price.</p>`;
+    return `<p class="cars-static-note"><a href="${escapeHtml(importQuoteUrl(country, vehicle))}">Estimate import costs with a seller quote for ${escapeHtml(country.name)}</a>. Check the vehicle details and enter the current purchase price.</p>`;
   }
   const currency = escapeHtml(country.currency_code);
   const guidance = country.import_enabled
@@ -346,7 +361,7 @@ function staticContentHTML(meta) {
   }
   if (meta.pageType === "model") {
     const vehicles = data.vehicles.filter((vehicle) => vehicle.makeSlug === meta.makeSlug && vehicle.modelSlug === meta.modelSlug);
-    return vehicleTableHTML(vehicles, country, `/cars/${country.slug}`, `${meta.make} ${meta.model} year variants in ${country.name}`);
+    return vehicleTableHTML(vehicles, country, `/cars/${country.slug}`, `${meta.make} ${meta.model} year variants in ${country.name}`, true) + modelQuoteActions(vehicles, country);
   }
   if (meta.pageType === "vehicle" || meta.pageType === "import-vs-local") {
     return vehicleDetailHTML(meta.vehicleObj, country) + sourceMarketEvidenceHTML(meta.vehicleObj) + marketEvidenceHTML(country, meta.vehicleObj);
@@ -542,7 +557,7 @@ Object.values(data.countries).filter((country) => country.directory_enabled !== 
   models.forEach((vehicle, key) => {
     writePage(`cars/${country.slug}/${key}`, {
       title: `${vehicle.make} ${vehicle.model} Prices — ${country.name} | AfroTools`,
-      description: `Compare ${vehicle.make} ${vehicle.model} year variants in ${country.name} with source-market price, landed-cost, local asking, financing, and risk ranges.`,
+      description: `Compare dated source-price bands for ${vehicle.make} ${vehicle.model} model years in ${country.name}, then choose a year to compare current quotes.`,
       country: country.name,
       countryObj: country,
       make: vehicle.make,
