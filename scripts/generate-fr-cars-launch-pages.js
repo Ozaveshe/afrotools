@@ -967,7 +967,19 @@ function renderModelPage(page) {
         <tbody>${priceRows}</tbody>
       </table></div>
       <div class="fr-cars-grid">
-        <article class="fr-cars-card">
+        ${country.code === "EG" && page.make === "toyota" && page.model === "hilux" && page.year === 2020 ? `<article class="fr-cars-card">
+          <h2>Comparer deux offres locales pour le Hilux 2020</h2>
+          <p>Demandez à chaque vendeur le total à payer en livres égyptiennes, frais compris. Comparez des véhicules de finition, de kilométrage et d’état similaires.</p>
+          <form id="car-quote-comparison" data-currency="EGP" data-local-only="true">
+            <p><label>Première offre locale, frais compris (EGP)<br><input type="number" name="first-quote" min="1" step="1" required></label></p>
+            <p><label>Deuxième offre locale, frais compris (EGP)<br><input type="number" name="second-quote" min="1" step="1" required></label></p>
+            <button class="fr-cars-button" type="submit">Comparer les montants</button>
+            <output style="display:block;margin-top:1rem" aria-live="polite"></output>
+          </form>
+          <noscript>Soustrayez le montant le plus bas du plus élevé pour obtenir l’écart entre vos devis.</noscript>
+          <script src="/assets/js/pages/fr-car-quote-comparison.js" defer></script>
+        </article>
+        ` : ""}<article class="fr-cars-card">
           <h2>Profil véhicule</h2>
           <p>${escapeHtml(frenchVehicleProfile(ctx.vehicle))}</p>
         </article>
