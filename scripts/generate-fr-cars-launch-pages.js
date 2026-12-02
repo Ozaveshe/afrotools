@@ -6,6 +6,14 @@ const Price = require("../assets/js/lib/car-price-intelligence.js");
 const { FR_CARS_COUNTRY_SLUG_TO_EN } = require("./lib/french-cars-route-map");
 
 const root = path.join(__dirname, "..");
+const countryPageArg = process.argv.find(arg => arg.startsWith("--country-page="));
+const outputRootArg = process.argv.find(arg => arg.startsWith("--output-root="));
+if (Boolean(countryPageArg) !== Boolean(outputRootArg)) throw new Error("Bounded country generation requires both --country-page and --output-root");
+const outputRoot = outputRootArg ? path.resolve(outputRootArg.slice("--output-root=".length)) : root;
+if (countryPageArg && (!path.isAbsolute(outputRootArg.slice("--output-root=".length)) || outputRoot.toLowerCase() === root.toLowerCase() || outputRoot.toLowerCase().startsWith(root.toLowerCase() + path.sep))) throw new Error("Bounded country output must be outside the source checkout");
+const { validateExamples, renderExamples } = require("./lib/fr-local-car-asking-examples");
+const individualAskingData = JSON.parse(fs.readFileSync(path.join(root, "data/cars/za-seller-asking-examples.json"), "utf8"));
+const individualAskingExamples = validateExamples(individualAskingData);
 const englishCarsHtml = fs.readFileSync(path.join(root, "cars", "index.html"), "utf8");
 const currentChatBundle = englishCarsHtml.match(/\bdata-chat-bundle=["']([^"']+)["']/);
 if (!currentChatBundle) {
@@ -283,7 +291,7 @@ function ensureDir(dir) {
 }
 
 function writePage(routePath, html) {
-  const filePath = path.join(root, routePath, "index.html");
+  const filePath = path.join(outputRoot, routePath, "index.html");
   ensureDir(path.dirname(filePath));
   fs.writeFileSync(filePath, html, "utf8");
   return filePath;
@@ -698,6 +706,8 @@ function renderHub() {
 }
 
 function renderCountryPage(country) {
+  const individualExamples = individualAskingExamples.filter(row => row.countryCode === country.code);
+  const individualHtml = renderExamples(country.code, individualAskingData);
   const route = `fr/cars/${country.frSlug}`;
   const enRoute = `cars/${country.enSlug}`;
   const localObservations = observations
@@ -708,7 +718,9 @@ function renderCountryPage(country) {
   rememberReciprocal(enRoute, route, indexable);
   const place = countryPlace(country);
   const title = `Prix voitures — ${country.frName} | AfroTools`;
-  const description = localObservations.length
+  const description = individualExamples.length
+    ? "Deux exemples Toyota de prix demandés en ZAR, avec année, version, kilométrage, vendeur et date de consultation. Préparez vos vérifications avant un achat local."
+    : localObservations.length
     ? `${localObservations.length} relevés datés de prix demandés ${place}, avec source et taille d'échantillon. Préparez un devis d'import avec le prix réel du vendeur.`
     : `Trouvez une voiture ${place} et préparez un devis d'import. Aucun prix local observé n'est disponible pour ce pays.`;
   const rows = localObservations.map(({ observation, vehicle }) => {
@@ -741,15 +753,15 @@ function renderCountryPage(country) {
     <section class="fr-cars-hero"><div class="fr-cars-shell">
       <span class="fr-kicker">Marché automobile</span>
       <h1>Prix de voitures ${escapeHtml(place)}</h1>
-      <p>${localObservations.length ? `${localObservations.length} petits relevés de prix demandés avec date et lien source. Ils ne représentent pas des ventes conclues.` : "Aucun relevé local daté n'est disponible pour ce pays. Utilisez un devis vendeur pour comparer achat local et import."}</p>
+      <p>${individualExamples.length ? "Comparez deux annonces Toyota datées en ZAR et préparez les vérifications d'un achat local. Ce relevé limité ne représente pas tout le marché sud-africain." : localObservations.length ? `${localObservations.length} petits relevés de prix demandés avec date et lien source. Ils ne représentent pas des ventes conclues.` : "Aucun relevé local daté n'est disponible pour ce pays. Utilisez un devis vendeur pour comparer achat local et import."}</p>
       <div class="fr-cars-actions">
-        <a class="fr-cars-button" href="/fr/cars/">Retour aux voitures</a>
+${individualExamples.length ? '        <a class="fr-cars-button" href="#prix-vendeurs-locaux">Voir les prix demandés locaux</a><a class="fr-cars-button secondary" href="#verifier-offre-locale">Préparer un achat local</a>\n' : ''}        <a class="fr-cars-button" href="/fr/cars/">Retour aux voitures</a>
         <a class="fr-cars-button secondary" href="/cars/${country.enSlug}/">Annuaire complet en anglais</a>
       </div>
     </div></section>
     <section class="fr-cars-shell fr-cars-band">
       <p class="fr-cars-note">Un prix demandé dépend de la version, de l'état, du kilométrage et du vendeur. La douane utilise sa propre évaluation ; vérifiez les règles en vigueur avant de payer.</p>
-      ${rows ? `<div class="fr-cars-table-wrap"><table class="fr-cars-table"><thead><tr><th>Voiture</th><th>Médiane demandée</th><th>Quartiles observés</th><th>Relevé</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>Les modèles de l'annuaire sont disponibles pour préparer un budget source, sans prix local observé pour ${escapeHtml(country.frName)}.</p>`}
+      ${individualHtml ? individualHtml + "\n      " : ""}${rows ? `<div class="fr-cars-table-wrap"><table class="fr-cars-table"><thead><tr><th>Voiture</th><th>Médiane demandée</th><th>Quartiles observés</th><th>Relevé</th></tr></thead><tbody>${rows}</tbody></table></div>` : individualExamples.length ? "" : `<p>Les modèles de l'annuaire sont disponibles pour préparer un budget source, sans prix local observé pour ${escapeHtml(country.frName)}.</p>`}
       <div class="fr-cars-grid">
         <article class="fr-cars-card"><h2>Comparer un import</h2><p>Saisissez le prix réel du vendeur, le fret et les frais connus dans le calculateur. Les taux et la valeur douanière doivent être confirmés pour votre véhicule.</p><a href="/fr/tools/cout-importation-voiture/">Ouvrir le devis d'import modifiable</a></article>
         <article class="fr-cars-card"><h2>Autres voitures</h2><p>Recherchez un modèle ou une année dans l'annuaire sans supposer qu'un prix local est déjà vérifié.</p><a href="/cars/">Chercher dans l'annuaire complet (anglais)</a></article>
@@ -982,6 +994,12 @@ function renderModelPage(page) {
   return writePage(route, layout({ title, description, canonical: absUrl(route), enUrl: absUrl(enRoute), schema, body, indexable }));
 }
 
+if (countryPageArg) {
+  const code = countryPageArg.slice("--country-page=".length);
+  const country = countryByCode(code);
+  if (!country) throw new Error("Unknown bounded country code");
+  console.log(`Generated country page: ${renderCountryPage(country)}`);
+} else {
 const written = [renderHub()];
 COUNTRIES.forEach((country) => written.push(renderCountryPage(country)));
 MAKE_PAGES.forEach((page) => written.push(renderMakePage(page)));
@@ -991,3 +1009,4 @@ reciprocalPairs.forEach(injectEnglishHreflang);
 
 console.log(`Generated ${written.length} French cars launch pages`);
 console.log(`Updated ${reciprocalPairs.length} English cars hreflang counterparts`);
+}
