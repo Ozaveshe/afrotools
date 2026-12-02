@@ -7,11 +7,12 @@ test.describe('French Wave 1 Senegal payroll', () => {
   });
 
   test('uses capped IPRES and the 43% top IRPP band', async ({ page }) => {
-    await page.fill('#grossSalary', '30000000');
+    await page.fill('#grossSalary', '50301305');
     await page.click('.calc-btn');
     const result = await page.evaluate(() => window.RESULT);
     expect(result.ipres).toBe(290304);
     expect(result.bandBreakdown.at(-1).rate).toBe(0.43);
+    expect(result.taxableAnnual).toBe(50011000);
     expect(result.css).toBe(0);
     await expect(page.locator('#resContent')).not.toContainText('CSS');
   });
