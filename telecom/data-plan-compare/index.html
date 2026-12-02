@@ -291,6 +291,10 @@ details .faq-body{padding:1rem 1.25rem;font-size:.88rem;line-height:1.7;color:#4
           price: bundles[b].price,
           pricePerGB: gb > 0 ? bundles[b].price / gb : 0,
           code: bundles[b].code || '',
+          smsKeyword: bundles[b].smsKeyword,
+          smsTo: bundles[b].smsTo,
+          sourceUrl: bundles[b].sourceUrl,
+          reviewedAt: bundles[b].reviewedAt,
           symbol: country.symbol
         });
       }
@@ -369,7 +373,7 @@ details .faq-body{padding:1rem 1.25rem;font-size:.88rem;line-height:1.7;color:#4
       html += '<th class="' + (isActive ? 'active' : '') + '" data-col="' + cols[c].key + '">' +
         cols[c].label + '<span class="sort-icon">' + arrow + '</span></th>';
     }
-    html += '<th>USSD Code</th></tr></thead><tbody>';
+    html += '<th>Activation</th></tr></thead><tbody>';
 
     for (var r = 0; r < filtered.length; r++) {
       var plan = filtered[r];
@@ -386,6 +390,21 @@ details .faq-body{padding:1rem 1.25rem;font-size:.88rem;line-height:1.7;color:#4
     }
     html += '</tbody></table></div>';
     resultsArea.innerHTML = html;
+
+    var displayedRows = resultsArea.querySelectorAll('tbody tr');
+    filtered.forEach(function (plan, index) {
+      if (!plan.smsKeyword || !plan.smsTo) return;
+      var cells = displayedRows[index].cells;
+      cells[6].textContent = 'Text ' + plan.smsKeyword + ' to ' + plan.smsTo;
+      var reference = document.createElement('a');
+      reference.href = plan.sourceUrl;
+      reference.textContent = 'Operator plans';
+      var detail = document.createElement('small');
+      detail.appendChild(reference);
+      detail.appendChild(document.createTextNode(' · Checked ' + plan.reviewedAt));
+      cells[1].appendChild(document.createElement('br'));
+      cells[1].appendChild(detail);
+    });
 
     // bind sort
     var ths = resultsArea.querySelectorAll('th[data-col]');
