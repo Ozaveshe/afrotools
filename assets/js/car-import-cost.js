@@ -157,8 +157,47 @@
             }
         });
     }
+    function showTanzaniaQuoteWorksheet() {
+        const code = p("#carImportCountry");
+        const pack = a.data.countryRulePacks[code];
+        let section = r("#tzImportQuote");
+        if (code !== "TZ" || !pack || !pack.effectiveTo || new Date().toISOString().slice(0, 10) <= pack.effectiveTo) {
+            if (section) section.remove();
+            return false;
+        }
+        a.lastResult = null;
+        r("#carImportResults").hidden = true;
+        if (!section) {
+            section = document.createElement("section");
+            section.id = "tzImportQuote";
+            section.className = "car-import-panel";
+            section.innerHTML = '<h2>Tanzania: budget from current quotes</h2><p>The stored duty rules ended <span data-rule-end></span>. For current duties and fees, select the exact variant in the <a href="https://umvvs.tra.go.tz/">TRA used vehicle valuation system</a>. Check the applicable dated <a href="https://tanesw.tra.go.tz/ecte">customs exchange rate in TANCIS</a>.</p><form><p data-vehicle></p><p>Use the actual purchase, freight and insurance quotes for your cash budget. Enter only TRA duties, taxes and fees in the customs charges field. The TRA assessed CIF is a tax basis and must not be added to the purchase price.</p><label>Purchase plus freight and insurance (USD) <input name="purchaseFreight" type="number" min="0.01" step="0.01" required></label><label>Exchange rate for paying those quotes (TZS per USD) <input name="rate" type="number" min="0.0001" step="any" required></label><label>TRA duties, taxes and fees (TZS) <input name="charges" type="number" min="0" step="any" required></label><label>Other quoted port, registration and delivery charges (TZS) <input name="extras" type="number" min="0" step="any" required></label><p>Enter zero only for a confirmed zero charge. Check for duplicate charges across quotes.</p><button type="submit" class="car-import-button">Total my quotes</button><p role="status" data-total></p></form>';
+            r("#carImportForm").after(section);
+            const form = section.querySelector("form");
+            const output = section.querySelector("[data-total]");
+            form.addEventListener("input", () => { output.textContent = ""; });
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                const values = form.elements;
+                const total = values.purchaseFreight.valueAsNumber * values.rate.valueAsNumber +
+                    values.charges.valueAsNumber + values.extras.valueAsNumber;
+                output.textContent = "Budget from your quotes: " + n(total, "TZS");
+            });
+        }
+        section.querySelector("[data-rule-end]").textContent = pack.effectiveTo;
+        const vehicle = [p("#carImportYear"), p("#carImportMake"), p("#carImportModel")].filter(Boolean).join(" ");
+        const label = section.querySelector("[data-vehicle]");
+        const vehicleLabel = vehicle ? "Selected vehicle: " + vehicle : "Select your vehicle above.";
+        if (label.textContent !== vehicleLabel) {
+            section.querySelector("form").reset();
+            section.querySelector("[data-total]").textContent = "";
+            label.textContent = vehicleLabel;
+        }
+        return true;
+    }
     function m() {
         if (a.data) {
+            if (showTanzaniaQuoteWorksheet()) return;
             if (!supportsCountry(p("#carImportCountry"))) {
                 a.lastResult = null;
                 r("#carImportResults").hidden = true;
@@ -350,6 +389,7 @@
     }
     function I() {
         a.lastResult || m();
+        if (!a.lastResult) return;
         var t = a.lastResult, r = [ [ "section", "label", "amount_usd" ] ];
         if ([ "officialTaxes", "officialFees", "practicalCosts", "inlandDelivery", "registration" ].forEach(function(a) {
             t.breakdowns[a].forEach(function(t) {
@@ -378,6 +418,7 @@
     }
     function g() {
         a.lastResult || m();
+        if (!a.lastResult) return;
         var t = a.lastResult;
         i("car_import_export_pdf", {
             country: t.country.code
@@ -418,6 +459,7 @@
     }
     function v() {
         a.lastResult || m();
+        if (!a.lastResult) return;
         var t = "On-road estimate: " + n(a.lastResult.totals.onRoadUsd, "USD") + " for " + a.lastResult.country.name + ".";
         navigator.share ? navigator.share({
             title: "AfroTools car import estimate",
@@ -430,6 +472,7 @@
     }
     function b() {
         a.lastResult || m();
+        if (!a.lastResult) return;
         var t = [];
         try {
             t = JSON.parse(localStorage.getItem("carImportCostQuotes") || "[]");
@@ -449,6 +492,7 @@
     }
     function C() {
         a.lastResult || m();
+        if (!a.lastResult) return;
         var t = r("#carImportAiQuestion"), e = r("#carImportAiLog"), o = t && t.value.trim();
         if (o) {
             i("car_import_ai_advisor_opened", {
@@ -650,7 +694,9 @@
                 prepareCountryEntry(requestedEntryCountry(r.countryCode));
             }(), m(), r("#carImportForm").addEventListener("submit", function(t) {
                 t.preventDefault(), m();
-            }), r("#carImportCountry").addEventListener("change", u), r("#carImportSourceMarket").addEventListener("change", function() {
+                var worksheet = r("#tzImportQuote");
+                if (worksheet) worksheet.querySelector("input").focus();
+            }), r("#carImportCountry").addEventListener("change", function() { u(); showTanzaniaQuoteWorksheet(); }), r("#carImportSourceMarket").addEventListener("change", function() {
                 i("car_import_source_market_selected", {
                     source_market: r("#carImportSourceMarket").value
                 });
