@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://afrotools.com/assets/img/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Tool Categories — AfroTools","description":"Browse AfroTools categories and practical tools built for African workflows.","url":"https://afrotools.com/categories/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AfroTools","url":"https://afrotools.com/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AfroTools","item":"https://afrotools.com/"},{"@type":"ListItem","position":2,"name":"Categories","item":"https://afrotools.com/categories/"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Tool Categories â€” AfroTools","description":"Browse AfroTools categories and practical tools built for African workflows.","url":"https://afrotools.com/categories/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"AfroTools","url":"https://afrotools.com/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AfroTools","item":"https://afrotools.com/"},{"@type":"ListItem","position":2,"name":"Categories","item":"https://afrotools.com/categories/"}]}}</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -675,6 +675,7 @@ function _renderCats() {
   // Get per-category live tool counts and top tools from the registry.
   var regCounts = {};
   var regTopTools = {};
+  var searchToolsByCategory = {};
   if (hasRegistry) {
     ALL_CATS.forEach(function(cm){
       var selectorId = 'tools.category.' + cm.key + '.published';
@@ -691,10 +692,14 @@ function _renderCats() {
       }
 
       var seen = {};
-      regTopTools[cm.key] = AFRO_TOOLS
-        .filter(function(t){
-          return (!t.lang || t.lang === 'en') && t.category === cm.key && isPublicTool(t);
-        })
+      var categoryTools = AFRO_TOOLS.filter(function(t){
+        return (!t.lang || t.lang === 'en') && t.category === cm.key && isPublicTool(t);
+      });
+      searchToolsByCategory[cm.key] = categoryTools.map(function(t){
+        var slug = normalizeHref(t.href).split('/').pop().replace(/-/g, ' ');
+        return (t.name || '') + ' | ' + slug;
+      }).join(' | ');
+      regTopTools[cm.key] = categoryTools
         .sort(function(a, b){
           return (b.priority || 0) - (a.priority || 0) || String(a.name || '').localeCompare(String(b.name || ''));
         })
@@ -785,7 +790,8 @@ function _renderCats() {
     }
     var countText = toolCount > 0 ? countLabel(toolCount) : 'Category hub';
     var intentKey = CATEGORY_INTENT_BY_KEY[cm.key] || 'explore';
-    var searchText = (cm.name + ' ' + cm.desc + ' ' + topTools.map(function(t){ return t.label; }).join(' ')).toLowerCase();
+    var searchableTools = hasRegistry ? searchToolsByCategory[cm.key] : (_NAV_TOOLS[cm.key] || []).map(function(t){ return t.label; }).join(' | ');
+    var searchText = [cm.name, cm.desc, searchableTools].join(' | ').toLowerCase().replace(/-/g, ' ');
 
     html += '<a href="/' + escapeHtml(cm.slug) + '/" class="cc" data-directory-record data-search="' + escapeHtml(searchText) + '" data-intent="' + escapeHtml(intentKey) + '" style="--cc-accent:' + escapeHtml(cm.accent) + '">'
       + '<div class="cc-top">'
@@ -802,7 +808,7 @@ function _renderCats() {
   var filter = document.getElementById('catFilter');
   var emptyEl = document.getElementById('catEmpty');
   function applyFilters() {
-    var q = filter ? filter.value.toLowerCase().trim() : '';
+    var q = filter ? filter.value.toLowerCase().replace(/-/g, ' ').trim() : '';
     var cards = g.querySelectorAll('.cc');
     var vis = 0;
     cards.forEach(function(card){

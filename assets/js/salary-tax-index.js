@@ -29,4 +29,22 @@ function salaryToolMatches(tool, query, hub) {
   });
 }
 
-function n(){var n=document.getElementById("s-total"),s=document.getElementById("find-results"),l=document.getElementById("tool-search"),o={},c={},u=function(){var e=[],a=Object.create(null);return Object.keys(r).forEach(function(t){r[t].forEach(function(r){a[r]||(a[r]=!0,e.push(r))})}),e}();Object.keys(r).forEach(function(e){o[e]=Object.create(null),r[e].forEach(function(a){o[e][a]=!0,c[a]||(c[a]=e)})});var f=u.map(function(a){return function(a,r){var i=(window.AFRO_TOOLS||[]).find(function(e){return e&&e.id===a}),n=i||t[a]||null;return n?e&&window.AFRO_SALARY_HUB_HELPERS&&"function"==typeof window.AFRO_SALARY_HUB_HELPERS.localizeToolForHub&&window.AFRO_SALARY_HUB_HELPERS.localizeToolForHub(n,r[a])||n:null}(a,c)}).filter(Boolean),p=new Map;function y(e,r){if(!e.length)return s.innerHTML='<div class="fr-empty">'+a.noToolsFound+"</div>",void(s.style.display="block");var t="";r&&(t+='<div class="fr-hub-label">'+i(r)+'<span class="fr-count">'+e.length+" "+a.tools+"</span></div>"),e.slice(0,30).forEach(function(e){t+='<a href="'+i(e.href||"#")+'" class="fr-item"><span class="fr-icon">'+i(e.icon||"")+'</span><div class="fr-info"><div class="fr-name">'+i(e.name||"")+'</div><div class="fr-desc">'+i(e.desc||"")+'</div></div><span class="fr-cta">'+a.open+" &rarr;</span></a>"}),e.length>30&&(t+='<div class="fr-empty fr-more">'+e.length+" "+a.tools+"</div>"),s.innerHTML=t,s.style.display="block"}f.forEach(function(e){p.set(e.id,e)}),n&&(n.textContent=String(u.length)),s&&(window.filterHub=function(e){l&&(l.value="");var t=o[e]||{};y((r[e]||[]).map(function(e){return p.get(e)||null}).filter(function(e){return e&&t[e.id]}),a.hubLabels[e]||e)},l&&l.addEventListener("input",function(){var e=this.value.toLowerCase().trim();if(!e)return s.style.display="none",void(s.innerHTML="");y(f.filter(function(a){return salaryToolMatches(a,e,c[a.id])}),"")}))}"function"==typeof onRegistryReady?onRegistryReady(n):document.addEventListener("DOMContentLoaded",function(){"undefined"!=typeof AFRO_TOOLS?n():document.addEventListener("afrotools:registry-ready",n)})}();
+function n(){var n=document.getElementById("s-total"),s=document.getElementById("find-results"),l=document.getElementById("tool-search"),o={},c={},u=function(){var e=[],a=Object.create(null);return Object.keys(r).forEach(function(t){r[t].forEach(function(r){a[r]||(a[r]=!0,e.push(r))})}),e}();Object.keys(r).forEach(function(e){o[e]=Object.create(null),r[e].forEach(function(a){o[e][a]=!0,c[a]||(c[a]=e)})});var f=u.map(function(a){return function(a,r){var i=(window.AFRO_TOOLS||[]).find(function(e){return e&&e.id===a}),n=i||t[a]||null;return n?e&&window.AFRO_SALARY_HUB_HELPERS&&"function"==typeof window.AFRO_SALARY_HUB_HELPERS.localizeToolForHub&&window.AFRO_SALARY_HUB_HELPERS.localizeToolForHub(n,r[a])||n:null}(a,c)}).filter(Boolean),p=new Map;function y(e,r){if(!e.length)return s.innerHTML='<div class="fr-empty">'+a.noToolsFound+"</div>",void(s.style.display="block");var t="";r&&(t+='<div class="fr-hub-label">'+i(r)+'<span class="fr-count">'+e.length+" "+a.tools+"</span></div>"),e.slice(0,30).forEach(function(e){t+='<a href="'+i(e.href||"#")+'" class="fr-item"><span class="fr-icon">'+i(e.icon||"")+'</span><div class="fr-info"><div class="fr-name">'+i(e.name||"")+'</div><div class="fr-desc">'+i(e.desc||"")+'</div></div><span class="fr-cta">'+a.open+" &rarr;</span></a>"}),e.length>30&&(t+='<div class="fr-empty fr-more">'+e.length+" "+a.tools+"</div>"),s.innerHTML=t,s.style.display="block"}f.forEach(function(e){p.set(e.id,e)}),n&&(n.textContent=String(u.length)),s&&(window.filterHub=function(e){l&&(l.value="");var t=o[e]||{};y((r[e]||[]).map(function(e){return p.get(e)||null}).filter(function(e){return e&&t[e.id]}),a.hubLabels[e]||e)},l && bindSalarySearch(l, s, f, c, y))}
+
+function bindSalarySearch(input, results, tools, hubs, render) {
+  function showSearchResults() {
+    var query = input.value.trim();
+    if (!query) {
+      results.style.display = 'none';
+      results.innerHTML = '';
+      return;
+    }
+    render(tools.filter(function(tool) {
+      return salaryToolMatches(tool, query, hubs[tool.id]);
+    }), '');
+  }
+  input.addEventListener('input', showSearchResults);
+  if (input.value.trim()) showSearchResults();
+}
+
+"function"==typeof onRegistryReady?onRegistryReady(n):document.addEventListener("DOMContentLoaded",function(){"undefined"!=typeof AFRO_TOOLS?n():document.addEventListener("afrotools:registry-ready",n)})}();

@@ -380,7 +380,7 @@ function _initEngineering(){
       var q=this.value.trim().toLowerCase();
       if(!q){renderGrid(live,pipe,'');return;}
       function match(t){
-        return (t.name||'').toLowerCase().includes(q)||(t.desc||'').toLowerCase().includes(q)||(t.id||'').toLowerCase().includes(q)||(t.group||'').toLowerCase().includes(q);
+        return (t.name||'').toLowerCase().includes(q)||(t.desc||'').toLowerCase().includes(q)||(t.id||'').toLowerCase().replace(/-/g,' ').includes(q.replace(/-/g,' '))||(t.group||'').toLowerCase().includes(q);
       }
       renderGrid(live.filter(match),pipe.filter(match),q);
     });
