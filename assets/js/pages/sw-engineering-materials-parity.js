@@ -26,5 +26,18 @@
   function report(){return config.title+"\nTarehe: "+lastRecord.calculatedAt+"\n\n"+metrics.innerText+"\n\n"+lastRecord.boundary+"\nFaragha: hakuna data iliyotumwa kwa seva au AI.";}
   function download(name,type,data){var blob=data instanceof Blob?data:new Blob([data],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);}
   function exportFile(kind){if(!lastRecord){setStatus(exportStatus,"Kokotoa kwanza.",true);return;}var base=config.id+"-sw";if(kind==="json")download(base+".json","application/json",JSON.stringify(lastRecord,null,2));if(kind==="txt")download(base+".txt","text/plain;charset=utf-8",report());if(kind==="csv"){var csv='"kipimo","thamani"\r\n'+Array.from(metrics.querySelectorAll(".swem-metric")).map(function(el){return'"'+el.querySelector("span").textContent.replace(/"/g,'""')+'","'+el.querySelector("strong").textContent.replace(/"/g,'""')+'"';}).join("\r\n");download(base+".csv","text/csv;charset=utf-8","\ufeff"+csv);}if(kind==="pdf"){if(!root.AfroToolsEngineeringPdf)return setStatus(exportStatus,"PDF haipatikani.",true);root.AfroToolsEngineeringPdf.download({title:config.title,sections:[{title:"Makadirio",rows:Array.from(metrics.querySelectorAll(".swem-metric")).map(function(el){return{label:el.querySelector("span").textContent,value:el.querySelector("strong").textContent};})}],disclaimer:lastRecord.boundary,filename:base+".pdf"});}setStatus(exportStatus,"Faili ya "+kind.toUpperCase()+" imeundwa.");}
+  if (config.id === "tiles-calc") {
+    function invalidateTileRecord() {
+      if (!lastRecord) return;
+      lastRecord = null;
+      resultBox.hidden = true;
+      metrics.replaceChildren();
+      table.replaceChildren();
+      exportStatus.textContent = "";
+      setStatus(status, "Hesabu tena baada ya kubadilisha vipimo au bei.", false);
+    }
+    form.addEventListener("input", invalidateTileRecord);
+    form.addEventListener("change", invalidateTileRecord);
+  }
   form.addEventListener("invalid",function(){lastRecord=null;resultBox.hidden=true;setStatus(status,"Kagua vipimo vyote vinavyohitajika.",true);},true);form.addEventListener("submit",function(e){e.preventDefault();run();});form.addEventListener("reset",function(){setTimeout(function(){lastRecord=null;resultBox.hidden=true;metrics.innerHTML="";table.innerHTML="";setStatus(status,"Fomu imerejeshwa.");},0);});document.querySelectorAll("[data-export]").forEach(function(b){b.addEventListener("click",function(){exportFile(b.dataset.export);});});document.getElementById("importJson").addEventListener("change",function(){var file=this.files&&this.files[0];if(!file)return;var reader=new FileReader();reader.onload=function(){var record;try{record=JSON.parse(String(reader.result));}catch(e){record=null;}if(!record||record.toolId!==config.id)return setStatus(exportStatus,"Rekodi si halali.",true);Object.keys(record.input).forEach(function(name){var el=form.elements[name];if(el&&typeof record.input[name]!=="object")el.value=record.input[name];});if(config.id!=="rebar-calc")run({reopen:true});else{lastRecord=record;render(record);setStatus(status,"Rekodi ya BBS imefunguliwa tena.");}};reader.readAsText(file);});document.querySelector("[data-theme-toggle]").addEventListener("click",function(){var dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";this.setAttribute("aria-pressed",String(dark));});
 })(window);

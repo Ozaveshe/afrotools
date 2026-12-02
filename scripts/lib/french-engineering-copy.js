@@ -165,6 +165,20 @@ const OWNER_COPY = {
 // dictionary. This avoids word-by-word hybrids on product surfaces whose copy
 // has a specialised meaning (for example, "load" in a solar-sizing workflow).
 const OWNER_PAIRS = {
+  'tiles-calc': [
+    ["Enter a room length of at least 0.1 m.", "Saisissez une longueur de pièce d’au moins 0,1 m."],
+    ["Enter a room width of at least 0.1 m.", "Saisissez une largeur de pièce d’au moins 0,1 m."],
+    ["Enter a wall height of at least 0.5 m.", "Saisissez une hauteur de mur d’au moins 0,5 m."],
+    ["Enter a whole number of doors from 0 to 10.", "Saisissez un nombre entier de portes entre 0 et 10."],
+    ["Enter a whole number of windows from 0 to 20.", "Saisissez un nombre entier de fenêtres entre 0 et 20."],
+    ["Enter a tile length of at least 1 cm.", "Saisissez une longueur de carreau d’au moins 1 cm."],
+    ["Enter a tile width of at least 1 cm.", "Saisissez une largeur de carreau d’au moins 1 cm."],
+    ["Enter a grout width from 0 to 10 mm.", "Saisissez une largeur de joint entre 0 et 10 mm."],
+    ["Enter a waste allowance from 0 to 30 percent.", "Saisissez une marge de perte entre 0 et 30 %."],
+    ["Enter a nonnegative price per tile or leave the price blank.", "Saisissez un prix par carreau positif ou nul, ou laissez le champ vide."],
+    ["Calculate again to update your tile estimate.", "Relancez le calcul pour actualiser votre estimation."],
+    ["Check the dimensions and price before calculating again.", "Vérifiez les dimensions et le prix, puis relancez le calcul."]
+  ],
   'solar-calculator': [
     ['Country-specific irradiance data. Size your panels, batteries, inverter, and cable - and see your ROI vs running a generator.', 'Données d’irradiation par pays. Dimensionnez les panneaux, les batteries, l’onduleur et les câbles, puis comparez le coût avec celui d’un groupe électrogène.'],
     ['This planner now exposes PVWatts-style assumptions for losses, panel direction, dust and roof area. Use it for early sizing, then confirm roof shade, structure, wiring, protection and utility rules with a certified installer.', 'Ce planificateur affiche les hypothèses de type PVWatts concernant les pertes, l’orientation, la poussière et la surface de toiture. Utilisez-le pour un premier dimensionnement, puis faites confirmer l’ombrage, la structure, le câblage, les protections et les règles du réseau par un installateur qualifié.'],

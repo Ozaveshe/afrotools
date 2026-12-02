@@ -28,7 +28,74 @@ function getTileSize() {
   return { l, w };
 }
 
+const tileStatus = document.createElement('p');
+tileStatus.id = 'tile-estimate-status';
+tileStatus.setAttribute('role', 'status');
+document.querySelector('button[onclick="calculate()"]').before(tileStatus);
+const tileFields = {
+  roomLength: 'Saisissez une longueur de pièce d’au moins 0,1 m.',
+  roomWidth: 'Saisissez une largeur de pièce d’au moins 0,1 m.',
+  wallHeight: 'Saisissez une hauteur de mur d’au moins 0,5 m.',
+  doorCount: 'Saisissez un nombre entier de portes entre 0 et 10.',
+  windowCount: 'Saisissez un nombre entier de fenêtres entre 0 et 20.',
+  customTileL: 'Saisissez une longueur de carreau d’au moins 1 cm.',
+  customTileW: 'Saisissez une largeur de carreau d’au moins 1 cm.',
+  groutWidth: 'Saisissez une largeur de joint entre 0 et 10 mm.',
+  wastage: 'Saisissez une marge de perte entre 0 et 30 %.',
+  pricePerTile: 'Saisissez un prix par carreau positif ou nul, ou laissez le champ vide.'
+};
+
+function clearTileEstimate() {
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('costSection').style.display = 'none';
+  for (const id of ['resultGrid', 'costValue', 'costNote', 'tileViz']) {
+    document.getElementById(id).replaceChildren();
+  }
+}
+
+function tileInputsChanged(event) {
+  const hadResult = document.getElementById('resultCard').style.display === 'block';
+  clearTileEstimate();
+  event.target.removeAttribute('aria-invalid');
+  if (event.target.getAttribute('aria-describedby') === tileStatus.id) event.target.removeAttribute('aria-describedby');
+  if (hadResult) tileStatus.textContent = 'Relancez le calcul pour actualiser votre estimation.';
+  else if (tileStatus.dataset.error === event.target.id) {
+    tileStatus.textContent = '';
+    delete tileStatus.dataset.error;
+  }
+}
+
+for (const id of [...Object.keys(tileFields), 'surfaceType', 'tileSize', 'pattern']) {
+  const control = document.getElementById(id);
+  control.addEventListener('input', tileInputsChanged);
+  control.addEventListener('change', tileInputsChanged);
+}
+
+function validTileInputs() {
+  for (const [id, message] of Object.entries(tileFields)) {
+    if (surfaceType.value === 'floor' && ['wallHeight', 'doorCount', 'windowCount'].includes(id)) continue;
+    if (tileSizeSelect.value !== 'custom' && ['customTileL', 'customTileW'].includes(id)) continue;
+    const field = document.getElementById(id);
+    if (id === 'pricePerTile' && field.value === '' && !field.validity.badInput) continue;
+    const value = field.valueAsNumber;
+    const count = id === 'doorCount' || id === 'windowCount';
+    if (!Number.isFinite(value) || field.validity.rangeUnderflow || field.validity.rangeOverflow || (count && !Number.isInteger(value))) {
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', tileStatus.id);
+      tileStatus.textContent = message;
+      tileStatus.dataset.error = id;
+      field.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
 function calculate() {
+  clearTileEstimate();
+  if (!validTileInputs()) return;
+  tileStatus.textContent = '';
+  delete tileStatus.dataset.error;
   const rl = +document.getElementById('roomLength').value;
   const rw = +document.getElementById('roomWidth').value;
   const st = surfaceType.value;
@@ -41,7 +108,10 @@ function calculate() {
   const price = +document.getElementById('pricePerTile').value;
 
   const result = EngineeringMaterialsEngine.tiles({roomLength:rl,roomWidth:rw,surface:st,wallHeight:wh,doors:doors,windows:windows,tileLengthCm:tile.l,tileWidthCm:tile.w,groutWidthMm:grout*1000,wastagePct:wastePct,pricePerTile:price});
-  if (result.error) { alert('Please enter valid dimensions.'); return; }
+  if (result.error || ![result.totalArea, result.tilesPerSqm, result.cost].every(Number.isFinite) || !Number.isSafeInteger(result.totalTiles)) {
+    tileStatus.textContent = 'Vérifiez les dimensions et le prix, puis relancez le calcul.';
+    return;
+  }
   const totalArea=result.totalArea,tilesExact=result.tilesExact,wasteTiles=result.wasteTiles,totalTiles=result.totalTiles,tilesPerSqm=result.tilesPerSqm,boxesNeeded=result.boxesNeeded;
 
   let html = '';
