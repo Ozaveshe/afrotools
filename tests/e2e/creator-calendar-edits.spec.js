@@ -16,7 +16,8 @@ for (const route of [
     await expect(start).toHaveValue("2026-12-01");
     await form.locator('[type="submit"]').click();
     await start.fill("2026-12-15");
-    await form.locator('[name="topic"]').fill("Studio");
+    const topic = '=Studio, "atelier"';
+    await form.locator('[name="topic"]').fill(topic);
     await form.locator('[name="days"]').fill("2");
     await form.locator('[name="country"]').selectOption("KE");
     for (const checkbox of await form.locator('[name="platform"]').all()) {
@@ -36,13 +37,13 @@ for (const route of [
       return fs.readFile(await (await pending).path(), "utf8");
     }
     const json = JSON.parse(await download("json"));
-    expect(json).toMatchObject({ topic: "Studio", startDate: "2026-12-15", country: "KE", days: 2, platforms: ["linkedin"] });
+    expect(json).toMatchObject({ topic, startDate: "2026-12-15", country: "KE", days: 2, platforms: ["linkedin"] });
     const csvRows = (await download("csv")).trim().split(/\r?\n/).slice(1);
     expect(csvRows).toHaveLength(2);
     for (let i = 0; i < 2; i++) {
       const cells = await rows.nth(i).locator("td").allTextContents();
-      expect(csvRows[i]).toBe(cells.map(value => '"' + value + '"').join(","));
-      expect(json.posts[i]).toMatchObject({ date: cells[1], platform: cells[2], time: cells[3] });
+      expect(csvRows[i]).toBe([...cells, "'" + topic].map(value => '"' + value.replace(/"/g, '""') + '"').join(","));
+      expect(json.posts[i]).toMatchObject({ topic, date: cells[1], platform: cells[2], time: cells[3] });
     }
   });
 }
