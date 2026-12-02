@@ -84,10 +84,25 @@
       }
       var r = OVERTIME_RULES[t.country], o = r.standardHours.weekly || 40, a = t.monthlySalary / (4.33 * o), l = r.overtimeRate, u = 1.5, c = t.dayType || "weekday";
       "weekday" === c ? u = l.weekday || l.daytime || l.first8hrs || l.day || 1.5 : "weekend" === c || "restDay" === c ? u = l.weekend || l.restDay || l.sunday || l.restDayDay || 2 : "publicHoliday" === c ? u = l.publicHoliday || l.restDay || 2 : "night" === c && (u = l.night || l.nighttime || l.nightWeekday || 1.5);
+      var overrides = t.agreedTerms || {};
+      for (var key of ["weeklyHours", "multiplier", "dailyHours"]) {
+        if (overrides[key] != null && (!Number.isFinite(overrides[key]) || overrides[key] <= 0)) {
+          return { error: "Enter a positive number for each agreed term." };
+        }
+      }
+      if (overrides.weeklyHours != null) {
+        o = overrides.weeklyHours;
+        a = t.monthlySalary / (4.33 * o);
+      }
+      if (overrides.multiplier != null) u = overrides.multiplier;
       var y = a * u * t.overtimeHours, i = t.monthlySalary + y, m = i / (4.33 * o + t.overtimeHours);
       var dailyHours = Number(r.standardHours.daily);
       var dailyHoursAssumed = !(dailyHours > 0 && Number.isFinite(dailyHours));
       if (dailyHoursAssumed) dailyHours = 8;
+      if (overrides.dailyHours != null) {
+        dailyHours = overrides.dailyHours;
+        dailyHoursAssumed = false;
+      }
       return {
         country: r.name,
         currency: r.currency,
@@ -95,6 +110,7 @@
         standardHours: r.standardHours,
         hourlyRate: a,
         otMultiplier: u,
+        weeklyHoursUsed: o,
         overtimeHours: t.overtimeHours,
         overtimePay: y,
         totalPay: i,

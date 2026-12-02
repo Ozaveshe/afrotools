@@ -8,7 +8,7 @@ assert(code, 'Calculator controller exists');
 function fixture() {
   const nodes = new Map(), timers = [], alerts = [], calls = [];
   function node(id) {
-    if (!nodes.has(id)) nodes.set(id, {value:'',textContent:'',innerHTML:'',style:{},children:[],attrs:{},listeners:{},
+    if (!nodes.has(id)) nodes.set(id, {value:'',validity:{badInput:false},textContent:'',innerHTML:'',style:{},children:[],attrs:{},listeners:{},
       classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
       appendChild(v){this.children.push(v);},addEventListener(k,f){(this.listeners[k]||(this.listeners[k]=[])).push(f);},
       dispatch(k){(this.listeners[k]||[]).forEach(f=>f());},scrollIntoView(){}});

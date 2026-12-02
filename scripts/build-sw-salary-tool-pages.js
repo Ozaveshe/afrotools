@@ -220,7 +220,36 @@ var SW_COUNTRY_NAMES = ${JSON.stringify(SW_COUNTRY_NAMES, null, 2)};`
     ['Select a country and calculate overtime to see insights on local labour law practices.', 'Chagua nchi uone muhtasari wa sheria za kazi, saa za kawaida na viwango vya muda wa ziada.'],
   ]);
 
-  html = html.replace(/document\.getElementById\('toil-verdict'\)\.textContent = 'Planning comparison:[^\n]+;/, "document.getElementById('toil-verdict').textContent = 'Ulinganisho wa kupanga: kiwango kilekile cha saa na kizidishi cha muda wa ziada vinatoa thamani sawa ya fedha (' + cur + ' ' + fmt(toilCashEquiv) + '). Siku moja ina saa ' + comparison.hoursPerDay + (comparison.hoursPerDayAssumed ? ' (dhana)' : ' kulingana na kanuni iliyorekodiwa') + '. Thibitisha kama mapumziko na ubadilishaji huu vinapatikana.';");
+  html = html.replace(/document\.getElementById\('toil-verdict'\)\.textContent = 'Planning comparison:[^\n]+;/, "document.getElementById('toil-verdict').textContent = 'Ulinganisho wa kupanga: kiwango kilekile cha saa na kizidishi cha muda wa ziada vinatoa thamani sawa ya fedha (' + cur + ' ' + fmt(toilCashEquiv) + '). Siku moja ina saa ' + comparison.hoursPerDay + (comparison.hoursPerDayAssumed ? ' (dhana)' : (inputs.agreedTerms.dailyHours != null ? ' kulingana na mkataba wako' : ' kulingana na kanuni iliyorekodiwa')) + '. Thibitisha kama mapumziko na ubadilishaji huu vinapatikana.';");
+  html = replaceAll(html, [
+    ["Estimate overtime pay or time off using your agreed hours and multiplier. Country planning assumptions are available for comparison.", "Kadiria malipo au muda wa mapumziko kwa saa na kizidishi mlivyokubaliana. Unaweza pia kutumia makadirio ya nchi."],
+    ["Use my agreement or payroll policy", "Tumia mkataba wangu au sera ya malipo"],
+    ["Enter the terms for this shift. Each blank field uses the country planning assumption.", "Weka masharti ya zamu hii. Kila sehemu tupu hutumia makadirio ya nchi."],
+    ["Normal hours per week", "Saa za kawaida kwa wiki"],
+    ["Overtime multiplier (for example, 1.25)", "Kizidishi cha malipo ya muda wa ziada (kwa mfano, 1.25)"],
+    ["Hours in one day of time off", "Saa katika siku moja ya mapumziko"],
+    ["Enter a positive number or leave the term blank.", "Weka namba kubwa kuliko sifuri au acha sehemu hiyo tupu."],
+    ["Prepare a payroll review letter", "Andaa barua ya kuomba ukaguzi wa malipo"],
+    ["Use this to check the calculation against your timesheet and payroll agreement. Edit the bracketed fields before sending.", "Linganisha hesabu na rekodi ya saa na mkataba wako. Rekebisha maandishi yaliyo katika mabano kabla ya kutuma."],
+    ["Country reference and calculation assumptions", "Marejeo ya nchi na makadirio yaliyotumika"],
+    ["Country reference for verification: ", "Rejeo la nchi la kuhakiki: "],
+    ["Normal week: ", "Wiki ya kawaida: "],
+    [" hours (", " saa ("],
+    ["); multiplier: ", "); kizidishi: "],
+    ["entered multiplier", "kizidishi ulichoweka"],
+    ["planning multiplier", "kizidishi cha kukadiria"],
+    ["'entered'", "'ulichoweka'"],
+    ["'planning assumption'", "'kadirio'"],
+    ["The hourly conversion uses 4.33 weeks per month.", "Hesabu ya malipo kwa saa hutumia wiki 4.33 kwa mwezi."],
+    ["Subject: Request to review overtime calculation", "Yah: Ombi la kuhakiki hesabu ya muda wa ziada"],
+    ["Dear [Payroll or HR contact],", "Kwa [Afisa wa malipo au rasilimali watu],"],
+    ["Please review my timesheet for [pay period]. I recorded ", "Naomba uhakiki rekodi ya saa zangu za [kipindi cha malipo]. Nilirekodi "],
+    [" overtime hours (", " saa za muda wa ziada ("],
+    ["Using a monthly salary of ", "Kwa mshahara wa mwezi wa "],
+    [", my estimated overtime pay is ", ", makadirio yangu ya malipo ya muda wa ziada ni "],
+    ["Please confirm the applicable hours, multiplier and any pay or time off already credited.", "Tafadhali thibitisha saa, kizidishi na malipo au mapumziko yoyote ambayo tayari yametolewa."],
+    ["[Your name]", "[Jina lako]"],
+  ]);
   write('sw/zana/kikokotoo-muda-wa-ziada/index.html', html);
 }
 
