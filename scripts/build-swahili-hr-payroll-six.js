@@ -96,7 +96,7 @@ const TOOLS = {
     description: "Tumia kanuni uliyothibitisha na utenganishe kiasi cha msingi, nyongeza na makato.",
     image: "/assets/img/tools/gratuity-calculator.webp",
     fields: [
-      ["monthlyPay", "Malipo rejea ya mwezi", "number", "3000", { required: true, min: 0, step: "any", inputmode: "decimal" }],
+      ["monthlyPay", "Malipo rejea ya mwezi (KES)", "number", "3000", { required: true, min: 0, step: "any", inputmode: "decimal" }],
       ["years", "Miaka ya huduma", "number", "5", { required: true, min: 0, step: 1, inputmode: "numeric" }],
       ["months", "Miezi ya ziada ya huduma", "number", "6", { min: 0, max: 11, step: 1, inputmode: "numeric" }],
       ["daysPerYear", "Siku za malipo kwa kila mwaka wa huduma", "number", "15", { required: true, min: 0, step: "any", inputmode: "decimal" }],

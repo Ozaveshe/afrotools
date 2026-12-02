@@ -4,6 +4,7 @@
   const { basis, currency, lastSalary, yearsOfService, rate } = form.elements;
   const results = document.getElementById('results');
   function refresh() {
+    document.getElementById('salary-currency').textContent = currency.value;
     const contract = basis.value === 'contract';
     document.getElementById('rate-field').hidden = !contract;
     rate.disabled = !contract;

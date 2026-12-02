@@ -4,9 +4,12 @@ Generate HR & Payroll tool hub + country pages for AfroTools.
 8 tools total: 6 x54-country + 2 x15-country.
 Run: python generate_hr_tools.py
 """
-import os, html
+import os, html, json
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(BASE, "data", "registry", "countries.json"), encoding="utf-8") as registry:
+    COUNTRY_CURRENCIES = {country["isoCode"]: country["currency"] for country in json.load(registry)}
+
 
 # ── 54 African countries ──
 COUNTRIES_54 = [
@@ -100,7 +103,7 @@ TOOLS = [
         "seo_desc": "Calculate end-of-service gratuity or severance pay in {COUNTRY}. Statutory formulas, contractual defaults, and legal references.",
         "hub_desc": "Calculate end-of-service gratuity or severance pay. Statutory formulas, contractual defaults, and legal references for each country.",
         "form_fields": [
-            {"id": "lastSalary", "label": "Last Monthly Salary", "type": "number", "placeholder": "e.g. 500000", "prefix": True},
+            {"id": "lastSalary", "label": "Last Monthly Salary", "currency_label": True, "type": "number", "placeholder": "e.g. 500000", "prefix": True},
             {"id": "yearsOfService", "label": "Years of Service", "type": "number", "placeholder": "e.g. 5"},
         ],
         "calc_fn": "AfroTools.HREngine.calculateSeverance",
@@ -427,11 +430,14 @@ def gen_country_page(tool, code, cslug, cname, flag):
     if tool["form_fields"]:
         form_html += '<div class="hr-form-grid">\n'
         for f in tool["form_fields"]:
+            label = f["label"]
+            if f.get("currency_label"):
+                label += f" ({COUNTRY_CURRENCIES[code]})"
             opt = " (optional)" if f.get("optional") else ""
             inp = f'<input class="hr-f-input" type="{f["type"]}" id="{f["id"]}" placeholder="{f["placeholder"]}" inputmode="numeric">'
             if f.get("prefix"):
                 inp = f'<div class="hr-input-wrap"><span class="hr-prefix" id="currPrefix"></span>{inp}</div>'
-            form_html += f'<div class="hr-field"><label class="hr-f-label" for="{f["id"]}">{f["label"]}{opt}</label>{inp}</div>\n'
+            form_html += f'<div class="hr-field"><label class="hr-f-label" for="{f["id"]}">{label}{opt}</label>{inp}</div>\n'
         form_html += '</div>\n<button class="hr-calc-btn" id="calcBtn" type="button">Calculate</button>\n'
 
     # Build inline script
@@ -517,7 +523,7 @@ def main():
         before_countries = total
         for code, cslug, cname, flag in countries:
             # This country form is maintained alongside its statutory eligibility rules.
-            if slug == "gratuity-calculator" and code in {"MW", "SO"}:
+            if slug == "gratuity-calculator" and code in {"BW", "EG", "MW", "SO"}:
                 continue
             cp = os.path.join(BASE, "tools", slug, cslug, "index.html")
             write_file(cp, gen_country_page(tool, code, cslug, cname, flag))

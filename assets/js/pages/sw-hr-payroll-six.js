@@ -21,7 +21,16 @@
     status.classList.toggle("is-error", Boolean(isError));
   }
 
+  function syncGratuityCurrency() {
+    if (config.id !== "gratuity-calculator") return;
+    var currency = form.elements.currency.value.trim();
+    form.elements.monthlyPay.labels[0].textContent = currency
+      ? "Malipo rejea ya mwezi (" + currency + ")"
+      : "Malipo rejea ya mwezi";
+  }
+
   function invalidate() {
+    syncGratuityCurrency();
     state.result = null;
     resultPanel.hidden = true;
     errorBox.hidden = true;
@@ -132,6 +141,7 @@
   }
 
   function calculate(event) {
+    syncGratuityCurrency();
     if (event) event.preventDefault();
     var result = window.AfroTools.swHrPayrollSix.calculate(config.id, readInput());
     if (!result.valid) {
@@ -240,6 +250,7 @@
     reader.readAsText(file);
   }
 
+  syncGratuityCurrency();
   form.addEventListener("submit", calculate);
   form.addEventListener("input", invalidate);
   form.addEventListener("change", invalidate);
