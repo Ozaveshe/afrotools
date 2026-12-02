@@ -64,10 +64,10 @@ function response(statusCode, body, robots) {
 function unavailableCollection(view, method) {
   const news = view === 'news';
   const path = news ? '/tools/afrostream/news' : '/tools/afrostream/';
-  const title = news ? 'AfroStream news' : 'AfroStream creator hub';
+  const title = news ? 'AfroStream news feed temporarily unavailable' : 'AfroStream creator hub';
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} | AfroTools</title><link rel="canonical" href="https://afrotools.com${path}">
+<title>${title} | AfroTools</title>${news ? '<meta name="robots" content="noindex,follow">' : ''}<link rel="canonical" href="https://afrotools.com${path}">
 <link rel="stylesheet" href="/tools/afrostream/editorial.css">
 <style>body{margin:0;font-family:system-ui,sans-serif}.as-section-list{list-style:none;padding:0;margin:1rem 0}.as-section-list li+li{border-top:1px solid var(--scene-line,#ddd)}.as-section-list a{display:block;padding:.8rem 0;font-weight:700}.as-section-list small{display:block;font-weight:400;color:var(--scene-muted,#475569)}</style>
 </head><body class="as-page as-editorial"><main class="scene-wrap scene-article">
@@ -76,12 +76,12 @@ function unavailableCollection(view, method) {
 <p>News stories are temporarily unavailable. You can still explore these AfroStream sections.</p>
 <nav aria-label="Available AfroStream sections"><ul class="as-section-list">
 <li><a href="/tools/afrostream/directory/">Creator directory<small>Browse African creators by country and platform.</small></a></li>
-<li><a href="/tools/afrostream/university/">Creator University<small>Explore guides for running and growing a creator business.</small></a></li>
+<li><a href="/tools/afrostream/university/">African Creator Playbook<small>Explore Creator University guides for running and growing a creator business.</small></a></li>
 <li><a href="/tools/afrostream/editorial/">Editorial policy<small>See how AfroStream sources stories and handles corrections.</small></a></li>
 <li><a href="/tools/afrostream/methodology/">Ranking methodology<small>Read how creator rankings are calculated.</small></a></li>
 </ul></nav>${news ? '<p><a class="scene-link" href="/tools/afrostream/news">Retry the news feed</a></p>' : ''}
 </section></main></body></html>`;
-  const result = response(news ? 503 : 200, method === 'HEAD' ? '' : html);
+  const result = response(news ? 503 : 200, method === 'HEAD' ? '' : html, news ? 'noindex,follow' : '');
   result.headers['Cache-Control'] = 'no-store';
   result.headers['Netlify-CDN-Cache-Control'] = 'no-store';
   if (news) result.headers['Retry-After'] = '60';

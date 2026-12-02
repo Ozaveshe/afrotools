@@ -15,11 +15,17 @@ test('collection outages leave usable navigation and recover when published rows
     assert.equal(offline[0].statusCode, 200);
     assert.equal(offline[1].statusCode, 503);
     assert.equal(offline[1].headers['Retry-After'], '60');
+    assert.equal(offline[1].headers['X-Robots-Tag'], 'noindex,follow');
+    assert.match(offline[1].body, /<h1>AfroStream news feed temporarily unavailable<\/h1>/);
+    assert.match(offline[1].body, /name="robots" content="noindex,follow"/);
+    assert.match(offline[1].body, /African Creator Playbook/);
+    assert.deepEqual(await request(news + '/'), offline[1]);
+    assert.doesNotMatch(offline[0].body, /noindex/);
     for (const result of offline) {
       assert.equal(result.headers['Cache-Control'], 'no-store');
       assert.equal(result.headers['Netlify-CDN-Cache-Control'], 'no-store');
       assert.match(result.body, /News stories are temporarily unavailable/);
-      assert.doesNotMatch(result.body, /noindex|article\.js|as-news-bootstrap|Story not found/);
+      assert.doesNotMatch(result.body, /article\.js|as-news-bootstrap|Story not found/);
       for (const section of ['directory', 'university', 'editorial', 'methodology']) {
         assert.ok(result.body.includes('href="' + hub + section + '/"'));
       }
