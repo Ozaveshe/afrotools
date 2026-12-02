@@ -165,7 +165,20 @@
     let number=0;
     return {parts,clause(value){parts.push('<div class="clause"><strong>'+ (++number) +'.</strong> '+value+'</div>');}};
   }
-  function lease(v, data) {
+  function cameroonLeaseTerms(parts, clause, propertyType) {
+    clause("Avant toute résiliation, les parties vérifient la forme et le délai du congé applicables à l’usage du bien et à la durée du bail. Elles conservent la preuve de la notification et de sa réception.");
+    if (propertyType === "commercial") {
+      clause("Les parties vérifient les règles du bail à usage professionnel prévues au livre VI de l’Acte uniforme OHADA du 15 décembre 2010. Pour un bail à durée déterminée, vérifier le droit au renouvellement et les formalités des articles 123 et 124.");
+    } else if (propertyType === "land") {
+      clause("Les parties précisent par écrit la destination autorisée du terrain et vérifient le régime foncier et les formalités correspondantes avant signature.");
+    }
+    clause("En cas de litige, les parties identifient la juridiction compétente selon la situation du bien, la nature du bail et la demande.");
+    parts.push("<p>Formalités à vérifier : faire confirmer par le centre des impôts compétent le délai, les droits et les pièces d’enregistrement applicables à ce bail. Conserver la preuve de la formalité.</p>");
+    parts.push("<p>Référence sur les impayés : l’article 322-1 du Code pénal camerounais de 2016 vise notamment le cas d’un bail dûment enregistré, de deux mois de loyers dus et de l’absence de paiement ou de libération des lieux un mois après sommation. Une expulsion au titre de cet article relève du tribunal en cas de condamnation.</p>");
+  }
+
+  function lease(v, data, code) {
+    const cameroon = code === "CM";
     const c=data.country, d=data.tenancy, doc=documentParts("CONTRAT DE BAIL","Les indications de la fiche pays, notamment les plafonds, le préavis et les formalités, doivent être vérifiées à la date de signature.");
     const p=doc.parts, clause=doc.clause;
     const landlord=field(v.llName,"[Nom du bailleur]"), tenant=field(v.tenName,"[Nom du locataire]");
@@ -173,27 +186,36 @@
     const period={month:"mois",quarter:"trimestre",year:"an"}[v.payFreq]||"mois";
     const length=String(v.duration||"12 months").replace(/^(\d+) months$/,"$1 mois");
     p.push("<p>Le présent bail est conclu le "+date(v.startDate)+" entre :</p><p><strong>Le bailleur :</strong> "+landlord+", domicilié à "+field(v.llAddr,"[Adresse]")+".</p>");
+    if(cameroon && v.llPhone)p.push("<p>Téléphone du bailleur : "+text(v.llPhone)+".</p>");
     if(v.agentName)p.push("<p><strong>Mandataire :</strong> "+text(v.agentName)+".</p>");
     p.push("<p><strong>Le locataire :</strong> "+tenant+", domicilié à "+field(v.tenAddr,"[Adresse]")+".</p><h2>Conditions du bail</h2>");
-    clause("Le bailleur donne en location au locataire le bien situé à "+field(v.propAddr,"[Adresse du bien]")+" : "+property+(v.bedrooms?", "+text(v.bedrooms)+" chambre(s)":"")+", "+(v.furnished==="yes"?"entièrement meublé":"non meublé")+".");
+    if(cameroon && (v.tenPhone || v.tenOccupation))p.push("<p>"+[v.tenPhone && "Téléphone du locataire : "+text(v.tenPhone),v.tenOccupation && "Profession : "+text(v.tenOccupation)].filter(Boolean).join(" · ")+"</p>");
+    clause("Le bailleur donne en location au locataire le bien situé à "+field(v.propAddr,"[Adresse du bien]")+" : "+property+(cameroon && v.propType==="land" ? "." : (v.bedrooms?", "+text(v.bedrooms)+" chambre(s)":"")+", "+(v.furnished==="yes"?"entièrement meublé":"non meublé")+"."));
     clause("Le bail prend effet le "+date(v.startDate)+" pour "+text(length)+", sauf résiliation anticipée conformément au présent bail ou à la loi applicable.");
     clause("Le loyer de "+money(v.rent,c)+" par "+period+" est payable d’avance au plus tard le premier jour de chaque période, par virement bancaire ou selon toute autre modalité convenue.");
-    clause("À la signature, le locataire verse un dépôt de garantie de "+money(v.deposit,c)+". Il est restitué dans les 30 jours suivant la libération des lieux, déduction faite des réparations dues aux dégradations et des loyers impayés."+(d.maxDeposit?" Plafond indiqué par la fiche pays : "+source(d.maxDeposit)+".":""));
-    if(v.rentReview)clause("Le loyer est révisé annuellement. Toute hausse est limitée à "+text(v.rentReview)+" % par an."+(d.rentIncreaseCap?" Règle indiquée dans la fiche pays : "+source(d.rentIncreaseCap)+".":""));
+    if(cameroon && (v.deposit === "" || v.deposit == null))clause("Dépôt de garantie : montant et conditions à convenir avant signature.");
+    else if(cameroon && Number(v.deposit)===0)clause("Les parties conviennent qu’aucun dépôt de garantie ne sera versé.");
+    else clause("À la signature, le locataire verse un dépôt de garantie de "+money(v.deposit,c)+". Il est restitué dans les 30 jours suivant la libération des lieux, déduction faite des réparations dues aux dégradations et des loyers impayés."+(!cameroon && d.maxDeposit?" Plafond indiqué par la fiche pays : "+source(d.maxDeposit)+".":""));
+    if(v.rentReview)clause("Le loyer est révisé annuellement. Toute hausse est limitée à "+text(v.rentReview)+" % par an."+(!cameroon && d.rentIncreaseCap?" Règle indiquée dans la fiche pays : "+source(d.rentIncreaseCap)+".":""));
     const utilities=[["utilElec","électricité"],["utilWater","eau"],["utilWaste","collecte des déchets"],["utilInternet","internet"]].filter(([key])=>v[key]==="tenant").map(([,label])=>label);
     clause(utilities.length?"Le locataire règle les charges suivantes : "+utilities.join(", ")+". Les autres charges incombent au bailleur.":"Sauf accord écrit contraire, le bailleur règle l’électricité, l’eau, la collecte des déchets et internet.");
     clause("Les réparations structurelles et l’entretien du bien incombent au bailleur. Le locataire maintient l’intérieur en bon état et répond des dégradations causées par sa négligence ou un usage abusif.");
-    clause("Les lieux sont réservés à un usage "+(v.propType==="commercial"?"commercial":"d’habitation")+". Toute activité illicite ou source de nuisances pour les voisins est interdite.");
+    if(cameroon && v.propType === "land")clause("Le terrain est destiné à l’usage convenu par écrit entre les parties, sous réserve des autorisations applicables.");
+    else clause("Les lieux sont réservés à un usage "+(v.propType==="commercial"?"commercial":"d’habitation")+". Toute activité illicite ou source de nuisances pour les voisins est interdite.");
     clause("Le bailleur ou son mandataire autorisé peut entrer dans les lieux, moyennant un préavis écrit de 24 heures, pour une inspection, des réparations ou, pendant les deux derniers mois du bail, des visites de candidats locataires.");
     if(v.clSublet)clause("Le locataire peut sous-louer tout ou partie des lieux avec l’accord écrit préalable du bailleur, qui ne peut le refuser sans motif raisonnable.");
     if(v.clPets)clause("Les animaux domestiques sont admis sous réserve du respect des règlements locaux et à condition de ne causer aucun dommage.");
     if(v.clRenovation)clause("Toute modification structurelle ou rénovation nécessite l’accord écrit préalable du bailleur. Les modifications autorisées deviennent la propriété du bailleur à la fin du bail.");
     if(v.clFirstRefusal)clause("Si le bailleur décide de vendre pendant la durée du bail, le locataire bénéficie d’un droit de priorité pour acquérir le bien.");
-    if(v.clDiplomatic)clause("Clause diplomatique ou de résiliation anticipée : chacune des parties peut résilier le bail à tout moment avec un préavis écrit de deux mois, quelle que soit sa durée prévue. Cette clause vise les locataires diplomatiques ou les entreprises ayant besoin de souplesse.");
-    clause("Chaque partie peut résilier le bail par notification écrite dans les conditions prévues par la loi. Préavis indiqué pour le bailleur : "+source(d.noticeLandlord)+". Pour le locataire : "+source(d.noticeTenant)+". "+source(d.tenantProtection)+".");
-    clause("Les litiges sont portés devant "+source(d.disputeBody)+", conformément à la loi applicable. Langue de la procédure : "+source(d.legalLanguage)+".");
-    if(d.stampDuty&&!/^no/i.test(d.stampDuty))p.push("<p>Formalités indiquées dans la fiche : "+source(d.stampDuty)+". Les parties sont invitées à enregistrer le bail lorsque la loi l’exige.</p>");
-    clause("Le bail est régi et interprété selon la loi applicable. Référence fournie par la fiche pays, à vérifier : "+source(d.law)+".");
+    if(cameroon && v.clDiplomatic)clause("Clause de résiliation anticipée proposée : chaque partie peut donner un préavis écrit de deux mois sous réserve des dispositions impératives applicables. Vérifier cette clause selon l’usage du bien avant signature.");
+    else if(v.clDiplomatic)clause("Clause diplomatique ou de résiliation anticipée : chacune des parties peut résilier le bail à tout moment avec un préavis écrit de deux mois, quelle que soit sa durée prévue. Cette clause vise les locataires diplomatiques ou les entreprises ayant besoin de souplesse.");
+    if(cameroon)cameroonLeaseTerms(p,clause,v.propType);
+    else {
+      clause("Chaque partie peut résilier le bail par notification écrite dans les conditions prévues par la loi. Préavis indiqué pour le bailleur : "+source(d.noticeLandlord)+". Pour le locataire : "+source(d.noticeTenant)+". "+source(d.tenantProtection)+".");
+      clause("Les litiges sont portés devant "+source(d.disputeBody)+", conformément à la loi applicable. Langue de la procédure : "+source(d.legalLanguage)+".");
+      if(d.stampDuty&&!/^no/i.test(d.stampDuty))p.push("<p>Formalités indiquées dans la fiche : "+source(d.stampDuty)+". Les parties sont invitées à enregistrer le bail lorsque la loi l’exige.</p>");
+      clause("Le bail est régi et interprété selon la loi applicable. Référence fournie par la fiche pays, à vérifier : "+source(d.law)+".");
+    }
     p.push('<div class="signatures">'+signature(landlord,"Bailleur")+signature(tenant,"Locataire")+"</div><p><strong>Témoins</strong></p>"+'<div class="signatures">'+signature("Témoin 1","Nom : ____________")+signature("Témoin 2","Nom : ____________")+"</div>");
     return p.join("");
   }

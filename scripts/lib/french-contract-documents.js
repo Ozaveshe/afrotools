@@ -68,6 +68,35 @@ function localizeEmploymentFields(html) {
     '<p>Pour les congés parentaux, vérifiez la situation familiale, les règles en vigueur et les prestations de l’UIF. Consultez l’arrêt <a href="https://www.parliament.gov.za/storage/app/media/OISD/ISD_Related_Constitutional_Court_Judgements/2026/5-may/14-05-2026/judgment-for-issuance-cct-309-23-cct-308-23-werner-van-wyk-others-v-minister-for-employment-and-labour-cge-and-others.pdf">Van Wyk, Cour constitutionnelle, 3 octobre 2025</a>.</p></section>');
 }
 
+function localizeCameroonLease(html) {
+  const examples = {
+    propAddr:"Adresse complète du bien", bedrooms:"Ex. : 3", llName:"Nom complet du bailleur",
+    llAddr:"Adresse du bailleur", llPhone:"Numéro de téléphone", agentName:"Nom du mandataire",
+    tenName:"Nom complet du locataire", tenAddr:"Adresse actuelle du locataire", tenPhone:"Numéro de téléphone",
+    tenOccupation:"Profession du locataire", rentReview:"Ex. : 3"
+  };
+  const guide = '<section class="seo-section" data-cm-lease-review><h2>Avant de signer un bail au Cameroun</h2>'+
+    '<p>Précisez l’usage du bien, la durée convenue, le dépôt versé, ses conditions de restitution et les modalités de révision du loyer. Faites vérifier le préavis et les clauses par un professionnel connaissant le régime applicable au bien.</p>'+
+    '<p>Pour un local à usage professionnel, consultez le <a href="https://www.ohada.org/droit-commercial-general/">livre VI de l’Acte uniforme OHADA du 15 décembre 2010</a>. Les règles de renouvellement et de congé dépendent notamment de la durée du bail.</p>'+
+    '<p>Pour les formalités fiscales, la <a href="https://impots.cm/sites/default/files/documents/CIRCULAIRE%20LF2025..pdf#page=41">circulaire de la DGI sur la loi de finances 2025</a> rappelle la procédure des contrats de location sous seing privé. Confirmez le délai, les droits et les pièces auprès du centre des impôts compétent.</p>'+
+    '<p>En cas d’impayé, l’<a href="https://www.prc.cm/files/d7/7d/c0/6f9d6fe3bba1405afa0138a2f1c28a28.pdf#page=120">article 322-1 du Code pénal du 12 juillet 2016</a> prévoit des conditions liées au bail enregistré, au montant de l’arriéré et à la sommation. Le projet de bail ne constitue pas une autorisation d’expulser.</p></section>';
+  let out = html.replace(/<section class="seo-section">\s*<h2>[^<]*Tenancy Agreement[^<]*<\/h2>[\s\S]*?<\/section>/, guide)
+    .replace(/<section class="seo-section" data-fr-bail-method>[\s\S]*?<\/section>/, "")
+    .replace(/<div class="info-cards">[\s\S]*?<\/div>\s*<div class="card"><h2>Bien loué<\/h2>/, '<div class="card"><h2>Bien loué</h2>')
+    .replace(/<aside data-language-fallback-notice="fr-generated-country-reference-copy"[^>]*>[\s\S]*?<\/aside>/,"")
+    .replace(/<label for="tenAddr">[^<]*<\/label>/,'<label for="tenAddr">Adresse actuelle du locataire</label>')
+    .replace(/<input\b[^>]*>/g, tag => {
+      const id = tag.match(/\bid="([^"]+)"/);
+      if (!id) return tag;
+      tag = tag.replace(/ aria-label="(?:Cl\w+|Line item montant)"/, "");
+      return examples[id[1]] ? tag.replace(/placeholder="[^"]*"/, 'placeholder="'+examples[id[1]]+'"') : tag;
+    });
+  if (!out.includes('data-cm-lease-print')) {
+    out = out.replace('</head>','<style data-cm-lease-print>@media print{body *:not(:has(#agreementContent)):not(#agreementContent):not(#agreementContent *){display:none!important}}</style>\n</head>');
+  }
+  return out;
+}
+
 function localizeContractPage(html,kind) {
   const lease=kind==="lease";
   const slug=lease?"tenancy-agreement":"employment-contract";
@@ -105,6 +134,7 @@ function localizeContractPage(html,kind) {
     }
   }
   out = /var CC\s*=\s*['"]SN['"]/.test(out) ? require("./senegal-contract-page").applySenegalTerms(out,kind,"fr") : out;
+  if (lease && /var CC\s*=\s*['"]CM['"]/.test(out)) return localizeCameroonLease(out);
   return lease ? out : localizeEmploymentFields(out);
 }
 module.exports={localizeContractPage};

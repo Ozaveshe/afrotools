@@ -52,3 +52,18 @@ test("French employment controls, South African review notes and print scope", (
   assert.match(draft, /Le salarié peut télétravailler/);
   assert.doesNotMatch(draft, /4.781|months rent|fixed probation|R28\.79/);
 });
+
+test("Cameroon lease terms distinguish professional use and the registered-lease arrears procedure", () => {
+  const api = context.window.AfroTools;
+  const render = propType => api.FrenchContractDocuments.generate("lease", api.TenancyAgreementEngine, "CM", {
+    propType, llName: "Bailleur", tenName: "Locataire", deposit: "0", rent: "125000"
+  }).html;
+  const residential = render("apartment");
+  assert.match(residential, /aucun dépôt de garantie/);
+  assert.match(residential, /deux mois de loyers dus/);
+  assert.match(residential, /un mois après sommation/);
+  assert.doesNotMatch(residential, /articles 123 et 124|months rent|Customary Court/);
+  assert.match(render("commercial"), /articles 123 et 124/);
+  assert.doesNotMatch(render("land"), /terrain, non meublé|usage d’habitation/);
+  assert.match(read("fr/tools/contrat-bail/cameroon.html"), /data-cm-lease-print/);
+});
