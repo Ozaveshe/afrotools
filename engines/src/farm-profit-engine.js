@@ -75,12 +75,15 @@
           message: "Crop not found"
         };
       }
-      var s = t.currencySymbol || "", l = parseFloat(r.farmSizeHa) || 1, c = parseFloat(r.yieldPerHa) || n.baseYieldPerHa || 1, p = c * l, u = parseFloat(r.marketPricePerTonne) || n.localMarketPrice || 0, d = u, m = r.sellingMethod || "local", f = null;
-      if ("export" === m && r.exportPricePerTonne) {
-        d = parseFloat(r.exportPricePerTonne);
+      var s = t.currencySymbol || "", l = parseFloat(r.farmSizeHa) || 1, c = enteredRate(r.yieldPerHa, n.baseYieldPerHa || 1), p = c * l, u = enteredRate(r.marketPricePerTonne, n.localMarketPrice || 0), d = u, m = r.sellingMethod || "local", f = null;
+      if ("export" === m) {
+        d = enteredRate(r.exportPricePerTonne, u);
       } else if ("process" === m) {
         var P = e[r.cropId];
         P && (d = u * P.priceMultiplier / P.conversionRate, f = P);
+      }
+      if (c < 0 || d < 0 || u < 0) {
+        return { error: true, message: "Yield and selling prices must be zero or more." };
       }
       var g = p * d, v = parseFloat(r.postHarvestLossPct) || 0, h = g * (v / 100), b = g - h, F = {};
       F.seeds = parseFloat(r.seedCost) || 0, F.fertilizer = parseFloat(r.fertilizerCost) || 0;

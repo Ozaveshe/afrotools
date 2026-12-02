@@ -29,10 +29,10 @@
       var revenue = values.harvestKg * values.pricePerKg;
       var costs = values.variableCosts + values.fixedCosts;
       var profit = revenue - costs;
-      var margin = revenue > 0 ? profit / revenue * 100 : 0;
+      var margin = revenue > 0 ? (profit / revenue * 100).toFixed(1) + '%' : 'N/A (zero revenue)';
       return 'Estimate: revenue ' + money(values.currency, revenue) + '; total costs '
         + money(values.currency, costs) + '; profit/loss ' + money(values.currency, profit)
-        + '; margin ' + margin.toFixed(1) + '%. Replace every assumption with farm records and buyer quotes.';
+        + '; margin ' + margin + '. Replace every assumption with farm records and buyer quotes.';
     },
     'seed-rate-calculator': function (values) {
       var baseKg = values.areaHa * values.rateKgHa;

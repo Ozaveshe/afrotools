@@ -232,7 +232,8 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
       </div>
       <div class="field">
         <label class="f-label-text" for="selRegion">Region / Zone</label>
-        <select class="f-select" id="selRegion"></select>
+        <select class="f-select" id="selRegion" aria-describedby="regionBudgetNote"></select>
+        <small id="regionBudgetNote">Region identifies this budget. Enter your own yield, prices and costs for the selected area.</small>
       </div>
       <div class="field">
         <label class="f-label-text" for="inpFarm">Farm Size (hectares)</label>
@@ -241,12 +242,12 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
       </div>
       <div class="field">
         <label class="f-label-text" for="inpYield">Expected Yield <span class="f-label-hint">(tonnes/ha)</span></label>
-        <input class="f-input" id="inpYield" type="number" min="0.1" step="0.1" value="1">
+        <input class="f-input" id="inpYield" type="number" required min="0" step="any" aria-describedby="profitAreaError" value="1">
         <a class="cross-link" id="yieldLink" href="/agriculture/crop-yield/congo-brazzaville" target="_blank">&#128202; Estimate yield first &rarr;</a>
       </div>
       <div class="field">
         <label class="f-label-text" for="inpPrice">Market Price <span class="f-label-hint">(per tonne)</span></label>
-        <input class="f-input" id="inpPrice" type="number" min="1" step="1" value="0">
+        <input class="f-input" id="inpPrice" type="number" required min="0" step="any" aria-describedby="profitAreaError" value="0">
       </div>
       <div class="field">
         <label class="f-label-text" for="selSelling">Selling Method</label>
@@ -258,7 +259,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
       </div>
       <div class="field full" id="exportPriceField" style="display:none;">
         <label class="f-label-text" for="inpExportPrice">Export Price <span class="f-label-hint">(per tonne)</span></label>
-        <input class="f-input" id="inpExportPrice" type="number" min="1" step="1" value="0">
+        <input class="f-input" id="inpExportPrice" type="number" required min="0" step="any" aria-describedby="profitAreaError" value="0">
       </div>
     </div>
   </div>
@@ -688,18 +689,20 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     }
   }
 
-  function invalidateFarmAreaResult() {
+  function invalidateFarmResult() {
     $('resultsPanel').classList.remove('on');
     $('profitAreaError').textContent = '';
-    $('inpFarm').removeAttribute('aria-invalid');
+    document.querySelectorAll('.section-body [aria-invalid]').forEach(function (field) { field.removeAttribute('aria-invalid'); });
   }
   ['input', 'change'].forEach(function (event) {
-    $('inpFarm').addEventListener(event, invalidateFarmAreaResult);
+    document.querySelectorAll('.section-body input, .section-body select').forEach(function (field) {
+      field.addEventListener(event, invalidateFarmResult);
+    });
   });
 
   // ═══ CALCULATE ═══
   window.calculate = function () {
-    invalidateFarmAreaResult();
+    invalidateFarmResult();
     var farmSize = Number($('inpFarm').value);
     if (!Number.isFinite(farmSize) || farmSize < 0.1) {
       $('profitAreaError').textContent = 'Enter a farm size of at least 0.1 hectare.';
@@ -709,12 +712,23 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     }
     if (!ENG || !CD || !FC) { alert('Data not loaded. Please refresh.'); return; }
 
+    var revenueFields = [$('inpYield'), $('inpPrice')];
+    if ($('selSelling').value === 'export') revenueFields.push($('inpExportPrice'));
+    var invalid = revenueFields.find(function (field) {
+      return field.value.trim() === '' || !Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0;
+    });
+    if (invalid) {
+      $('profitAreaError').textContent = 'Enter a yield and selling price of zero or more. Zero represents no harvest or no sales income.';
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.focus();
+      return;
+    }
     var inputs = {
       cropId: $('selCrop').value,
       regionId: $('selRegion').value,
       farmSizeHa: farmSize,
-      yieldPerHa: parseFloat($('inpYield').value) || 1,
-      marketPricePerTonne: parseFloat($('inpPrice').value) || 0,
+      yieldPerHa: $('inpYield').valueAsNumber,
+      marketPricePerTonne: $('inpPrice').valueAsNumber,
       sellingMethod: $('selSelling').value,
       exportPricePerTonne: parseFloat($('inpExportPrice').value) || 0,
       seedCost: parseFloat($('inpSeedCost').value) || 0,
@@ -753,10 +767,14 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
     // Profit hero
     var hero = $('profitHero');
-    hero.className = 'profit-hero ' + (r.isProfitable ? 'positive' : 'negative');
+    var netLabel = r.netProfit === 0 ? 'BREAK-EVEN' : r.isProfitable ? 'NET PROFIT' : 'NET LOSS';
+    var roiText = r.totalCost > 0 ? fmtPct(r.roi) : 'N/A (zero cost)';
+    var marginText = r.netRevenue > 0 ? fmtPct(r.profitMargin) : 'N/A (zero revenue)';
+    hero.className = 'profit-hero ' + (r.netProfit === 0 ? '' : r.isProfitable ? 'positive' : 'negative');
     $('rNetProfit').textContent = fmtC(Math.abs(r.netProfit));
-    $('rProfitLabel').textContent = r.isProfitable ? 'NET PROFIT' : 'NET LOSS';
-    $('rProfitSub').textContent = 'Per hectare: ' + fmtC(Math.abs(r.profitPerHa)) + ' | ROI: ' + fmtPct(r.roi) + ' | Margin: ' + fmtPct(r.profitMargin);
+    $('rProfitLabel').textContent = netLabel;
+    var regionName = $('selRegion').selectedOptions[0].textContent;
+    $('rProfitSub').textContent = regionName + ' | Per hectare: ' + fmtC(r.profitPerHa) + ' | ROI: ' + roiText + ' | Margin: ' + marginText;
 
     // Summary table
     var tb = $('summaryTable').querySelector('tbody');
@@ -801,7 +819,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     addTotalRow('TOTAL COSTS', r.totalCost, 'negative-val');
 
     var netCls = r.isProfitable ? 'positive-val' : 'negative-val';
-    addTotalRow((r.isProfitable ? 'NET PROFIT' : 'NET LOSS'), r.netProfit, netCls);
+    addTotalRow(netLabel, r.netProfit, r.netProfit === 0 ? '' : netCls);
 
     // Revenue vs cost bar
     var bar = $('profitBar');
@@ -832,10 +850,10 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     mg.innerHTML = '';
     var metrics = [
       { val: fmtC(r.costOfProductionPerTonne), label: 'Cost of Production per Tonne' },
-      { val: fmtN(r.breakEvenYieldPerHa, 2) + ' t/ha', label: 'Break-even Yield (min to cover costs)' },
-      { val: fmtC(r.breakEvenPrice), label: 'Break-even Price per Tonne' },
-      { val: fmtPct(r.roi), label: 'Return on Investment (ROI)' },
-      { val: fmtPct(r.profitMargin), label: 'Profit Margin' },
+      { val: r.effectivePrice > 0 ? fmtN(r.breakEvenYieldPerHa, 2) + ' t/ha' : 'N/A (zero price)', label: 'Break-even Yield (min to cover costs)' },
+      { val: r.totalYield > 0 ? fmtC(r.breakEvenPrice) : 'N/A (zero harvest)', label: 'Break-even Price per Tonne' },
+      { val: roiText, label: 'Return on Investment (ROI)' },
+      { val: marginText, label: 'Profit Margin' },
       { val: fmtC(r.revenuePerHa), label: 'Net Revenue per Hectare' },
       { val: fmtC(r.revenuePerManDay), label: 'Revenue per Man-day' }
     ];
