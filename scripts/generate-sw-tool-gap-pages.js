@@ -73,9 +73,21 @@ function ensureAccessibilityRuntime(html) {
   return html.replace(/<\/body>/i, `${script}\n</body>`);
 }
 
+function socialImageFor(page) {
+  const source = fs.readFileSync(path.join(ROOT, "tools", page.enSlug, "index.html"), "utf8");
+  const tag = (source.match(/<meta\b(?=[^>]*\bproperty=["']og:image["'])[^>]*>/i) || [""])[0];
+  const image = (tag.match(/\bcontent=["']([^"']+)["']/i) || [])[1];
+  try {
+    const url = new URL(image || "", SITE);
+    if (url.origin === SITE && url.pathname.startsWith("/assets/img/")) return url.href;
+  } catch (_) { /* Keep the shared site preview if the source has no usable image. */ }
+  return `${SITE}/assets/img/og-default.png`;
+}
+
 function htmlFor(page) {
   const enUrl = `${SITE}/tools/${page.enSlug}/`;
   const swUrl = `${SITE}/sw/zana/${page.swSlug}/`;
+  const socialImage = socialImageFor(page);
   const schema = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -120,7 +132,11 @@ function htmlFor(page) {
   <meta property="og:url" content="${swUrl}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="sw_TZ">
-  <meta property="og:image" content="${SITE}/assets/img/og-default.png">
+  <meta property="og:image" content="${escapeHtml(socialImage)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(page.name)} | AfroTools">
+  <meta name="twitter:description" content="${escapeHtml(page.description)}">
+  <meta name="twitter:image" content="${escapeHtml(socialImage)}">
   <link rel="stylesheet" href="/assets/css/design-system.min.css">
   <script src="/assets/js/components/navbar.min.js" defer></script>
   <script src="/assets/js/components/footer.min.js" defer></script>
