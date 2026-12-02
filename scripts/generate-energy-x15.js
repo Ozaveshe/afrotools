@@ -325,6 +325,7 @@ function makePage(tool, country) {
 <main class="en-main">
 <div class="en-card"><div class="en-card-head" onclick="var b=this.nextElementSibling;b.classList.toggle('collapsed');this.setAttribute('aria-expanded',b.classList.contains('collapsed')?'false':'true')" aria-expanded="true"><span>${tool.formIcon}</span><h2>${tool.formHeading}</h2><span class="en-card-toggle">&#x25BE;</span></div>
 <div class="en-card-body"><div class="en-form-grid">
+${tool.slug === "gas-lpg-cost" ? `<p>This estimate uses a starter LPG price with no verified observation date. <a href="/tools/gas-lpg-cost/?country=${country.code}">Use a retailer refill quote for ${country.name}</a> to calculate costs from the amount you pay.</p>` : ""}
 ${tool.formHTML}
 </div>
 <button class="en-btn" id="calcBtn" type="button">Calculate</button></div></div>

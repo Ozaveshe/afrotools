@@ -228,6 +228,7 @@ a{color:inherit;text-decoration:none}
                   <option value="13">13 kg cylinder</option>
                   <option value="14">14 kg cylinder</option>
                   <option value="15">15 kg cylinder</option>
+                  <option value="20">20 kg cylinder</option>
                   <option value="25">25 kg commercial cylinder</option>
                   <option value="50">50 kg commercial cylinder</option>
                 </select>
@@ -451,6 +452,7 @@ a{color:inherit;text-decoration:none}
   };
 
   var lastReport = null;
+  var hasEnteredPrice = false;
   var ids = [
     "country","currency","cylinderKg","refillPrice","tareWeightKg","filledWeightKg","mode","daysPerWeek","usageBasis",
     "mealsPerDay","burnerHours","activeBurners","kgPerMeal","kgPerHour","daysPerMonth","safetyBuffer"
@@ -499,6 +501,7 @@ a{color:inherit;text-decoration:none}
   }
 
   function applyCountryPreset(){
+    hasEnteredPrice = false;
     var preset = COUNTRIES[el.country.value] || COUNTRIES.NG;
     el.currency.value = preset.currency;
     el.cylinderKg.value = String(preset.cylinder);
@@ -612,7 +615,7 @@ a{color:inherit;text-decoration:none}
 
     var priceSummary;
     var priceNotes = [
-      "Your entered refill quote equals " + money(pricePerKg, currency) + " per kg.",
+      (hasEnteredPrice ? "Your entered refill price equals " : "The starter refill assumption equals ") + money(pricePerKg, currency) + " per kg.",
       "Check the cylinder tare weight and filled weight so the refill is priced on actual LPG, not only the cylinder label.",
       "Delivery, deposits, regulator hoses, and cylinder swaps can change the final cash price."
     ];
@@ -628,6 +631,7 @@ a{color:inherit;text-decoration:none}
     } else {
       priceSummary = "Your quote is close to the editable starter assumption for " + country.name + ". Still confirm the price on refill day.";
     }
+    if (!hasEnteredPrice) priceSummary = "Using an editable starter refill amount. Enter your retailer’s price to budget from a quote.";
     if(hasMeasuredFill && fillShortfallPct > 5){
       priceSummary = "Measured LPG is " + round(fillShortfallPct, 1) + "% below the rated cylinder capacity. Ask the dealer to confirm fill weight. " + priceSummary;
       priceNotes.push("The measured shortfall changes price per kg, cylinder duration, and planned refill count in this report.");
@@ -771,6 +775,7 @@ a{color:inherit;text-decoration:none}
 
   document.getElementById("lpgForm").addEventListener("submit", calculate);
   el.country.addEventListener("change", applyCountryPreset);
+  el.refillPrice.addEventListener("input", function(){ hasEnteredPrice = true; });
   ids.filter(function(id){ return id !== "country"; }).forEach(function(id){
     if(el[id]) {
       el[id].addEventListener("input", calculate);
@@ -793,6 +798,8 @@ a{color:inherit;text-decoration:none}
       copyReport().then(function(){ byId("shareBtn").textContent = "Copied link"; setTimeout(function(){ byId("shareBtn").textContent = "Share"; }, 1400); });
     }
   });
+  var requestedCountry = new URLSearchParams(window.location.search).get("country");
+  if (Object.prototype.hasOwnProperty.call(COUNTRIES, requestedCountry)) el.country.value = requestedCountry;
   applyCountryPreset();
 }());
 </script>
