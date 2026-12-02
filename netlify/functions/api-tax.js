@@ -329,6 +329,9 @@ exports.handler = async (event) => {
       ].forEach(key => delete rawOptions[key]);
       const salaryInput = resolveAnnualSalaryInputs(salaryBody);
       const options = normalizeTaxOptions(country, rawOptions);
+      if (country === 'BW' && options.taxYear && !engine.getOptions().taxYears.includes(options.taxYear)) {
+        return respond(400, { error: 'Supported Botswana tax years: 2025/26 and 2026/27.' });
+      }
       const startTime = Date.now();
       const result = salaryInput.mode === 'gross'
         ? engine.calculate({ grossAnnual: salaryInput.annualAmount, ...options })
@@ -413,6 +416,9 @@ exports.handler = async (event) => {
       }
 
       const options = normalizeTaxOptions(country, rawOptions);
+      if (country === 'BW' && options.taxYear && !engine.getOptions().taxYears.includes(options.taxYear)) {
+        return respond(400, { error: 'Supported Botswana tax years: 2025/26 and 2026/27.' });
+      }
       const startTime = Date.now();
       const result = salaryInput.mode === 'gross'
         ? engine.calculate({ grossAnnual: salaryInput.annualAmount, ...options })
