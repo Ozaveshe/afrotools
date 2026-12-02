@@ -888,10 +888,15 @@
       }
       var t = n;
       i.socialSecurity.ceiling > 0 && (t = Math.min(n, i.socialSecurity.ceiling));
-      for (var m = t * i.socialSecurity.employeeRate, r = Math.max(0, n - m), o = 0, l = [], c = 0; c < i.incomeTaxBands.length; c++) {
+      var m = t * i.socialSecurity.employeeRate;
+      var r = Math.max(0, n - m);
+      if (e === 'CM') r = Math.max(0, r - Math.min(n * .30, 4800000) - 500000);
+      var withholdingBase = e === 'CM' && n < 744000 ? 0 : r;
+      for (var o = 0, l = [], c = 0; c < i.incomeTaxBands.length; c++) {
         var x = i.incomeTaxBands[c];
-        if (r > x.min) {
-          var u = (x.max === 1 / 0 ? r : Math.min(r, x.max)) - x.min + 1, y = u * x.rate;
+        if (withholdingBase > (e === "CM" && x.min ? x.min - 1 : x.min)) {
+          var from = e === "CM" ? Math.max(0, x.min - 1) : x.min - 1;
+          var u = Math.min(withholdingBase, x.max) - from, y = u * x.rate;
           o += y, l.push({
             rate: x.rate,
             income: u,

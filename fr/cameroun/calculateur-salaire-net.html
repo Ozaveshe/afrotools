@@ -109,7 +109,7 @@
   "image": "https://afrotools.com/assets/img/tools/cm-paye.webp"
 }
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment se calcule le salaire net au Cameroun ?", "acceptedAnswer": {"@type": "Answer", "text": "Le simulateur part du salaire brut annuel, retire la CNPS salariée, applique le barème progressif de l’IRPP puis ajoute le CAC. Vous obtenez ainsi une lecture claire du brut, des retenues et du salaire net."}}, {"@type": "Question", "name": "Quel rôle joue le CAC dans une simulation de paie camerounaise ?", "acceptedAnswer": {"@type": "Answer", "text": "Le CAC est calculé comme une majoration de l’IRPP. Il est affiché séparément dans le détail fiscal pour que la lecture de la retenue sur salaire reste crédible pour un usage RH ou comptable."}}, {"@type": "Question", "name": "La CNPS salariée est-elle déductible avant l’IRPP ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. La cotisation salariale CNPS est retirée du brut avant l’application du barème IRPP dans cette page, ce qui réduit le revenu imposable affiché."}}, {"@type": "Question", "name": "Quel taux CNPS le simulateur prend-il en compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Le simulateur retient la CNPS salariée à 4,2 % avec plafond mensuel, ainsi que la part patronale telle qu’elle est modélisée pour calculer le coût employeur."}}, {"@type": "Question", "name": "À quoi sert cette page pour une équipe paie ?", "acceptedAnswer": {"@type": "Answer", "text": "Elle aide à relire une offre salariale, à préparer un budget d’embauche ou à vérifier un ordre de grandeur avant traitement final, avec le vocabulaire local : IRPP, CAC, CNPS, brut et net."}}, {"@type": "Question", "name": "Le coût employeur est-il affiché ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. La page met en avant le coût employeur en plus du net salarié afin d’aider les recruteurs, employeurs et cabinets à arbitrer plus vite."}}, {"@type": "Question", "name": "Le calculateur est-il gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. AfroTools propose ce calculateur de salaire net Cameroun gratuitement, sans inscription, avec détail des retenues, partage et export PDF."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment se calcule le salaire net au Cameroun ?", "acceptedAnswer": {"@type": "Answer", "text": "Le simulateur part du salaire brut annuel, déduit la CNPS salariée, les frais professionnels et l’abattement salarial annuel, applique le barème progressif de l’IRPP puis ajoute le CAC. Vous obtenez ainsi une lecture claire du brut, des retenues et du salaire net."}}, {"@type": "Question", "name": "Quel rôle joue le CAC dans une simulation de paie camerounaise ?", "acceptedAnswer": {"@type": "Answer", "text": "Le CAC est calculé comme une majoration de l’IRPP. Il est affiché séparément dans le détail fiscal pour que la lecture de la retenue sur salaire reste crédible pour un usage RH ou comptable."}}, {"@type": "Question", "name": "La CNPS salariée est-elle déductible avant l’IRPP ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. La cotisation salariale CNPS est retirée du brut avant l’application du barème IRPP dans cette page, ce qui réduit le revenu imposable affiché."}}, {"@type": "Question", "name": "Quel taux CNPS le simulateur prend-il en compte ?", "acceptedAnswer": {"@type": "Answer", "text": "Le simulateur retient la CNPS salariée à 4,2 % avec plafond mensuel, ainsi que la part patronale telle qu’elle est modélisée pour calculer le coût employeur."}}, {"@type": "Question", "name": "À quoi sert cette page pour une équipe paie ?", "acceptedAnswer": {"@type": "Answer", "text": "Elle aide à relire une offre salariale, à préparer un budget d’embauche ou à vérifier un ordre de grandeur avant traitement final, avec le vocabulaire local : IRPP, CAC, CNPS, brut et net."}}, {"@type": "Question", "name": "Le coût employeur est-il affiché ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. La page met en avant le coût employeur en plus du net salarié afin d’aider les recruteurs, employeurs et cabinets à arbitrer plus vite."}}, {"@type": "Question", "name": "Le calculateur est-il gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. AfroTools propose ce calculateur de salaire net Cameroun gratuitement, sans inscription, avec détail des retenues, partage et export PDF."}}]}</script>
 <script src="/assets/js/lib/chart-config.js?v=b81750bb"></script>
 
   <script src="/assets/js/afro-history.js?v=6ecf1296" defer></script>
@@ -127,6 +127,7 @@
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/cameroun/calculateur-salaire-net">
 <link rel="alternate" hreflang="sw" href="https://afrotools.com/sw/cameroon/kikokotoo-kodi-mshahara/">
 <link rel="alternate" hreflang="x-default" href="https://afrotools.com/cameroon/cm-paye">
+<script src="/assets/js/lib/cameroon-salary-base.js"></script>
 </head>
 <body class="tool-page top-level-page-ui-refresh">
 <afro-navbar active="tools"></afro-navbar>
@@ -275,7 +276,7 @@
           <div class="band-row"><span class="band-range">2 000 001 – 3 000 000 FCFA</span><span class="band-rate">15%</span></div>
           <div class="band-row"><span class="band-range">3 000 001 – 5 000 000 FCFA</span><span class="band-rate">25%</span></div>
           <div class="band-row"><span class="band-range">Au-delà de 5 000 000 FCFA</span><span class="band-rate">35%</span></div>
-          <p class="band-note">Calculé annuellement sur le revenu imposable (brut moins CNPS). Le CAC (10% de l'IRPP) s'ajoute.</p>
+          <p class="band-note">Pour douze paies mensuelles égales, déduisez les frais professionnels (30 %, maximum 4 800 000 FCFA par an), la retraite obligatoire et l’abattement salarial de 500 000 FCFA. Aucune retenue d’IRPP ni de CAC sous 62 000 FCFA bruts par mois. <a href="https://www.impots.cm/index.php/fr/publication/code-general-des-impots-mis-jour-au-1er-janvier-2026">Code général des impôts 2026 (art. 29, 34, 69, 81)</a>.</p>
         </div>
       </div>
       <div class="card bands-card">
@@ -345,7 +346,7 @@
     <div class="faq-grid">
       <div class="faq-item">
         <div class="faq-q">Comment se calcule le salaire net au Cameroun ?</div>
-        <p class="faq-a">Le simulateur part du salaire brut annuel, retire la CNPS salariée, applique le barème progressif de l’IRPP puis ajoute le CAC. Vous obtenez ainsi une lecture claire du brut, des retenues et du salaire net.</p>
+        <p class="faq-a">Le simulateur part du salaire brut annuel, déduit la CNPS salariée, les frais professionnels et l’abattement salarial annuel, applique le barème progressif de l’IRPP puis ajoute le CAC. Vous obtenez ainsi une lecture claire du brut, des retenues et du salaire net.</p>
       </div>
       <div class="faq-item">
         <div class="faq-q">Quel rôle joue le CAC dans une simulation de paie camerounaise ?</div>
@@ -515,9 +516,10 @@ function calculate() {
 
   var hasCNPS = isOn('cnps');
   var cnps = hasCNPS ? calcCNPS(gross) : 0;
-  var empCNPS = gross * EMPLOYER_CNPS_RATE;
-  var taxableIncome = Math.max(0, gross - cnps);
-  var result = calcAnnualIRPP(taxableIncome);
+  var empCNPS = Math.min(gross, CNPS_CEILING_MONTHLY * 12) * EMPLOYER_CNPS_RATE;
+  var base = cameroonSalaryBase(gross, cnps);
+  var taxableIncome = base.taxableIncome;
+  var result = calcAnnualIRPP(base.withhold ? taxableIncome : 0);
   var annualIRPP = result.tax;
   var cac = annualIRPP * CAC_RATE;
   var totalTax = annualIRPP + cac;
@@ -528,6 +530,8 @@ function calculate() {
   RESULT = {
     gross: gross,
     annualGross: gross,
+    taxableIncome: taxableIncome,
+    professionalExpenses: base.professionalExpenses,
     annualNet: net,
     netMonthly: net / 12,
     calculationMode: window.CALC_MODE || "gross",
@@ -552,7 +556,9 @@ function calculate() {
     '<div class="res-row"><span class="res-row-lbl">Brut annuel</span><span class="res-row-val">' + fmt(gross) + '</span></div></div>' +
     '<div class="res-section"><div class="res-section-title">Cotisations sociales</div>' +
     (hasCNPS ? '<div class="res-row"><span class="res-row-lbl">CNPS salarié (4,2%, plaf. 750K/mois)</span><span class="res-row-val c-red">' + fmt(cnps) + '</span></div>' : '') +
-    '<div class="res-row"><span class="res-row-lbl">Revenu imposable</span><span class="res-row-val c-mut">' + fmt(gross - cnps) + '</span></div></div>' +
+    '<div class="res-row"><span>Frais professionnels</span><span>' + fmt(base.professionalExpenses) + '</span></div>' +
+    '<div class="res-row"><span>Abattement salarial annuel</span><span>' + fmt(base.salaryAllowance) + '</span></div>' +
+    '<div class="res-row"><span class="res-row-lbl">Revenu imposable</span><span class="res-row-val c-mut">' + fmt(taxableIncome) + '</span></div></div>' +
     '<div class="res-section"><div class="res-section-title">Impôts</div>' +
     '<div class="res-row"><span class="res-row-lbl">IRPP annuel</span><span class="res-row-val c-red">' + fmt(annualIRPP) + '</span></div>' +
     '<div class="res-row"><span class="res-row-lbl">CAC (10% de l\'IRPP)</span><span class="res-row-val c-red">' + fmt(cac) + '</span></div>' +
@@ -699,7 +705,9 @@ function cameroonPayrollReport() {
     results: [
       { label: 'Salaire brut annuel', value: fmt(r.gross) },
       { label: 'CNPS salariale annuelle', value: fmt(r.cnps) },
-      { label: 'Revenu imposable annuel', value: fmt(r.gross - r.cnps) },
+      { label: 'Frais professionnels annuels', value: fmt(r.professionalExpenses) },
+      { label: 'Abattement salarial annuel', value: fmt(500000) },
+      { label: 'Revenu imposable annuel', value: fmt(r.taxableIncome) },
       { label: 'IRPP annuel', value: fmt(r.annualIRPP) },
       { label: 'Centimes additionnels communaux annuels', value: fmt(r.cac) },
       { label: 'Total des retenues annuelles', value: fmt(r.totalDed) },
@@ -806,7 +814,8 @@ document.getElementById('grossSalary').addEventListener('keydown', function(e){i
 // Net-to-Gross: register forward function
 window._grossToNet = function(g) {
   var cnpsVal = isOn('cnps') ? calcCNPS(g) : 0;
-  var taxable = Math.max(0, g - cnpsVal);
+  var base = cameroonSalaryBase(g, cnpsVal);
+  var taxable = base.withhold ? base.taxableIncome : 0;
   var irpp = calcAnnualIRPP(taxable).tax;
   var cacVal = irpp * CAC_RATE;
   return g - (cnpsVal + irpp + cacVal);
