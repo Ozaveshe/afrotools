@@ -216,7 +216,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 @media print {
   .tool-hero, afro-navbar, afro-footer, .calc-btn, .card-toggle { display: none !important; }
-  .results-wrap { display: block !important; }
+  .results-wrap:not(.on) { display: none !important; }
   .section-body.collapsed { display: block !important; }
 }
 </style>
@@ -243,6 +243,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 </section>
 
 <main class="tool-main">
+<form id="batchForm" method="dialog" novalidate>
 
 <!-- Section 1: Processing Setup -->
 <div class="card">
@@ -293,17 +294,17 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 <div class="card">
   <div class="card-head">
     <span class="card-title">&#128176; Section 2: Prices &amp; Revenue</span>
-    <button class="card-toggle" onclick="toggleSection('sec2Body', this)">Collapse</button>
+    <button type="button" class="card-toggle" onclick="toggleSection('sec2Body', this)">Collapse</button>
   </div>
   <div class="card-body section-body" id="sec2Body">
     <div class="form-grid">
       <div class="field">
         <label class="f-label" for="inpCassavaPrice">Raw Cassava Price <span class="f-hint">(${c.symbol} per tonne)</span></label>
-        <input class="f-input" id="inpCassavaPrice" type="number" required min="1" step="1" value="${c.cassavaPrice}">
+        <input class="f-input" id="inpCassavaPrice" type="number" required min="0" step="any" value="${c.cassavaPrice}">
       </div>
       <div class="field">
         <label class="f-label" for="inpSellPrice">Selling Price of Product <span class="f-hint">(${c.symbol} per kg)</span></label>
-        <input class="f-input" id="inpSellPrice" type="number" required min="1" step="1" value="${c.garriPkg > 0 ? c.garriPkg : c.chipsPkg}">
+        <input class="f-input" id="inpSellPrice" type="number" required min="0" step="any" value="${c.garriPkg > 0 ? c.garriPkg : c.chipsPkg}">
         <div style="font-size:0.72rem;color:#64748b;margin-top:4px;" id="priceHint">Pre-filled with typical ${c.name} market price. Adjust for your location.</div>
       </div>
     </div>
@@ -314,13 +315,13 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 <div class="card">
   <div class="card-head">
     <span class="card-title">&#128203; Section 3: Other Costs</span>
-    <button class="card-toggle" onclick="toggleSection('sec3Body', this)">Collapse</button>
+    <button type="button" class="card-toggle" onclick="toggleSection('sec3Body', this)">Collapse</button>
   </div>
   <div class="card-body section-body" id="sec3Body">
     <div class="form-grid">
       <div class="field">
         <label class="f-label" for="inpLaborDay">Labour Rate <span class="f-hint">(${c.symbol} per day)</span></label>
-        <input class="f-input" id="inpLaborDay" type="number" required min="1" step="1" value="${c.laborDay}">
+        <input class="f-input" id="inpLaborDay" type="number" required min="0" step="any" value="${c.laborDay}">
       </div>
       <div class="field">
         <label class="f-label" for="inpDistanceKm">Distance to Market <span class="f-hint">(km, 0 = exclude)</span></label>
@@ -333,9 +334,12 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 <!-- Calculate Button -->
 <div class="card">
   <div class="card-body">
-    <button class="calc-btn" onclick="calculate()">&#128202; Calculate Processing Profit</button>
+    <p id="batchStatus" role="status"></p>
+    <button class="calc-btn" type="submit">&#128202; Calculate Processing Profit</button>
   </div>
 </div>
+
+</form>
 
 <!-- Results -->
 <div class="results-wrap" id="resultsPanel">
@@ -532,13 +536,39 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
   function onLevelChange() { /* reserved for future enhancement */ }
   window.onLevelChange = onLevelChange;
 
+  var form = document.getElementById('batchForm');
+  var panel = document.getElementById('resultsPanel');
+  var status = document.getElementById('batchStatus');
+
+  function batchChanged(event) {
+    if (event.target.setCustomValidity) event.target.setCustomValidity('');
+    if (panel.classList.contains('on')) {
+      panel.classList.remove('on');
+      status.textContent = 'Calculate again to update the batch results.';
+    }
+  }
+  form.addEventListener('input', batchChanged);
+  form.addEventListener('change', batchChanged);
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    calculate();
+  });
+
   function calculate() {
+    panel.classList.remove('on');
+    status.textContent = '';
     var batchFields = ['inpRawTonnes', 'inpCassavaPrice', 'inpLaborDay', 'inpDistanceKm'];
     if (document.getElementById('selPathway').value !== 'compare') batchFields.push('inpSellPrice');
     for (var fieldId of batchFields) {
       var field = document.getElementById(fieldId);
-      if (!field.reportValidity()) {
-        document.getElementById('resultsPanel').classList.remove('on');
+      if (['inpCassavaPrice', 'inpLaborDay', 'inpSellPrice'].includes(fieldId)) {
+        field.setCustomValidity(field.valueAsNumber <= 0 ? 'Enter a quote greater than zero.' : '');
+      }
+      if (!field.checkValidity()) {
+        var section = field.closest('.section-body');
+        if (section.classList.contains('collapsed')) toggleSection(section.id, section.parentElement.querySelector('.card-toggle'));
+        field.reportValidity();
+        status.textContent = field.validationMessage;
         field.focus();
         return;
       }
@@ -557,7 +587,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
     var isCompare = pw === 'compare';
 
-    document.getElementById('resultsPanel').classList.add('on');
+
     document.getElementById('compareCard').style.display = 'none';
     document.getElementById('barCard').style.display = 'block';
     document.getElementById('metricsCard').style.display = 'block';
@@ -594,6 +624,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     if (r.error) { alert('Calculation error: ' + r.message); return; }
 
     renderSingleResult(r, batches);
+    panel.classList.add('on');
     renderSteps(pw);
     renderEquip(pw, level, r.sym);
   }
@@ -611,6 +642,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     if (!results.length) { alert('No pathway data available for this country.'); return; }
 
     renderCompareTable(results, batches);
+    panel.classList.add('on');
 
     // Hide single-result panels
     document.getElementById('profitHeroCard').style.display = 'none';
