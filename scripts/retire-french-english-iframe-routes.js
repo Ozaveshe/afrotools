@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const assert = require("node:assert/strict");
-const vm = require("node:vm");
+const { harvestCountries, loadCountryInventory } = require("./lib/fr-harvest-country-directory");
 
 const { writeFileSyncWithRetry } = require("./lib/safe-write");
 
@@ -26,19 +26,8 @@ const AGRICULTURE_FAMILIES = Object.freeze([
   { slug: "poultry-roi", preserveCountry: true },
   { slug: "vaccination-schedule", preserveCountry: true }
 ]);
-const MR_HARVEST_SOURCE = "/fr/agriculture/harvest-date/mauritania";
-const MR_HARVEST_ROUTE = "/fr/agriculture/calendrier-recolte-mauritanie/";
 const COUNTRY_ALIAS_FILE = path.join(ROOT, "data/registry/french-agriculture-country-aliases.json");
 const COUNTRY_FAMILY_COUNTS = Object.freeze({ "crop-insurance": 15, "export-docs": 54, "poultry-roi": 15, "vaccination-schedule": 54 });
-
-function loadCountryInventory() {
-  const context = { window: {} }; vm.createContext(context);
-  vm.runInContext(fs.readFileSync(path.join(ROOT, "data/agriculture/country-index.js"), "utf8"), context, { timeout: 1000 });
-  const countries = JSON.parse(JSON.stringify(context.window.AfroTools.countryIndex));
-  assert.equal(countries.length, 54); assert.equal(new Set(countries.map(row => row.code)).size, 54); assert.equal(new Set(countries.map(row => row.slug)).size, 54);
-  for (const country of countries) { assert.match(country.code, /^[A-Z]{2}$/); assert.match(country.slug, /^[a-z]+(?:-[a-z]+)*$/); }
-  return countries;
-}
 
 function validateCountryAliases(manifest, countries) {
   assert.equal(manifest.schemaVersion, 1); assert.equal(manifest.countryInventory, "data/agriculture/country-index.js");
@@ -75,7 +64,7 @@ function countryReport(report) {
   const aliases = loadCountryAliases();
   return {
     ...report,
-    agricultureRedirectRules: (AGRICULTURE_FAMILIES.length + aliases.length + 1) * 3,
+    agricultureRedirectRules: (AGRICULTURE_FAMILIES.length + aliases.length + harvestCountries.length) * 3,
     countryPrefillAliases: aliases.map(alias => ({
       ...alias,
       variants: countryAliasVariants(alias).map(variant => ({ ...variant, destination: `${alias.canonicalHub}?country=${alias.countrySlug}` }))
@@ -146,7 +135,8 @@ function pathVariants(route) {
 
 function canonicalFor(filePath, source) {
   const route = fileRoute(filePath);
-  if (route === MR_HARVEST_SOURCE) return MR_HARVEST_ROUTE;
+  const harvest = harvestCountries.find(country => route === '/fr/agriculture/harvest-date/' + country.slug);
+  if (harvest) return harvest.href;
   if (POLICY_CANONICALS.has(route)) return POLICY_CANONICALS.get(route);
   const agriculture = route.match(/^\/fr\/agriculture\/([^/]+)\//);
   if (agriculture && AGRICULTURE_FAMILIES.some((family) => family.slug === agriculture[1])) {
@@ -243,8 +233,10 @@ function redirectBlock() {
       lines.push(`${variant.sourcePath}  ${alias.canonicalHub}?country=${alias.countrySlug}  301!`);
     }
   }
-  for (const suffix of [".html", "", "/"]) {
-    lines.push(`${MR_HARVEST_SOURCE}${suffix}  ${MR_HARVEST_ROUTE}  301!`);
+  for (const country of harvestCountries) {
+    for (const suffix of [".html", "", "/"]) {
+      lines.push(`/fr/agriculture/harvest-date/${country.slug}${suffix}  ${country.href}  301!`);
+    }
   }
   for (const family of AGRICULTURE_FAMILIES) {
     const destination = `/fr/agriculture/${family.slug}/${family.preserveCountry ? "?country=:country" : ""}`;

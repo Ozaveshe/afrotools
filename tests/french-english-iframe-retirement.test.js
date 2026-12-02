@@ -11,7 +11,7 @@ function assertBlogFallbackLabels() {
   const temporary = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "afrotools-blog-labels-"));
   const write = (relative, text) => { const file = path.join(temporary, relative); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
   try {
-    for (const relative of ["scripts/retire-french-english-iframe-routes.js", "scripts/lib/safe-write.js", "data/registry/route-policy.json"]) write(relative, fs.readFileSync(path.join(ROOT, relative)));
+    for (const relative of ["scripts/retire-french-english-iframe-routes.js", "scripts/lib/safe-write.js", "scripts/lib/fr-harvest-country-directory.js", "data/agriculture/country-index.js", "data/registry/route-policy.json"]) write(relative, fs.readFileSync(path.join(ROOT, relative)));
     const paragraph = "<p>Contenu disponible en anglais — traduction à venir.</p>";
     const wrapper = (slug) => `<html lang="fr"><head><meta name="robots" content="noindex, follow"><meta name="afrotools-localization-state" content="english-fallback-noindex"><link rel="canonical" href="https://afrotools.com/blog/${slug}/"><meta property="og:url" content="https://afrotools.com/blog/${slug}/"></head><body>${paragraph}<iframe src="/blog/${slug}/" title="Sujet du guide" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe><p class="fr-note"><a href="/blog/${slug}/">Lire la version originale en anglais</a></p></body></html>`;
     for (const [slug, language] of [["french", "fr"], ["swahili", "sw"], ["english", "en"], ["unknown", ""]]) {
@@ -134,10 +134,15 @@ for (const alias of retirement.loadCountryAliases()) {
 }
 assert.strictEqual(result.report.countryPrefillAliases.length, 138);
 assert.strictEqual(result.report.countryPrefillAliases.flatMap(alias => alias.variants).length, 414);
-assert.strictEqual(result.report.agricultureRedirectRules, 432);
-for (const suffix of [".html", "", "/"]) {
-  const literal = `/fr/agriculture/harvest-date/mauritania${suffix}  /fr/agriculture/calendrier-recolte-mauritanie/  301!`;
-  assert.ok(redirects.includes(literal) && redirects.indexOf(literal) < redirects.indexOf("/fr/agriculture/harvest-date/:country"));
+assert.strictEqual(result.report.agricultureRedirectRules, 591);
+const { harvestCountries } = require('../scripts/lib/fr-harvest-country-directory');
+const harvestHub = fs.readFileSync(path.join(ROOT, 'fr/agriculture/harvest-date/index.html'), 'utf8');
+for (const { slug, href, text } of harvestCountries) {
+  assert.ok(harvestHub.includes(`<a href="${href}">${text}</a>`), slug);
+  for (const suffix of [".html", "", "/"]) {
+    const literal = `/fr/agriculture/harvest-date/${slug}${suffix}  ${href}  301!`;
+    assert.ok(redirects.includes(literal) && redirects.indexOf(literal) < redirects.indexOf("/fr/agriculture/harvest-date/:country"), literal);
+  }
 }
 assert.match(redirects, /\/fr\/agriculture\/harvest-date\/:country\s+\/fr\/agriculture\/harvest-date\/\s+301!/);
 

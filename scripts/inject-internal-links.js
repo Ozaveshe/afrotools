@@ -551,6 +551,12 @@ function processFrench() {
       const indexPath = path.join(toolDir, 'index.html');
       if (!fs.existsSync(indexPath)) continue;
 
+      if (tool.name === 'harvest-date') {
+        const { harvestCountries } = require('./lib/fr-harvest-country-directory');
+        injectLinks(indexPath, harvestCountries, 'Calendriers de récolte par pays');
+        count += harvestCountries.length;
+        continue;
+      }
       const countryFiles = fs.readdirSync(toolDir)
         .filter(f => isPublicHtmlSubPage(f))
         .sort();

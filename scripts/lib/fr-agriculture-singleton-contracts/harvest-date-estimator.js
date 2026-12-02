@@ -1,6 +1,8 @@
 'use strict';
 const { renderFrenchAgriculturePage } = require('../fr-agriculture-page-shell');
 
+const { renderHarvestDirectory } = require('../fr-harvest-country-directory');
+
 const CROPS = Object.freeze({ maize:'Maïs',rice:'Riz',cassava:'Manioc',tomato:'Tomate' });
 const RISKS = Object.freeze({ low:'Faible',medium:'Moyen',high:'Élevé' });
 
@@ -12,6 +14,7 @@ function render(row) {
 <div class="field"><label for="maturityDays">Durée jusqu’à maturité (jours)</label><input id="maturityDays" type="number" min="0" step="any" value="110" required><small>Utilisez la durée indiquée pour la variété réellement semée.</small></div>
 <div class="field"><label for="weatherRisk">Risque météo</label><select id="weatherRisk"><option value="low">Faible</option><option value="medium">Moyen</option><option value="high">Élevé</option></select></div></div>
 <div class="actions"><button class="action primary" type="submit">Estimer la date</button><button class="action" type="reset">Réinitialiser</button></div><p class="error" id="error" role="alert" aria-live="assertive"></p></form></section>
+${renderHarvestDirectory()}
 <section class="card"><h2>Résultat</h2><div class="empty" id="empty">Aucune date estimée.</div><div id="resultPanel" class="result-panel" hidden><div class="result-hero"><p>Date de récolte indicative</p><div class="result-value" id="harvestDate"></div><p id="summary"></p></div><div class="result-grid" id="details"></div>
 <h3>Vérifications avant la récolte</h3><ul class="recommendations"><li>Observez la maturité réelle au champ et les signes propres à la culture.</li><li>Confirmez la variété et sa durée agronomique, pas seulement la valeur saisie.</li><li>Réévaluez après sécheresse, excès d’eau, froid, ravageurs ou mauvaise levée.</li><li>Confirmez la main-d’œuvre, le séchage, le stockage et l’enlèvement par l’acheteur.</li></ul>
 <div class="actions"><button class="action" type="button" data-action="copy">Copier</button><button class="action" type="button" data-action="share">Partager</button><button class="action" type="button" data-action="save">Enregistrer dans ce navigateur</button><button class="action" type="button" data-action="pdf">Exporter en PDF</button><button class="action" type="button" data-action="csv">Exporter en CSV</button><button class="action" type="button" data-action="json">Exporter en JSON</button><button class="action" type="button" data-action="txt">Exporter en TXT</button></div><p class="status" id="status" role="status" aria-live="polite"></p></div></section>
