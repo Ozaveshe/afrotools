@@ -488,13 +488,6 @@ function onCountryChange(){
   var ports = LandedCostEngine.getCountryPorts(cc);
   var pSel = document.getElementById('portSelect');
   pSel.innerHTML = ports.map(function(p){ return '<option value="'+p.code+'">'+p.name+' ('+p.type+')</option>'; }).join('');
-  // Auto-fill FX rate
-  if(FX_HISTORY[cc]){
-    var months = Object.keys(FX_HISTORY[cc].monthlyAverages).sort();
-    var rate = FX_HISTORY[cc].monthlyAverages[months[months.length-1]];
-    document.getElementById('fxRate').value = rate;
-    document.getElementById('fxHint').textContent = '1 USD ≈ '+rate+' '+FX_HISTORY[cc].currency+' (March 2026)';
-  }
   // Auto-fill broker fee
   var fee = LandedCostEngine.getDefaultBrokerFee(cc);
   if(fee) document.getElementById('brokerFee').value = fee;
@@ -505,10 +498,7 @@ function onCmpCountryChange(ab){
   var ports = LandedCostEngine.getCountryPorts(cc);
   var pSel = document.getElementById('cmp'+ab+'Port');
   pSel.innerHTML = ports.map(function(p){ return '<option value="'+p.code+'">'+p.name+'</option>'; }).join('');
-  if(FX_HISTORY[cc]){
-    var months=Object.keys(FX_HISTORY[cc].monthlyAverages).sort();
-    document.getElementById('cmp'+ab+'FX').value = FX_HISTORY[cc].monthlyAverages[months[months.length-1]];
-  }
+
 }
 
 function fmtUSD(v){ return '$'+parseFloat(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -518,7 +508,16 @@ function trust(){ return window.AfroImportDutyDataTrust || null; }
 function trustMeta(field){ return trust() && field ? trust().renderMeta(field) : ''; }
 function trustDisclaimer(){ return trust() ? trust().DISCLAIMER : 'Import costs can change. AfroTools provides planning estimates only. Always confirm final customs duty, taxes, levies, port charges, exchange rates, and clearing costs with official authorities or licensed professionals before making financial decisions.'; }
 
+function clearCustomsResult(){
+  lastResult = null;
+  latestLandedCost = null;
+  document.getElementById('calcResults').classList.remove('on');
+  document.getElementById('calcEmpty').style.display = '';
+}
+document.getElementById('fxRate').addEventListener('input',clearCustomsResult);
 function doCalculate(){
+  const rateField = document.getElementById('fxRate');
+  if (!(rateField.valueAsNumber > 0)) { clearCustomsResult(); rateField.reportValidity(); rateField.focus(); return; }
   var params = {
     fobUSD: document.getElementById('fobValue').value,
     freightUSD: document.getElementById('freightUSD').value,
@@ -597,6 +596,7 @@ function landedCostSummary(){
   return [
     'AfroTools landed-cost brief',
     'Destination: '+data.country+' via '+data.port,
+    'Customs exchange rate: '+data.params.fxRate+' '+r.currency+' / USD',
     'FOB value: '+fmtUSD(r.fobUSD),
     'Freight: '+fmtUSD(r.freightUSD),
     'Insurance: '+fmtUSD(r.insuranceUSD),
@@ -630,6 +630,7 @@ function downloadLandedCostCsv(){
     ['field','value'],
     ['destination', data.country],
     ['port', data.port],
+    ['customs_rate_local_per_usd', data.params.fxRate],
     ['fob_usd', r.fobUSD],
     ['freight_usd', r.freightUSD],
     ['insurance_usd', r.insuranceUSD],
@@ -668,7 +669,13 @@ function downloadLandedCostCsv(){
 document.getElementById('landedCopyBtn').addEventListener('click', copyLandedCostBrief);
 document.getElementById('landedCsvBtn').addEventListener('click', downloadLandedCostCsv);
 
+['cmpAFX','cmpBFX'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){document.getElementById('cmpResults').style.display='none';});});
 function doCompare(){
+  document.getElementById('cmpResults').style.display = 'none';
+  for (const id of ['cmpAFX','cmpBFX']) {
+    const input = document.getElementById(id);
+    if (!(input.valueAsNumber > 0)) { input.reportValidity(); input.focus(); return; }
+  }
   var fob = parseFloat(document.getElementById('cmpFOB').value)||10000;
   var make = function(ab){
     var cc = document.getElementById('cmp'+ab+'Country').value;
@@ -757,5 +764,5 @@ function localTradeChecklistReply(msg, ctx){
 <script src="/assets/js/trade-toolkit.js?v=521ba9d1" defer></script>
 <script src="/assets/js/pages/trade-focus.js?v=c0c7bec9" defer></script>
 <script src="/assets/js/components/related-tools.min.js?v=139af780" defer></script>
-</body>
+<script src="/assets/js/pages/landed-customs-fx.js"></script></body>
 </html>

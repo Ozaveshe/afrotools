@@ -55,7 +55,7 @@
       "Makadirio ya gharama iliyofika",
       "Injini ileile ya Kiingereza imetumia viwango na gharama ulizoingiza. Thibitisha kila kiwango kabla ya tamko la forodha.",
       [["Thamani ya CIF", money(result.cifUSD, "USD")], ["Ushuru", money(result.importDutyUSD, "USD")], ["VAT", money(result.vatUSD, "USD")], ["Jumla iliyofika", money(result.totalLandedLocal, result.currency)], ["Kwa kipande", money(result.perUnitLocal, result.currency)]],
-      [["FOB", money(result.fobUSD, "USD")], ["Usafirishaji", money(result.freightUSD, "USD")], ["Bima", money(result.insuranceUSD, "USD")], ["Ada za ndani", money(result.localChargesUSD * result.fxRate, result.currency)], ["Faida kwa kipande", margin && margin.profit != null && margin.sellPrice > 0 ? money(margin.profit, result.currency) : "Weka bei ya kuuza"]],
+      [["Kiwango cha forodha kilichowekwa", value("fxRate") + " " + result.currency + " / USD"], ["FOB", money(result.fobUSD, "USD")], ["Usafirishaji", money(result.freightUSD, "USD")], ["Bima", money(result.insuranceUSD, "USD")], ["Ada za ndani", money(result.localChargesUSD * result.fxRate, result.currency)], ["Faida kwa kipande", margin && margin.profit != null && margin.sellPrice > 0 ? money(margin.profit, result.currency) : "Weka bei ya kuuza"]],
       ["Makadirio si tathmini rasmi. Kagua msimbo HS, ushuru, VAT, tozo, sarafu na ada na mamlaka husika."]
     );
   }
@@ -234,6 +234,16 @@
     if (tool === "eac-cet" && window.EacCetEngine) fill("countryCode", window.EacCetEngine.getMemberStates(), "code", function (item) { return item.name; });
   }
 
+  if (tool === "landed-cost") {
+    const invalidate = function () {
+      if (!lastReport) return;
+      lastReport = null;
+      resultBox.hidden = true;
+      status.textContent = "Hesabu tena baada ya kubadilisha taarifa.";
+    };
+    form.addEventListener("input", invalidate);
+    form.addEventListener("change", invalidate);
+  }
   form.addEventListener("submit", function (event) {
     event.preventDefault(); status.dataset.state = "";
     try { render(handlers[tool]()); }

@@ -51,7 +51,7 @@ const pages = [
       field("Fret international (USD)", "freightUSD", { type: "number", min: 0, step: .01, value: 0 }),
       field("Assurance (USD)", "insuranceUSD", { type: "number", min: 0, step: .01, value: 0 }),
       field("Taux de droits (%)", "dutyRate", { type: "number", min: 0, step: .01, value: 0, help: "À confirmer avec le tarif national applicable au code SH." }),
-      field("Taux de change local pour 1 USD", "fxRate", { type: "number", min: 0.000001, step: .000001, required: true, value: 1 }),
+      field("Taux de change local pour 1 USD", "fxRate", { type: "number", min: 0.000001, step: .000001, required: true }),
       field("Nombre d’unités", "quantity", { type: "number", min: 1, step: 1, value: 1 }),
       field("Courtage local", "brokerFeeLocal", { type: "number", min: 0, step: .01, value: 0 }),
       field("Manutention locale", "handlingLocal", { type: "number", min: 0, step: .01, value: 0 }),
@@ -580,7 +580,7 @@ ${page.sw ? `<link rel="alternate" hreflang="sw" href="https://afrotools.com${pa
 ${dataScripts}
   <script src="/engines/trade-utility-engine.js"></script>
   <script src="/assets/vendor/jspdf/jspdf.umd.min.js"></script>
-  <script src="/assets/js/pages/fr-trade-parity.js"></script>
+  ${page.tool === "landed-cost" ? '<script src="/assets/js/pages/landed-customs-fx.js"></script>' : ""}<script src="/assets/js/pages/fr-trade-parity.js"></script>
   <script src="/assets/js/lazy-analytics.js?v=630f8a7d" defer></script>
 </body>
 </html>

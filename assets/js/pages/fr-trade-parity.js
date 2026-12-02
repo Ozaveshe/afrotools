@@ -137,7 +137,7 @@
         ["Coût par unité", money(result.perUnitLocal, result.currency)]
       ],
       [
-        ["FOB", money(result.fobUSD, "USD")],
+        ["Taux douanier saisi", value("fxRate") + " " + result.currency + " / USD"], ["FOB", money(result.fobUSD, "USD")],
         ["Fret", money(result.freightUSD, "USD")],
         ["Assurance", money(result.insuranceUSD, "USD")],
         ["Prélèvements", money(result.totalLeviesUSD, "USD")],
