@@ -6,24 +6,24 @@ Generated from `data/registry/locale-manifest.json`, `data/registry/locale-cover
 
 | Metric | Count |
 |---|---:|
-| rawPages | 11553 |
-| native | 8991 |
-| localizedShell | 2510 |
+| rawPages | 11559 |
+| native | 8996 |
+| localizedShell | 2511 |
 | englishFallback | 32 |
 | unavailable | 20 |
 | deprecated | 0 |
-| indexableEligible | 7880 |
-| sitemapEligible | 7880 |
+| indexableEligible | 7886 |
+| sitemapEligible | 7886 |
 
 ## By locale
 
 | Locale | Launch | Raw | Native | Shell | English fallback | Unavailable | Deprecated | Indexable | Catalog keys |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| en | default | 6145 | 6145 | 0 | 0 | 0 | 0 | 4023 | 180 |
+| en | default | 6150 | 6150 | 0 | 0 | 0 | 0 | 4028 | 180 |
 | fr | launched | 3657 | 2046 | 1611 | 0 | 0 | 0 | 2166 | 180 |
 | sw | launched | 1597 | 764 | 828 | 5 | 0 | 0 | 1585 | 180 |
 | yo | partial | 47 | 11 | 13 | 3 | 20 | 0 | 24 | 180 |
-| ha | launched | 107 | 25 | 58 | 24 | 0 | 0 | 82 | 180 |
+| ha | launched | 108 | 25 | 59 | 24 | 0 | 0 | 83 | 180 |
 | pt | planned | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ar | planned | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ig | planned | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -38,8 +38,8 @@ Generated from `data/registry/locale-manifest.json`, `data/registry/locale-cover
 | category | 695 | 695 | 0 | 0 | 0 | 0 | 691 |
 | country-tool | 510 | 186 | 324 | 0 | 0 | 0 | 510 |
 | legal | 4 | 4 | 0 | 0 | 0 | 0 | 4 |
-| page | 5408 | 4679 | 678 | 31 | 20 | 0 | 2443 |
-| tool | 4005 | 2641 | 1364 | 0 | 0 | 0 | 3660 |
+| page | 5409 | 4679 | 679 | 31 | 20 | 0 | 2444 |
+| tool | 4010 | 2646 | 1364 | 0 | 0 | 0 | 3665 |
 | widget | 379 | 235 | 144 | 0 | 0 | 0 | 145 |
 
 ## Definitions

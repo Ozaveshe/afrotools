@@ -2,12 +2,12 @@
 
 Generated from the canonical route graph by `node scripts/report-hausa-coverage.js --write`.
 
-- Public Hausa routes: 107
+- Public Hausa routes: 108
 - Native: 25
-- Localized shells: 58
+- Localized shells: 59
 - Explicit English fallbacks: 24
-- Indexable: 82
-- Sitemap members: 82
+- Indexable: 83
+- Sitemap members: 83
 
 | Route | State | Indexable | Sitemap | Equivalent or fallback | Owner |
 |---|---|---:|---:|---|---|
@@ -57,6 +57,7 @@ Generated from the canonical route graph by `node scripts/report-hausa-coverage.
 | /ha/kayan-aiki/gwajin-ussd/ | native | yes | yes | /tools/ussd-simulator/ | scripts/build-hausa-ussd-simulator.js + engines/src/hausa-ussd-simulator-engine.js + browser-backed state/JSON/privacy evidence |
 | /ha/kayan-aiki/gyara-pdf/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
 | /ha/kayan-aiki/hada-da-raba-pdf/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
+| /ha/kayan-aiki/harajin-kwastam/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
 | /ha/kayan-aiki/jagorar-tin-najeriya/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
 | /ha/kayan-aiki/kalkuletan-gpa-cgpa/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
 | /ha/kayan-aiki/kalkuletan-jamb/ | localized-shell | yes | yes |  | Hausa route-first localized shell |
