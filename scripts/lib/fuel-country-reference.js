@@ -52,12 +52,16 @@ function zimbabweAggregateRow(original, marketData, now = new Date().toISOString
     const ref = dual.references[type];
     row[type] = {...dual[type], effective_date:ref.effective_date, date_basis:'effective',
       source_url:ref.source_url, source_document_url:ref.source_document_url, historical:ref.historical};
+    if (ref.date_basis === 'snapshot') {
+      delete row[type].observed_at;
+      row[type].snapshot_date = ref.effective_date;
+    }
     if (ref.valid_to) row[type].valid_to = ref.valid_to;
   }
   return row;
 }
 
-const pumpSchedules = {GM:'gm-national-reference', SL:'sl-national-npra'};
+const pumpSchedules = {CG:'cg-national-reference', GM:'gm-national-reference', SL:'sl-national-npra'};
 
 function projectNationalPumpPrices(original, marketData, now = new Date().toISOString()) {
   const marketId = pumpSchedules[original?.code];
@@ -67,17 +71,26 @@ function projectNationalPumpPrices(original, marketData, now = new Date().toISOS
   if (!market) return original;
   let row = original;
   for (const type of ['petrol', 'diesel']) {
-    const ref = market.fuels.find(f => f.fuel_type === type && f.date_basis === 'effective' &&
-      f.price_kind === 'regulated-retail' && f.currency === original.currency);
+    const ref = market.fuels.find(f => {
+      if (f.fuel_type !== type || f.currency !== original.currency) return false;
+      if (original.code === 'CG') {
+        return type === 'diesel' && f.date_basis === 'snapshot' && f.price_kind === 'official-national-retail';
+      }
+      return f.date_basis === 'effective' && f.price_kind === 'regulated-retail';
+    });
     if (!ref || ref.effective_date < productDate(original, type)) continue;
     const {valid, historical} = status(ref, now);
     if (!valid) continue;
     // Keep elapsed schedules as dated historical evidence until a newer observation arrives.
     if (row === original) row = {...original};
     row[type] = {price:ref.price, unit:'liter', usd:null, observed_at:ref.effective_date,
-      effective_date:ref.effective_date, date_basis:'effective', official_market_id:marketId,
+      effective_date:ref.effective_date, date_basis:ref.date_basis, official_market_id:marketId,
       source_name:ref.source_name, source_url:ref.source_url, last_verified_at:ref.last_verified_at,
       historical};
+    if (ref.date_basis === 'snapshot') {
+      delete row[type].observed_at;
+      row[type].snapshot_date = ref.effective_date;
+    }
     if (ref.valid_to) row[type].valid_to = ref.valid_to;
   }
   if (row !== original) {
@@ -93,7 +106,7 @@ function projectNationalPumpPrices(original, marketData, now = new Date().toISOS
 
 function countryPageRows(snapshot, marketData, now = new Date().toISOString()) {
   return snapshot.countries.map(original => {
-    const row = {...original};
+    const row = {...(original.code === 'CG' ? projectNationalPumpPrices(original, marketData, now) : original)};
     const candidates = marketData.markets.filter(m => m.country_code === row.code && m.granularity === 'national');
     const dual = publishedDualCurrencyRow(original, candidates.find(m => m.lpg_notice), now);
     if (dual) {

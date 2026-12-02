@@ -12,6 +12,7 @@
  */
 
 const { getData } = require('./_shared/data-store');
+const { projectNationalPumpPrices } = require('../../scripts/lib/fuel-country-reference');
 const marketData = require('../../data/fuel/markets.json');
 const marketObservations = require('../../assets/js/lib/fuel-market-observations');
 const { getOrFetch, cacheHeaders } = require('./_lib/cache');
@@ -61,6 +62,7 @@ function withPriceProvenance(country) {
     if (!product) continue;
     products[fuel] = {
       observed_at: product.observed_at || null,
+      ...(product.snapshot_date ? { snapshot_date: product.snapshot_date } : {}),
       source_url: product.source_url || null,
     };
   }
@@ -188,7 +190,9 @@ exports.handler = async function (event) {
     });
   }
 
-  let countries = data.countries;
+  let countries = data.countries.map(country => country.code === 'CG'
+    ? projectNationalPumpPrices(country, marketData, new Date().toISOString())
+    : country);
 
   // --- Single country: ?country=NG ---
   if (params.country) {
