@@ -35,6 +35,16 @@ assert(result.notes.includes('confirm packet germination'), 'result exposes the 
 
 console.log('Seed-rate engine tomato planning fixture passed without invented packet sizing.');
 const { SeedRateEngine, seedData } = sandbox.window.AfroTools;
+const smallPlot = SeedRateEngine.calculate({
+  cropId: 'tomato', farmSizeHa: 0.1, rowSpacing_cm: 80, plantSpacing_cm: 20,
+  seedQuality: 'certified', fieldConditions: 'good', intercrop: 'sole', seedsPerHole: 1
+}, seedData, 'NG', {});
+// 6,250 positions, 3 grams per thousand seeds, 90% germination and 80% establishment.
+const expectedGrams = 6250 * 3 / 1000 / 0.9 / 0.8;
+assert(Math.abs(smallPlot.seedMassKg.total * 1000 - expectedGrams) < 1e-10);
+assert(Math.abs(smallPlot.seedMassKg.perHa * 1000 - expectedGrams / 0.1) < 1e-10);
+assert.strictEqual(smallPlot.numBags, null);
+
 for (const [cropId, crop] of Object.entries(seedData)) {
   if (crop.propagation !== 'vegetative') continue;
   for (const country of ['GH', ...Object.keys(crop.countryOverrides || {})]) {

@@ -37,8 +37,13 @@
     'seed-rate-calculator': function (values) {
       var baseKg = values.areaHa * values.rateKgHa;
       var adjustedKg = baseKg / (values.germinationPct / 100) * (1 + values.reservePct / 100);
-      return 'Estimate: ' + adjustedKg.toFixed(1) + ' kg seed to procure (base '
-        + baseKg.toFixed(1) + ' kg, adjusted for ' + values.germinationPct.toFixed(1)
+      function massLabel(kg) {
+        return kg > 0 && kg < 1
+          ? (kg * 1000).toLocaleString(undefined, { maximumSignificantDigits: 3 }) + ' g'
+          : kg.toFixed(1) + ' kg';
+      }
+      return 'Estimate: ' + massLabel(adjustedKg) + ' seed to procure (base '
+        + massLabel(baseKg) + ', adjusted for ' + values.germinationPct.toFixed(1)
         + '% germination and ' + values.reservePct.toFixed(1)
         + '% reserve). Confirm label germination, spacing and extension guidance.';
     },

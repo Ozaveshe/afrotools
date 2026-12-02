@@ -643,11 +643,21 @@
     }
   };
 
-  function displaySeedResults(r) {
-    $('rMainAmount').textContent = fmtN(r.seedRateKgHa, 1);
-    $('rMainLabel').textContent = 'kg of seed per hectare';
+  function seedMassLabel(kg) {
+    if (kg > 0 && kg < 1) {
+      return (kg * 1000).toLocaleString(undefined, { maximumSignificantDigits: 3 }) + ' g';
+    }
+    return fmtN(kg, 1) + ' kg';
+  }
 
-    $('rTotal').textContent = fmtN(r.totalSeedKg, 1) + ' kg';
+  function displaySeedResults(r) {
+    var mass = r.seedMassKg || { basePerHa: r.seedRateKgHaBase, perHa: r.seedRateKgHa, total: r.totalSeedKg };
+    var adjustedRate = seedMassLabel(mass.perHa);
+    var plotSeed = seedMassLabel(mass.total);
+    $('rMainAmount').textContent = adjustedRate;
+    $('rMainLabel').textContent = 'Seed per hectare';
+
+    $('rTotal').textContent = plotSeed;
     $('rTotalLabel').textContent = 'Total seed for ' + r.farmSizeHa + ' ha';
     $('rBagsCard').style.display = r.numBags ? '' : 'none';
     if (r.numBags) {
@@ -730,10 +740,10 @@
       ['Seed quality (germination)', r.germRatePct + '% germination rate'],
       ['Field conditions (establishment)', r.fieldFactorPct + '% field establishment factor'],
       ['Intercrop adjustment', r.intercropFactor < 1 ? (r.intercropFactor * 100) + '% of sole-crop rate' : 'Sole crop — no adjustment'],
-      ['Base seed rate (unadjusted)', fmtN(r.seedRateKgHaBase, 1) + ' kg/ha'],
-      ['Adjusted seed rate', fmtN(r.seedRateKgHa, 1) + ' kg/ha'],
+      ['Base seed rate (unadjusted)', seedMassLabel(mass.basePerHa) + '/ha'],
+      ['Adjusted seed rate', adjustedRate + '/ha'],
       ['Farm size', r.farmSizeHa + ' ha'],
-      ['Total seed required', fmtN(r.totalSeedKg, 1) + ' kg']
+      ['Total seed required', plotSeed]
     ];
     bItems.forEach(function (item) {
       var li = document.createElement('li');

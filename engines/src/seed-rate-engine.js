@@ -94,6 +94,7 @@
         seedsPerHole: H,
         targetPopHa: S,
         targetPopm2: S ? r(S / 1e4) : null,
+        seedMassKg: { basePerHa: m, perHa: y, total: w },
         seedRateKgHa: r(y),
         seedRateKgHaBase: r(m),
         totalSeedKg: r(w),

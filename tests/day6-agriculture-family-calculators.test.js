@@ -30,6 +30,12 @@ assert.match(
   /58\.3 kg/
 );
 assert.match(
+  calculators.calculate('seed-rate-calculator', {
+    areaHa: 0.1, rateKgHa: 0.3, germinationPct: 100, reservePct: 0
+  }),
+  /30 g seed to procure \(base 30 g/
+);
+assert.match(
   calculators.calculate('fish-farming-roi', {
     stock: 1000, survivalPct: 85, harvestWeightKg: 1.2, pricePerKg: 2200,
     totalCosts: 1600000, currency: 'NGN'
