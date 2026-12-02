@@ -47,6 +47,15 @@
 <link rel="canonical" href="https://afrotools.com/fr/blog/guide-irpp-senegal-2026/">
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/blog/guide-irpp-senegal-2026/">
 <link rel="alternate" hreflang="x-default" href="https://afrotools.com/fr/blog/guide-irpp-senegal-2026/">
+<style>
+@media print {
+  body.irpp-print-table :not(:has(#irpp-table-sheet)):not(#irpp-table-sheet):not(#irpp-table-sheet *) { display: none !important; }
+  body.irpp-print-table :has(#irpp-table-sheet), body.irpp-print-table #irpp-table-sheet { display: block !important; width: auto; max-width: none; margin: 0; padding: 0; }
+  body.irpp-print-table #irpp-table-sheet button { display: none !important; }
+  body.irpp-print-table #irpp-table-sheet table { width: 100%; border-collapse: collapse; }
+  body.irpp-print-table #irpp-table-sheet th, body.irpp-print-table #irpp-table-sheet td { border: 1px solid #777; padding: 0.35em; }
+}
+</style>
 </head>
 <body class="top-level-page-ui-refresh">
 <afro-navbar></afro-navbar>
@@ -71,7 +80,8 @@
 
     <div class="info-box"><strong>Correction importante :</strong> une version précédente de ce guide attribuait automatiquement 2 parts à une personne mariée sans enfant et utilisait cette hypothèse dans des exemples chiffrés. Le tableau publié dans le CGI indique 1,5 part dans cette situation, avec une demi-part supplémentaire possible lorsque seul un conjoint dispose de revenus imposables. Les anciens exemples ont été retirés.</div>
 
-    <h2>Les sept tranches de l'IRPP au Sénégal</h2>
+    <section id="irpp-table-sheet" aria-labelledby="irpp-table-title">
+    <h2 id="irpp-table-title">Les sept tranches de l'IRPP au Sénégal</h2>
     <p>Le rapport d'évaluation des dépenses fiscales publié par le ministère des Finances présente le barème progressif suivant. Le taux d'une tranche s'applique uniquement à la fraction de revenu comprise dans cette tranche.</p>
     <div class="table-wrapper">
       <table>
@@ -88,6 +98,22 @@
       </table>
     </div>
 
+    <p><strong>Fiche AfroTools.</strong> Ce tableau porte sur le revenu annuel imposable, avant la réduction pour charges de famille. Il ne donne pas la retenue mensuelle sur salaire. Référence documentaire : ministère des Finances du Sénégal, rapport d’évaluation des dépenses fiscales 2021, p. 12. Le guide a été vérifié le 16 août 2026.</p>
+    <button type="button" id="irpp-print-button" class="btn" hidden>Imprimer le tableau ou l’enregistrer en PDF</button>
+    </section>
+    <script>
+      (function () {
+        var button = document.getElementById('irpp-print-button');
+        button.hidden = false;
+        button.addEventListener('click', function () {
+          document.body.classList.add('irpp-print-table');
+          window.print();
+        });
+        window.addEventListener('afterprint', function () {
+          document.body.classList.remove('irpp-print-table');
+        });
+      })();
+    </script>
     <p>Le taux marginal de 43 % ne signifie donc pas qu'un revenu supérieur à 25 millions de F CFA est imposé entièrement à 43 %. Seule la fraction au-dessus de ce seuil reçoit ce taux dans le calcul progressif.</p>
 
     <h2>Parts fiscales et réduction pour charges de famille</h2>
