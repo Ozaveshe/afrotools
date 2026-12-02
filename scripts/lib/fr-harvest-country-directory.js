@@ -19,8 +19,8 @@ const harvestCountries = loadCountryInventory().map(({ code, slug }) => {
   const native = slug === 'mauritania';
   return {
     slug,
-    href: native ? '/fr/agriculture/calendrier-recolte-mauritanie/' : '/agriculture/harvest-date/' + slug,
-    text: frenchNames.of(code) + (native ? ' (en français)' : ' (en anglais)')
+    href: native ? '/fr/agriculture/calendrier-recolte-mauritanie/' : '/fr/agriculture/calendrier-recolte/' + slug + '/',
+    text: frenchNames.of(code)
   };
 }).sort((left, right) => left.text.localeCompare(right.text, 'fr'));
 

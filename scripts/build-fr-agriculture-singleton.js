@@ -94,6 +94,7 @@ function run(options) {
   if (!options.check && current !== content) fs.writeFileSync(file, content, 'utf8');
   if (options.id === 'harvest-date-estimator') {
     require('./lib/fr-agriculture-singleton-contracts/mauritania-harvest').sync(ROOT, options.check);
+    require('./generate-fr-country-harvest').sync(options.check);
   }
   assertNativeFrenchOutput(manifest, [row.french.route]);
   console.log(JSON.stringify({ id: options.id, route: row.french.route, mode: options.check ? 'check' : 'write' }, null, 2));
