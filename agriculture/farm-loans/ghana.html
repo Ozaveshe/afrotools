@@ -216,7 +216,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
     <h1><span aria-hidden="true">🇬🇭</span> Ghana <em>Farm Loan Eligibility Calculator</em></h1>
     <p class="tool-hero-sub">Check which Ghanaian agricultural loan programs you qualify for — GIRSAL-guaranteed loans, ADF, PFJ input credit and rural banks. Results in Ghana Cedis.</p>
     <div class="hero-badges">
-      <span class="badge badge-blue">&#128176; GIRSAL 80% Guarantee</span>
+      <span class="badge badge-blue">&#128176; GIRSAL credit guarantee</span>
       <span class="badge badge-blue">&#128176; PFJ Input Credit</span>
       <span class="badge badge-grey">&#128196; 5 Programs</span>
       <span class="badge badge-grey">&#127760; 100% Free</span>
@@ -389,27 +389,27 @@ body { font-family: 'DM Sans', sans-serif; background: #F8F9FA; color: #1A1A2E; 
 
 <section class="seo-section">
   <h2>Agricultural Loan Programs in Ghana</h2>
-  <p>Ghana's agricultural finance landscape is anchored by two innovative government instruments. GIRSAL (Ghana Incentive-Based Risk Sharing for Agri Lending) guarantees up to 80% of agricultural loans from participating commercial banks, unlocking capital for farmers who lack traditional collateral. The Planting for Food and Jobs (PFJ) programme provides subsidized inputs on credit directly to registered smallholders. Over 140 rural and community banks serve the grassroots level, while the Agricultural Development Fund (ADF) channels capital into the sector for women-led and youth agribusinesses.</p>
+  <p>Participating lenders may seek GIRSAL credit guarantees for agricultural loans. PFJ 2.0 links input credit to aggregators and structured markets. Contact the provider listed for the programme you want to explore.</p>
   <h2>Frequently Asked Questions</h2>
   <div class="faq">
     <details>
       <summary>How does the GIRSAL guarantee scheme work in Ghana?</summary>
-      <p>GIRSAL (Ghana Incentive-Based Risk Sharing for Agri Lending) guarantees up to 80% of agricultural loans from participating banks. You don't apply to GIRSAL directly — you apply to your bank, and the bank uses the GIRSAL guarantee to reduce its risk. Ask your bank if they work with GIRSAL for agricultural loans.</p>
+      <p>Apply for a loan through a participating financial institution. The lender can seek GIRSAL cover for up to 70% of the agricultural loan principal, subject to assessment. Ask the lender for your own interest rate, fees and repayment schedule. <a href="https://www.girsal.com/agricultural-credit-guarantee-scheme/">GIRSAL scheme details</a></p>
     </details>
     <details>
       <summary>What is the Planting for Food and Jobs (PFJ) program?</summary>
-      <p>PFJ is Ghana's flagship agricultural intensification program. Farmers receive subsidized seed and fertilizer (50% government subsidy on fertilizer) on credit through registered dealers. You repay after harvest — no interest charged. Registration is through MOFA district offices. Covers maize, rice, soybean, sorghum.</p>
+      <p>PFJ 2.0 connects registered farmers with accredited aggregators for inputs and services on credit. Ask a district agricultural office about enrolment and repayment arrangements. <a href="https://mofa.gov.gh/site/index.php/107-pfj-2-0/472-planting-for-food-and-jobs-phase-2-pfj-2-0">Ministry programme details</a></p>
     </details>
     <details>
       <summary>How do I get a rural community bank agri-loan in Ghana?</summary>
-      <p>Open an account at your local rural or community bank and maintain it for at least 3 months. Then apply for a short-term agri-loan (typically 3-12 months, up to GH&#8373; 200,000). Rates are higher (24-36%) than government programs but approval is much faster (1-2 weeks). Over 140 rural banks operate nationwide.</p>
+      <p>Ask the rural or community bank which agricultural products it currently offers. Request written eligibility requirements, interest, fees and the payment schedule for your crop cycle.</p>
     </details>
     <details>
       <summary>Can women farmers access special programs in Ghana?</summary>
-      <p>Yes. The ADF and GIRSAL both prioritize women-led agribusinesses. Several NGOs and MFIs focus on women farmers. The ADVANCE project and Mastercard Foundation programs provide training plus access to GIRSAL-guaranteed loans specifically for women. Ask MOFA district officers about women-specific programs in your region.</p>
+      <p>Ask a district agricultural office or a participating lender which programmes currently accept applications from women-led farms and agribusinesses, and what documentation each requires.</p>
     </details>
   </div>
-  <p style="font-size:0.72rem;color:#94a3af;margin-top:24px;">Data sources: GIRSAL Ghana, Ministry of Food &amp; Agriculture, Bank of Ghana. Rates as of 2025-2026.</p>
+  <p style="font-size:0.72rem;color:#94a3af;margin-top:24px;">Data sources: GIRSAL Ghana, Ministry of Food &amp; Agriculture, Bank of Ghana. Confirm current terms with the provider.</p>
 </section>
 <afro-related-tools data-ssr="1" category="agriculture" current="farm-loans-ghana">
 <!-- RELATED_TOOLS_SSR_START -->
@@ -449,11 +449,15 @@ function getBadgeClass(typeBadge) {
 }
 
 function calculate() {
-  var eng = window.AfroTools.FarmLoanEngine;
-  var data = window.AfroTools.AgriLoansData[COUNTRY_CODE];
-  if (!eng || !data) { alert('Data loading error. Please refresh.'); return; }
-
+  var app = window.AfroTools || {};
+  var eng = app.FarmLoanEngine;
+  var data = app.AgriLoansData && app.AgriLoansData[COUNTRY_CODE];
   var panel = document.getElementById('resultsPanel');
+  if (!eng || !data || !app.AgriLoansEvidence || data.programs.some(function (program) { return !program.programMode; })) {
+    panel.classList.remove('on');
+    alert('Programme records could not be loaded. Refresh to check the current records.');
+    return;
+  }
   var feeField = document.getElementById('upfrontFee');
   var fields = ['inpAge', 'inpFarmSize', 'inpAmount', 'upfrontFee'];
   for (var i = 0; i < fields.length; i++) {
@@ -490,12 +494,12 @@ function calculate() {
     '<div class="stat-card"><div class="stat-val">' + results.length + '</div><div class="stat-label">Total programs in ' + data.country + '</div></div>';
 
   // Eligible programs
-  document.getElementById('eligibleTitle').textContent = eligible.length > 0 ? '✓ Programs Matching Your Inputs (' + eligible.length + ')' : '✗ No Programs Match Your Current Profile';
+  document.getElementById('eligibleTitle').textContent = eligible.length > 0 ? '✓ Programs Matching Your Inputs (' + eligible.length + ')' : 'No matching direct loan estimate';
   var eligibleListEl = document.getElementById('eligibleList');
   eligibleListEl.innerHTML = '';
 
   if (eligible.length === 0) {
-    eligibleListEl.innerHTML = '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:16px 20px;font-size:0.88rem;color:#92400E;"><strong>No programs matched your current profile.</strong> Try: joining a cooperative, opening a bank account, or adjusting your loan amount. Check the programs below to see what each requires.</div>';
+    eligibleListEl.innerHTML = '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:16px 20px;font-size:0.88rem;color:#92400E;"><strong>No direct loan estimate matched the entered details.</strong> Review the listed requirements and programme types below. The linked provider can confirm current products and terms.</div>';
   } else {
     eligible.forEach(function(r) {
       eligibleListEl.appendChild(buildProgramCard(r, sym, eng, true));
@@ -535,12 +539,12 @@ function buildProgramCard(r, sym, eng, isEligible) {
     '<span class="program-type-badge ' + getBadgeClass(prog.typeBadge) + '">' + prog.typeBadge + '</span>' +
     '</div>';
 
-  var statsHTML = '<div class="program-stats">' +
+  var statsHTML = prog.programMode === 'loan-estimate' ? '<div class="program-stats">' +
     '<div class="p-stat"><div class="p-stat-label">Interest Rate</div><div class="p-stat-val' + (isEligible ? ' good' : '') + '">' + rateStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Max Loan</div><div class="p-stat-val">' + maxLoanStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Min Loan</div><div class="p-stat-val">' + minLoanStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Loan Tenor</div><div class="p-stat-val">' + tenorStr + '</div></div>' +
-    '</div>';
+    '</div>' : '';
 
   var repayHTML = '';
   if (isEligible && r.repayment && r.repayment.monthly > 0) {

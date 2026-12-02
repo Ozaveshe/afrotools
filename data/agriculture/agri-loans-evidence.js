@@ -62,8 +62,11 @@
     'ZA:standard_bank_za': record('https://www.standardbank.co.za/', 'Standard Bank South Africa', CHECKED_DATE),
     'ZA:nedbank_agri': record('https://www.nedbank.co.za/', 'Nedbank South Africa', CHECKED_DATE),
 
-    'GH:girsal': record('https://www.girsal.com/', 'Ghana Incentive-Based Risk-Sharing System for Agricultural Lending', CHECKED_DATE, {
-      evidenceStatus: 'credit-guarantee', programMode: 'referral-only'
+    'GH:girsal': record('https://www.girsal.com/agricultural-credit-guarantee-scheme/', 'Ghana Incentive-Based Risk-Sharing System for Agricultural Lending', CHECKED_DATE, {
+      evidenceStatus: 'credit-guarantee', programMode: 'referral-only',
+      checkedDate: '2026-12-03',
+      notes: 'Agribusinesses apply for loans through participating financial institutions. The lender may seek a GIRSAL credit guarantee covering up to 70% of the loan principal after assessment.',
+      applyAt: 'A participating financial institution'
     }),
     'GH:adf_gh': record('https://mofa.gov.gh/site/', 'Ghana Ministry of Food and Agriculture', CHECKED_DATE, {
       evidenceStatus: 'provider-verification-required', programMode: 'directory-only'
@@ -214,6 +217,11 @@
         if (!evidence) throw new Error('Missing official evidence for agricultural loan record ' + key + '.');
         var override = Object.assign({}, evidence);
         if (override.eligibility) override.eligibility = mergeEligibility(program, override.eligibility);
+        if (override.programMode !== 'loan-estimate') {
+          // Only the reviewed evidence may supply instructions for a non-loan role.
+          override.notes = evidence.notes || '';
+          override.applyAt = evidence.applyAt || '';
+        }
         Object.assign(program, override);
         seen[key] = true;
         count += 1;

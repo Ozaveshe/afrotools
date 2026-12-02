@@ -449,11 +449,15 @@ function getBadgeClass(typeBadge) {
 }
 
 function calculate() {
-  var eng = window.AfroTools.FarmLoanEngine;
-  var data = window.AfroTools.AgriLoansData[COUNTRY_CODE];
-  if (!eng || !data) { alert('Data loading error. Please refresh.'); return; }
-
+  var app = window.AfroTools || {};
+  var eng = app.FarmLoanEngine;
+  var data = app.AgriLoansData && app.AgriLoansData[COUNTRY_CODE];
   var panel = document.getElementById('resultsPanel');
+  if (!eng || !data || !app.AgriLoansEvidence || data.programs.some(function (program) { return !program.programMode; })) {
+    panel.classList.remove('on');
+    alert('Programme records could not be loaded. Refresh to check the current records.');
+    return;
+  }
   var feeField = document.getElementById('upfrontFee');
   var fields = ['inpAge', 'inpFarmSize', 'inpAmount', 'upfrontFee'];
   for (var i = 0; i < fields.length; i++) {
@@ -490,12 +494,12 @@ function calculate() {
     '<div class="stat-card"><div class="stat-val">' + results.length + '</div><div class="stat-label">Total programs in ' + data.country + '</div></div>';
 
   // Eligible programs
-  document.getElementById('eligibleTitle').textContent = eligible.length > 0 ? '✓ Programs Matching Your Inputs (' + eligible.length + ')' : '✗ No Programs Match Your Current Profile';
+  document.getElementById('eligibleTitle').textContent = eligible.length > 0 ? '✓ Programs Matching Your Inputs (' + eligible.length + ')' : 'No matching direct loan estimate';
   var eligibleListEl = document.getElementById('eligibleList');
   eligibleListEl.innerHTML = '';
 
   if (eligible.length === 0) {
-    eligibleListEl.innerHTML = '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:16px 20px;font-size:0.88rem;color:#92400E;"><strong>No programs matched your current profile.</strong> Try: joining a cooperative, opening a bank account, or adjusting your loan amount. Check the programs below to see what each requires.</div>';
+    eligibleListEl.innerHTML = '<div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:16px 20px;font-size:0.88rem;color:#92400E;"><strong>No direct loan estimate matched the entered details.</strong> Review the listed requirements and programme types below. The linked provider can confirm current products and terms.</div>';
   } else {
     eligible.forEach(function(r) {
       eligibleListEl.appendChild(buildProgramCard(r, sym, eng, true));
@@ -535,12 +539,12 @@ function buildProgramCard(r, sym, eng, isEligible) {
     '<span class="program-type-badge ' + getBadgeClass(prog.typeBadge) + '">' + prog.typeBadge + '</span>' +
     '</div>';
 
-  var statsHTML = '<div class="program-stats">' +
+  var statsHTML = prog.programMode === 'loan-estimate' ? '<div class="program-stats">' +
     '<div class="p-stat"><div class="p-stat-label">Interest Rate</div><div class="p-stat-val' + (isEligible ? ' good' : '') + '">' + rateStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Max Loan</div><div class="p-stat-val">' + maxLoanStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Min Loan</div><div class="p-stat-val">' + minLoanStr + '</div></div>' +
     '<div class="p-stat"><div class="p-stat-label">Loan Tenor</div><div class="p-stat-val">' + tenorStr + '</div></div>' +
-    '</div>';
+    '</div>' : '';
 
   var repayHTML = '';
   if (isEligible && r.repayment && r.repayment.monthly > 0) {

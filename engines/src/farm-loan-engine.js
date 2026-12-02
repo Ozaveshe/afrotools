@@ -66,7 +66,7 @@
     var blockers = [];
     var warnings = [];
     var roleBlocker = nonLoanBlocker(program.programMode);
-    if (roleBlocker) blockers.push(roleBlocker);
+    if (roleBlocker) return { eligible: false, blockers: [roleBlocker], warnings: [] };
     if (rules.minAge && profile.age < rules.minAge) blockers.push('Minimum age: ' + rules.minAge + ' years (you are ' + profile.age + ')');
     if (rules.maxAge && profile.age > rules.maxAge) blockers.push('Maximum age: ' + rules.maxAge + ' years (you are ' + profile.age + ')');
     if (rules.cooperative_required === true && !profile.isCoop) blockers.push('Must be a cooperative or farmer group member');
@@ -98,7 +98,7 @@
     var results = [];
     (country.programs || []).forEach(function (program) {
       var eligibility = checkEligibility(profile, program);
-      var assumption = rateAssumption(program.interestRate_pct);
+      var assumption = nonLoanBlocker(program.programMode) ? null : rateAssumption(program.interestRate_pct);
       var rate = assumption ? assumption.used : 0;
       var repayment = null;
       if (eligibility.eligible && profile.requestedAmount > 0 && profile.tenorMonths > 0 && assumption && (rate > 0 || (rate === 0 && program.programMode === 'loan-estimate'))) {
