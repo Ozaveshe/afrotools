@@ -160,6 +160,7 @@ function fieldHtml(field) {
     const options = (field.options || []).map((option) => `<option value="${esc(option.value)}"${String(option.value) === String(field.value) ? " selected" : ""}>${esc(option.label)}</option>`).join("");
     control = `<select ${attrs.join(" ")}>${options}</select>`;
   } else {
+    if (field.inputMode) attrs.push(`inputmode="${esc(field.inputMode)}"`);
     if (field.min != null) attrs.push(`min="${esc(field.min)}"`);
     if (field.max != null) attrs.push(`max="${esc(field.max)}"`);
     if (field.step != null) attrs.push(`step="${esc(field.step)}"`);
@@ -170,6 +171,7 @@ function fieldHtml(field) {
 }
 
 function delegateScript(id) {
+  if (id === "amount-words-ke") return '<script src="/assets/js/engines/amount-words-input.js"></script><script src="/assets/js/engines/kenya-cheque-words.js"></script>';
   const scripts = { afroatlas: "/engines/afroatlas-engine.js", afropoints: "/engines/afropoints-engine.js", afrokitchen: "/engines/afrokitchen-engine.js", "africa-conflict": "/engines/africa-conflict-engine.js", afroprices: "/engines/afroprices-engine.js" };
   return scripts[id] ? `<script src="${scripts[id]}"></script>` : "";
 }
@@ -199,6 +201,7 @@ function generatedPage(row, presentation) {
   row = { ...row, artwork: { ...row.artwork, path: image.slice(1) } };
   const title = `${presentation.title} | AfroTools`;
   const schema = { "@context":"https://schema.org", "@type":"WebApplication", name:presentation.title, description:presentation.description, url:absolute(row.swahili.route), inLanguage:"sw", applicationCategory:"UtilityApplication", operatingSystem:"Web", isBasedOn:absolute(row.english.route), offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}, image:`https://afrotools.com/${row.artwork.path}` };
+  const protectStartup = row.english.id === "amount-words-ke";
   const contract = { ...presentation, englishRoute:row.english.route, swahiliRoute:row.swahili.route, countryCodes:row.countryCodes, culturalScope:culturalScopeSw(row.english.id) };
   return `<!doctype html>
 <html lang="sw" data-theme="system"><head>
@@ -216,7 +219,7 @@ function generatedPage(row, presentation) {
   <main id="ua-main" class="ua-page"><nav class="ua-breadcrumb" aria-label="Njia ya ukurasa"><a href="/sw/">Mwanzo</a><span aria-hidden="true">›</span><a href="/sw/zana-za-kipekee-afrika/">Zana za kipekee Afrika</a><span aria-hidden="true">›</span><span>${esc(presentation.title)}</span></nav>
     <header class="ua-hero"><div><p class="ua-eyebrow">${esc(presentation.eyebrow)}</p><h1>${esc(presentation.title)}</h1><p class="ua-lead">${esc(presentation.description)}</p></div><img data-sw-ua-artwork src="/${esc(row.artwork.path)}" width="${reviewedSize?.w || 320}" height="${reviewedSize?.h || 180}" alt="${esc(imageAlt)}" loading="eager"></header>
     <section class="ua-context" aria-label="Muktadha wa matumizi"><strong>Muktadha umehifadhiwa</strong><p>${esc(culturalScopeSw(row.english.id))}</p></section>
-    <div class="ua-layout"><form data-ua-form novalidate><h2>Ingiza taarifa</h2><fieldset class="ua-fieldset"><legend>Hesabu yako</legend><div class="ua-fields">${presentation.fields.map(fieldHtml).join("")}</div></fieldset><div class="ua-actions"><button class="ua-primary" type="submit">${esc(presentation.action)}</button><button type="button" data-ua-reset>Anza upya</button></div></form>
+    <div class="ua-layout"><form data-ua-form novalidate><h2>Ingiza taarifa</h2>${protectStartup ? '<p data-ua-startup-status role="status" aria-live="polite">Inapakia kikokotoo. Ikiendelea, pakia ukurasa upya na ujaribu tena.</p><noscript>Kikokotoo hiki kinahitaji JavaScript.</noscript>' : ""}<fieldset class="ua-fieldset"${protectStartup ? " disabled data-ua-startup-fields" : ""}><legend>Hesabu yako</legend><div class="ua-fields">${presentation.fields.map(fieldHtml).join("")}</div></fieldset><div class="ua-actions"><button class="ua-primary" type="submit"${protectStartup ? " disabled data-ua-startup-submit" : ""}>${esc(presentation.action)}</button><button type="button" data-ua-reset>Anza upya</button></div></form>
       <section class="ua-result" data-ua-result hidden tabindex="-1" aria-labelledby="ua-result-title"><header><p class="ua-kicker">Matokeo ya ndani</p><h2 id="ua-result-title">Matokeo ya hesabu</h2></header><div data-ua-status role="status" aria-live="polite"></div><div data-ua-metrics></div><div class="ua-table-wrap"><table data-ua-table></table></div><div class="ua-export-actions" data-ua-exports></div></section></div>
     <section class="ua-proof-grid" aria-label="Vyanzo, tarehe na mipaka"><article><h2>Chanzo na mmiliki</h2><p>${esc(presentation.source)}</p></article><article><h2>Upya wa taarifa</h2><p>${esc(presentation.freshness)}</p></article><article><h2>Kiwango cha kuamini</h2><p>${esc(presentation.confidence)}</p></article><article><h2>Mipaka</h2><p>${esc(presentation.limitations)}</p></article></section>
     <section class="ua-privacy"><h2>Faragha ya ndani</h2><p>Hesabu na mafaili hutengenezwa kwenye kivinjari chako. Maingizo hayatumiwi kwa AI wala kuhifadhiwa na AfroTools. Zana zenye data ya kusoma huonyesha hali ya chanzo au hitilafu.</p></section>

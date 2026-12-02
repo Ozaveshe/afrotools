@@ -1,0 +1,11 @@
+# Amount wording input source review — 2026-12-02
+
+Reviewed the complete fourteen-row native English/French oracle drift set against main `227e51a7487d278e4e67229411578cfb4828eb94`. Only the Ghana and Nigeria HTML fingerprints changed beyond the already reviewed Kenya successor.
+
+The exact validated source composition accepts local currency prefixes; Ghana also accepts consistently grouped spaces. Both `amountToWords` implementations and the shared exact-decimal parser are unchanged. Existing numeric scenarios, expected wording, invalid-state assertions and all parity assertions are retained.
+
+The assembled 320px/390px browser run passed 68 valid, invalid and real clipboard cases, plus two actual browser-print PDFs parsed for expected amounts and wording, with zero page errors. Synthetic values only; non-GET and other-origin requests were blocked before transmission. This is local source behavior, not production proof.
+
+The source-only composition tree before oracle recapture is `661523131d3310b6489319bbd274e2cc5fc76131`. Exact failure, complete-drift review, browser programs, parsed artifacts and hashes are preserved in the sole publisher run `20261202-amount-words-01a1f9d0/v1`. The fingerprint recapture changes only the two reviewed source hashes and review metadata; it does not waive the assertion or alter expected results. Full generated build, exact-SHA CI, preview and public acceptance remain required.
+
+The selected Swahili Kenya generator also required a startup correction. A no-JavaScript baseline/candidate test observed four synthetic native GET attempts carrying an amount; every request was intercepted before transmission. Only this selected route now keeps its financial fieldset and submit button disabled until the submit handler and all required converter modules are ready. A useful loading/reload status and no-JavaScript notice remain visible while unavailable. Private proposal tests passed seven startup modes, six pre-readiness click/Enter cases and two initialized JSON exports; all twenty-seven other shared generator outputs are byte-identical. The maintained single-route owner is invoked explicitly before the corrected full build. No runtime exception, assertion waiver or deadline change is used. Final compiled, preview and public checks remain required.
