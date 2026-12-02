@@ -417,6 +417,7 @@ function monthlyCost(city, profile) {
   return { total: rent + grocery + transport + utilities + lifestyle, rent: rent, grocery: grocery, transport: transport, utilities: utilities, lifestyle: lifestyle };
 }
 function renderBudgetPlan(c1, c2, m1, m2, profile, useLocal) {
+  var equalCost = m1.total === m2.total;
   var cheaper = m1.total <= m2.total ? c1 : c2;
   var cheaperCost = Math.min(m1.total, m2.total);
   var expensiveCost = Math.max(m1.total, m2.total);
@@ -424,10 +425,10 @@ function renderBudgetPlan(c1, c2, m1, m2, profile, useLocal) {
   var rentShare = (cheaper === c1 ? m1.rent : m2.rent) / cheaperCost * 100;
   var annualSavings = (expensiveCost - cheaperCost) * 12;
   var status = !profile.income ? 'Add income to check runway' : incomeGap >= 0 ? 'Budget fits with $' + Math.round(incomeGap).toLocaleString('en') + ' monthly buffer' : 'Budget gap of $' + Math.abs(Math.round(incomeGap)).toLocaleString('en') + ' per month';
-  lastCostBrief = 'Cost of living plan: ' + cheaper.name + ' is cheaper for this profile at about $' + Math.round(cheaperCost).toLocaleString('en') + ' per month. Rent share is ' + rentShare.toFixed(0) + '%. Annual difference versus the other city is about $' + Math.round(annualSavings).toLocaleString('en') + '. ' + status + '.';
+  lastCostBrief = 'Cost of living plan: ' + (equalCost ? 'Both selections cost the same for this profile at about $' : cheaper.name + ' is cheaper for this profile at about $') + Math.round(cheaperCost).toLocaleString('en') + ' per month. Rent share is ' + rentShare.toFixed(0) + '%. Annual difference versus the other city is about $' + Math.round(annualSavings).toLocaleString('en') + '. ' + status + '.';
   document.getElementById('budgetPlan').innerHTML =
     '<h3>Personal Monthly Budget</h3><div class="budget-grid">' +
-    '<div class="budget-card"><strong>' + cheaper.name + '</strong><span>Cheaper city</span></div>' +
+    '<div class="budget-card"><strong>' + (equalCost ? 'Same estimated cost' : cheaper.name) + '</strong><span>' + (equalCost ? 'Comparison' : 'Cheaper city') + '</span></div>' +
     '<div class="budget-card"><strong>$' + Math.round(cheaperCost).toLocaleString('en') + '</strong><span>Profile monthly cost</span></div>' +
     '<div class="budget-card"><strong>' + rentShare.toFixed(0) + '%</strong><span>Rent share</span></div>' +
     '<div class="budget-card"><strong>$' + Math.round(annualSavings).toLocaleString('en') + '</strong><span>Annual difference</span></div>' +
@@ -464,8 +465,8 @@ function compare() {
     }
     var v1 = c1[item.key], v2 = c2[item.key];
     var pctDiff = ((v2 - v1) / v1 * 100);
-    var cheaper = v1 <= v2 ? 'cheaper' : '';
-    var cheaper2 = v2 <= v1 ? 'cheaper' : '';
+    var cheaper = v1 < v2 ? 'cheaper' : '';
+    var cheaper2 = v2 < v1 ? 'cheaper' : '';
     var diffStr = pctDiff > 0 ? ('+' + pctDiff.toFixed(0) + '%') : (pctDiff.toFixed(0) + '%');
     var diffClr = pctDiff > 5 ? 'expensive' : pctDiff < -5 ? 'cheaper' : '';
     var maxV = Math.max(v1, v2);
