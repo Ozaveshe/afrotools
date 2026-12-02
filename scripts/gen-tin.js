@@ -7,6 +7,8 @@ let count=0;
 for(const cc in C){
   const c=C[cc], t=T[cc];
   if(!t)continue;
+  // The Libya guide maintains the documented Tripoli company procedure in its HTML.
+  if(c.slug === 'libya') continue;
   const title='TIN Registration — '+c.name+' | AfroTools';
   const desc='Review the tax identifier, authority, documents, cost and steps listed for '+c.name+'; verify the current process with the official tax authority.';
   const url='https://afrotools.com/tools/tin-guide/'+c.slug;
