@@ -40,6 +40,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AfroTools","item":"https://afrotools.com/"},{"@type":"ListItem","position":2,"name":"All Tools","item":"https://afrotools.com/tools/"},{"@type":"ListItem","position":3,"name":"AfroStream | African Creator Rankings and Live Streamers","item":"https://afrotools.com/tools/afrostream/"},{"@type":"ListItem","position":4,"name":"Streamer University Africa | Learn to Stream, Grow, and Get Paid","item":"https://afrotools.com/tools/afrostream/university/"},{"@type":"ListItem","position":5,"name":"30-Day Creator Plan Generator | Streamer University Africa","item":"https://afrotools.com/tools/afrostream/university/plan-generator/"}]}
 </script>
+<style id="planner-mobile-sizing">
+#formWrap .su-form-group, #formWrap .su-form-select { min-width: 0; }
+</style>
 <link rel="canonical" href="https://afrotools.com/tools/afrostream/university/plan-generator/">
 <link rel="alternate" hreflang="en" href="https://afrotools.com/tools/afrostream/university/plan-generator/">
 <link rel="alternate" hreflang="x-default" href="https://afrotools.com/tools/afrostream/university/plan-generator/">
@@ -135,7 +138,7 @@
         <label class="su-form-label" for="fBudget">Budget level</label>
         <select class="su-form-select" id="fBudget">
           <option value="">Select budget</option>
-          <option value="zero">Phone only — $0 extra budget</option>
+          <option value="zero">No extra spending — $0</option>
           <option value="low">Low — under $50</option>
           <option value="mid">Mid — $50 to $200</option>
           <option value="higher">Higher — $200+</option>
@@ -192,10 +195,17 @@ var CONTENT_TARGETS = {
   '15plus':{ posts: '7–10 posts or daily sessions', repurpose: '6–10 clips' }
 };
 
-var DEVICE_NOTES = {
-  mobile:        'All tools and workflows should run on your phone. Prioritize offline recording and wifi-only uploads.',
-  'mobile-laptop':'Use your phone for filming and quick clips. Use your laptop for editing and scheduling.',
-  laptop:        'Use your laptop for editing, scheduling, and repurposing. Phone for on-the-go capture.'
+var DEVICE_STEPS = {
+  mobile: 'Record a 30-second test on your phone. Trim it in the phone editor and check that speech is clear before uploading.',
+  'mobile-laptop': 'Record a short test on your phone, transfer the original file to your laptop, then edit and export a sample clip.',
+  laptop: 'Record a short screen or webcam test on your computer. Check the microphone level and save a reusable editing project.'
+};
+
+var BUDGET_STEPS = {
+  zero: 'Use a free editor and available light. Publish a sample without buying equipment, and write down one limitation.',
+  low: 'Review a test clip for sound, stability and lighting. If one issue persists, compare a borrowed fix with one option under $50.',
+  mid: 'Test a borrowed microphone or light against your current setup. Only budget $50–$200 for the improvement you can hear or see.',
+  higher: 'Shortlist two equipment or editing upgrades. Borrow or rent one for a trial and compare the result and time saved before spending $200 or more.'
 };
 
 var GOAL_PLANS = {
@@ -278,6 +288,29 @@ var TOOL_HREFS = {
   'CreatorPricing':  '/tools/creator-pricing/'
 };
 
+var FORMAT_STEPS = {
+  gaming: 'Capture one gameplay decision, then narrate what you tried and what changed.',
+  commentary: 'Outline one argument, cite the source and record a response to a likely objection.',
+  education: 'Teach one task from start to finish and ask a learner to try it from your instructions.',
+  music: 'Record a short performance of music you can share and check the balance between voice and instruments.',
+  lifestyle: 'Film one routine in three shots and explain one choice that made it easier.',
+  sports: 'Demonstrate one drill you know using a wide shot and a close-up, then explain its purpose.'
+};
+var PLATFORM_STEPS = {
+  youtube: 'Test a descriptive YouTube title and thumbnail on a small screen before publishing.',
+  tiktok: 'Preview a vertical TikTok draft with sound muted and check that the first caption explains the clip.',
+  twitch: 'Prepare a Twitch stream title, category and opening segment, then rehearse the transition into chat.',
+  kick: 'Choose a Kick category, set a stream time and rehearse your opening segment before going live.',
+  instagram: 'Preview your Reel in the Instagram feed and check that the cover crop and captions remain readable.'
+};
+var STAGE_STEPS = {
+  explorer: 'Show your first draft to one viewer and ask what they understood before planning the next one.',
+  starter: 'Compare your last three posts and choose one repeatable format for next month.',
+  consistent: 'Compare retention or comments on two repeatable formats and schedule another test of the stronger one.',
+  'early-monetizer': 'Log time, costs and money received for one paid project to decide whether to repeat it.',
+  'commercially-ready': 'Write a one-page case study using actual results and specify deliverables and usage terms for your next proposal.'
+};
+
 var generatedPlanText = '';
 
 function generatePlan() {
@@ -306,15 +339,24 @@ function generatePlan() {
 
   var weeksEl = document.getElementById('planWeeks');
   weeksEl.innerHTML = '';
-  var planLines = ['=== YOUR 30-DAY CREATOR PLAN ===', plan.label, ''];
+  var planLines = ['=== YOUR 30-DAY CREATOR PLAN ===', plan.label, document.getElementById('planSub').textContent, ''];
 
   plan.weeks.forEach(function(w, i) {
-    var toolLine = i === 0 ? tools.slice(0, 2).join(', ') : tools.slice(1).join(', ');
+    var habits = w.habits.slice();
+    if (i === 0) habits.push(DEVICE_STEPS[device]);
+    if (i === 1) habits.push(BUDGET_STEPS[budget]);
+    if (i === 2) habits.push(FORMAT_STEPS[type], PLATFORM_STEPS[platform]);
+    if (i === 3) habits.push(STAGE_STEPS[stage]);
+    var weeklyTarget = target.posts + ' + ' + target.repurpose + ' repurposed';
+    var weekTools = i === 0 ? tools.slice(0, 2) : tools.slice(1);
+    var toolLine = weekTools.map(function(name) {
+      return '<a href="' + TOOL_HREFS[name] + '">' + (name === 'CreatorKit' ? 'Creator Rate Card Builder' : name) + '</a>';
+    }).join(', ');
     var html = '<div class="su-plan-week">'
       + '<div class="su-plan-week-head"><span class="su-plan-week-num">Week ' + (i+1) + '</span><span class="su-plan-week-focus">' + w.focus + '</span></div>'
       + '<div class="su-plan-week-body">'
-      + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Daily habits</span><span>' + w.habits.join(' &bull; ') + '</span></div>'
-      + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Target</span><span>' + target.posts + ' + ' + target.repurpose + ' repurposed</span></div>'
+      + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Daily habits</span><span>' + habits.join(' &bull; ') + '</span></div>'
+      + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Target</span><span>' + weeklyTarget + '</span></div>'
       + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Tools</span><span>' + toolLine + '</span></div>'
       + '<div class="su-plan-week-row"><span class="su-plan-week-lbl">Read</span><span><a href="' + w.lesson.href + '" style="color:#0062CC;font-weight:600">' + w.lesson.title + '</a></span></div>'
       + '<div class="su-plan-week-milestone">&#9989; Week ' + (i+1) + ' milestone: ' + w.milestone + '</div>'
@@ -322,15 +364,16 @@ function generatePlan() {
     weeksEl.innerHTML += html;
 
     planLines.push('--- WEEK ' + (i+1) + ': ' + w.focus + ' ---');
-    planLines.push('Habits: ' + w.habits.join(' | '));
-    planLines.push('Target: ' + target.posts);
-    planLines.push('Tools: ' + toolLine);
-    planLines.push('Read: ' + w.lesson.title);
+    planLines.push('Habits: ' + habits.join(' | '));
+    planLines.push('Target: ' + weeklyTarget);
+    planLines.push('Tools: ' + weekTools.map(function(name) {
+      return (name === 'CreatorKit' ? 'Creator Rate Card Builder' : name) + ' — ' + new URL(TOOL_HREFS[name], location.href).href;
+    }).join(', '));
+    planLines.push('Read: ' + w.lesson.title + ' — ' + new URL(w.lesson.href, location.href).href);
     planLines.push('Milestone: ' + w.milestone);
     planLines.push('');
   });
 
-  planLines.push('Device note: ' + DEVICE_NOTES[device]);
   planLines.push('Generated at Streamer University — afrotools.com/tools/afrostream/university/');
   generatedPlanText = planLines.join('\n');
 

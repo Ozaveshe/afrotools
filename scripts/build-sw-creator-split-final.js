@@ -13,6 +13,7 @@ const required = [
   `<link rel="alternate" hreflang="en" href="https://afrotools.com${contract.englishRoute}">`,
   `<meta property="og:image" content="https://afrotools.com${contract.artwork}">`,
   'data-creator-split', 'data-lang="sw"', 'name="project"', 'name="projectType"', 'name="currency"',
+  'data-creator-startup disabled', 'data-creator-startup-status',
   'name="revenue"', 'data-members', 'data-add-member', 'data-reset', 'data-copy', 'data-json', 'data-txt',
   '/engines/creator-split-engine.js', '/assets/js/pages/creative/creator-split-calculator.js',
   'sw-creator-split-native:start', 'sw-creator-split-native:end'

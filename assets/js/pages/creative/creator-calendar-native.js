@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-creator-calendar-native]");
-  if (!root || !window.CreatorCalendarEngine) return;
+  if (!root || !window.CreatorCalendarEngine || typeof window.CreatorCalendarEngine.buildLocalPlan !== "function") return;
   var locale = root.getAttribute("data-lang");
   var fr = locale === "fr";
   var sw = locale === "sw";
@@ -10,22 +10,27 @@
   var status = root.querySelector("[data-status]");
   var actions = root.querySelector("[data-export-actions]");
   var lastPlan = null;
+  var started = false;
+  var today = new Date();
+  if (!form.elements.startDate.value) {
+    form.elements.startDate.value = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  }
   var words = fr ? {
     invalid: "Vérifiez le sujet, la date, la durée et choisissez au moins une plateforme.",
     ready: "Calendrier créé localement. Vérifiez les horaires proposés selon votre audience.",
-    day: "Jour", date: "Date", platform: "Plateforme", time: "Heure", angle: "Angle",
+    topic: "Sujet", day: "Jour", date: "Date", platform: "Plateforme", time: "Heure", angle: "Angle",
     educate: "Expliquer", engage: "Faire participer", showcase: "Présenter",
     downloaded: "Fichier téléchargé."
   } : sw ? {
     invalid: "Hakiki mada, tarehe, muda na uchague angalau jukwaa moja.",
     ready: "Kalenda imetengenezwa kwenye kifaa. Saa ni makisio ya zamani yenye uhakika mdogo; zihakiki kwa takwimu za hadhira yako.",
-    day: "Siku", date: "Tarehe", platform: "Jukwaa", time: "Saa ya kukadiria", angle: "Lengo",
+    topic: "Mada", day: "Siku", date: "Tarehe", platform: "Jukwaa", time: "Saa ya kukadiria", angle: "Lengo",
     educate: "Elimisha", engage: "Shirikisha", showcase: "Onyesha kazi",
     downloaded: "Faili imepakuliwa."
   } : {
     invalid: "Check the topic, date, duration, and choose at least one platform.",
     ready: "Calendar created locally. Review the suggested times for your audience.",
-    day: "Day", date: "Date", platform: "Platform", time: "Time", angle: "Angle",
+    topic: "Topic", day: "Day", date: "Date", platform: "Platform", time: "Time", angle: "Angle",
     educate: "Educate", engage: "Engage", showcase: "Showcase",
     downloaded: "File downloaded."
   };
@@ -44,10 +49,15 @@
     output.hidden = false;
     actions.hidden = false;
   }
+  function quoteCsvCell(cell) {
+    var text = String(cell);
+    if (/^[\t\r\n]|^\s*[=+@-]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
   function csv(plan) {
-    var rows = [[words.day, words.date, words.platform, words.time, words.angle]];
-    plan.posts.forEach(function (post) { rows.push([post.day, post.date, post.platform, post.time, words[post.angle]]); });
-    return "\uFEFF" + rows.map(function (row) { return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+    var rows = [[words.day, words.date, words.platform, words.time, words.angle, words.topic]];
+    plan.posts.forEach(function (post) { rows.push([post.day, post.date, post.platform, post.time, words[post.angle], post.topic]); });
+    return "\uFEFF" + rows.map(function (row) { return row.map(quoteCsvCell).join(","); }).join("\r\n");
   }
   function download(filename, type, body) {
     var link = document.createElement("a");
@@ -59,8 +69,7 @@
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 0);
     status.textContent = words.downloaded;
   }
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
+  function updatePlan() {
     try {
       lastPlan = window.CreatorCalendarEngine.buildLocalPlan({
         topic: form.elements.topic.value,
@@ -77,11 +86,26 @@
       actions.hidden = true;
       status.textContent = words.invalid;
     }
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    started = true;
+    updatePlan();
   });
+  function refreshAfterEdit() {
+    if (started) updatePlan();
+  }
+  form.addEventListener("input", refreshAfterEdit);
+  form.addEventListener("change", refreshAfterEdit);
   root.querySelector("[data-json]").addEventListener("click", function () {
     if (lastPlan) download("creator-calendar.json", "application/json", JSON.stringify(lastPlan, null, 2));
   });
   root.querySelector("[data-csv]").addEventListener("click", function () {
     if (lastPlan) download("creator-calendar.csv", "text/csv;charset=utf-8", csv(lastPlan));
   });
+  var startupNote = root.querySelector("[data-startup-note]");
+  if (startupNote) {
+    form.querySelectorAll("[data-startup-control]").forEach(function (control) { control.disabled = false; });
+    startupNote.hidden = true;
+  }
 })();

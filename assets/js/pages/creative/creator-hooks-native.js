@@ -2,7 +2,7 @@
   "use strict";
   var root = document.querySelector("[data-creator-hooks-native]");
   var engine = window.AfroTools && window.AfroTools.engines && window.AfroTools.engines.creatorHooks;
-  if (!root || !engine) return;
+  if (!root || !engine || typeof engine.generateLocalHooks !== "function") return;
   var fr = root.getAttribute("data-lang") === "fr";
   var form = root.querySelector("form"), output = root.querySelector("[data-output]"), actions = root.querySelector("[data-actions]"), status = root.querySelector("[data-status]");
   var last = null;
@@ -27,4 +27,9 @@
   form.elements.topic.addEventListener("invalid", invalid);
   root.querySelector("[data-json]").addEventListener("click", function () { if (last) download("creator-hooks.json", "application/json", JSON.stringify(last, null, 2)); });
   root.querySelector("[data-txt]").addEventListener("click", function () { if (last) download("creator-hooks.txt", "text/plain;charset=utf-8", last.hooks.map(function (hook) { return hook.text; }).join("\n")); });
+  // Keep named inputs disabled until the local engine and every handler are installed.
+  var startup = root.querySelector("[data-creator-startup]");
+  if (startup) startup.disabled = false;
+  var startupStatus = root.querySelector("[data-creator-startup-status]");
+  if (startupStatus) startupStatus.hidden = true;
 })();
