@@ -19,18 +19,23 @@
     <h1>Lissafin kuɗin tafiya</h1>
     <p>Shigar da farashin da ka samu domin ganin jimillar kuɗin tafiya da rabon kowane matafiyi. Ka yi amfani da kuɗi iri ɗaya a duk filayen.</p>
     <form id="budget">
-      <label>Nau’in kuɗi <select name="currency"><option>NGN</option><option>XOF</option><option>XAF</option><option>GHS</option><option>USD</option><option>EUR</option></select></label>
-      <label>Mutane nawa za su tafi? <input name="people" type="number" min="1" value="1" required></label>
-      <label>Kwanakin tafiya <input name="days" type="number" min="1" value="1" required></label>
-      <fieldset><legend>Kuɗin kowane matafiyi</legend>
-        <label>Sufuri na zuwa da dawowa <input name="transport" type="number" min="0" step="0.01" placeholder="0"></label>
-        <label>Abinci da sauran kashe kuɗi a rana <input name="daily" type="number" min="0" step="0.01" placeholder="0"></label>
+      <p id="budget-startup" role="status">Ana loda kalkuleta. Idan filayen ba su buɗe ba, sake loda shafin.</p>
+      <noscript><p>Don yin lissafin da hannu, haɗa kuɗin sufuri da kuɗin yau da kullum na dukan kwanaki ga kowane matafiyi. Ninka wannan da yawan matafiya, sannan ƙara kuɗin masaukin rukuni na dukan darare. Raba jimillar da yawan matafiya don samun rabon kowa.</p></noscript>
+      <fieldset id="budget-inputs" disabled>
+        <legend>Bayanan tafiya</legend>
+        <label>Nau’in kuɗi <select name="currency"><option>NGN</option><option>XOF</option><option>XAF</option><option>GHS</option><option>USD</option><option>EUR</option></select></label>
+        <label>Mutane nawa za su tafi? <input name="people" type="number" min="1" value="1" required></label>
+        <label>Kwanakin tafiya <input name="days" type="number" min="1" value="1" required></label>
+        <fieldset><legend>Kuɗin kowane matafiyi</legend>
+          <label>Sufuri na zuwa da dawowa <input name="transport" type="number" min="0" step="0.01" placeholder="0"></label>
+          <label>Abinci da sauran kashe kuɗi a rana <input name="daily" type="number" min="0" step="0.01" placeholder="0"></label>
+        </fieldset>
+        <fieldset><legend>Kuɗin masaukin rukuni</legend>
+          <label>Kuɗin masauki a dare ɗaya ga dukan rukuni <input name="stay" type="number" min="0" step="0.01" placeholder="0"></label>
+          <label>Dare nawa? <input name="nights" type="number" min="0" value="0" required></label>
+        </fieldset>
+        <button>Lissafta kuɗin tafiya</button>
       </fieldset>
-      <fieldset><legend>Kuɗin masaukin rukuni</legend>
-        <label>Kuɗin masauki a dare ɗaya ga dukan rukuni <input name="stay" type="number" min="0" step="0.01" placeholder="0"></label>
-        <label>Dare nawa? <input name="nights" type="number" min="0" value="0" required></label>
-      </fieldset>
-      <button>Lissafta kuɗin tafiya</button>
       <output aria-live="polite"></output>
     </form>
   </main>

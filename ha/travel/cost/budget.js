@@ -15,3 +15,5 @@ form.addEventListener('submit', event => {
   output.textContent = 'Jimillar kuɗin tafiya: ' + money.format(total)
     + '. Rabon kowane matafiyi: ' + money.format(total / count) + '.';
 });
+document.getElementById('budget-inputs').disabled = false;
+document.getElementById('budget-startup').hidden = true;
