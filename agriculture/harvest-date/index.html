@@ -373,29 +373,28 @@ body { font-family: 'DM Sans', sans-serif; background: var(--hd-bg); color: var(
 
 
 
-<section class="df-upgrade" data-df-upgrade="harvest-date-estimator">
+<section id="maturity-calendar" class="df-upgrade" data-df-upgrade="harvest-date-estimator">
   <div class="df-upgrade__card">
     <div>
       <span class="df-upgrade__kicker">Harvest date plan</span>
-      <h2>Estimate harvest window and field checks</h2>
-      <p>Use planting date, crop, maturity days, and weather risk before planning labour or buyer pickup.</p>
-      <ul class="df-upgrade__bullets"><li>Result output: Result: harvest window ready with expected date, weather risk, buyer pickup, and labour note.</li><li>Methodology: use the fields to create a local planning summary with visible assumptions.</li><li>Source note: Agricultural extension references should be checked when live prices, policy, or eligibility matters.</li></ul>
-      <p class="df-upgrade__note"><strong>Reviewed 2026.</strong> Agriculture disclaimer: confirm with field observation, local extension advice, and crop condition. Source/reference: Agricultural extension references.</p>
+      <h2>Estimate a harvest date from maturity days</h2>
+      <p>Enter the number of days from planting to maturity stated for your variety. Check whether the variety counts from sowing or transplanting before choosing your start date.</p>
+      <p>The calendar adds the days you enter. Crop and weather risk are notes for your plan. Confirm maturity in the field before booking labour or pickup.</p>
     </div>
-    <form class="df-form" data-df-form="harvest-date-estimator" data-day6-agriculture-calculator>
-      <label>Planting date<input name="plantingDate" type="date" value="2026-04-01" aria-label="Planting date"></label>
-      <label>Crop<select name="crop" aria-label="Crop"><option value="maize">maize</option><option value="rice">rice</option><option value="cassava">cassava</option><option value="tomato">tomato</option></select></label>
-      <label>Maturity days<input name="maturityDays" type="number" value="110" min="0" step="any" aria-label="Maturity days"></label>
+    <form class="df-form" data-df-form="harvest-date-estimator" data-day6-agriculture-calculator novalidate>
+      <label>Planting date<input name="plantingDate" type="date" required value="2026-04-01" aria-label="Planting date"></label>
+      <label>Crop or variety<input type="text" name="crop" value="maize" required></label>
+      <label>Maturity days (whole days)<input name="maturityDays" type="number" value="110" min="0" step="1" required aria-label="Maturity days (whole days)"></label>
       <label>Weather risk<select name="weatherRisk" aria-label="Weather risk"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select></label>
       <button type="submit">Create summary</button>
-      <output class="df-result" data-df-result="harvest-date-estimator" data-df-base="Result: harvest window ready with expected date, weather risk, buyer pickup, and labour note." aria-live="polite">Result: harvest window ready with expected date, weather risk, buyer pickup, and labour note.</output>
+      <output class="df-result" data-df-result="harvest-date-estimator" data-df-base="Enter a planting date and maturity period to estimate your harvest date." aria-live="polite">Enter a planting date and maturity period to estimate your harvest date.</output>
       <div class="df-actions"><button type="reset">Reset</button><button type="button" data-df-copy="harvest-date-estimator">Copy summary</button></div>
     </form>
   </div>
 </section>
 <section class="df-faq" aria-labelledby="harvest-date-estimator-faq-title">
   <h2 id="harvest-date-estimator-faq-title">Frequently Asked Questions</h2>
-  <div class="df-faq__grid"><details><summary>Estimate harvest window and field checks?</summary><p>Use planting date, crop, maturity days, and weather risk before planning labour or buyer pickup.</p></details><details><summary>What should I verify before acting?</summary><p>Agriculture disclaimer: confirm with field observation, local extension advice, and crop condition.</p></details><details><summary>Is this an official result?</summary><p>No. It is a planning workflow. Confirm live prices, rules, terms, and source documents before acting.</p></details></div>
+  <div class="df-faq__grid"><details><summary>How is the planning date calculated?</summary><p>The calendar adds the whole maturity days you enter to the planting date. The weather-risk field records your assessment.</p></details><details><summary>Where can I find maturity days?</summary><p>Use the variety label, breeder’s information or local extension guidance. Match the start date to the stated sowing or transplanting basis.</p></details><details><summary>How do I know when to harvest?</summary><p>Use the estimate to schedule field checks. Actual maturity depends on the variety, establishment and growing conditions.</p></details></div>
 </section>
 
 
