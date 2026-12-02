@@ -187,9 +187,61 @@ function readMcpSnapshot(filename) {
   };
 }
 
+function readBlobSnapshot(filename) {
+  const snapshot = JSON.parse(fs.readFileSync(filename, 'utf8'));
+  if (snapshot.provider !== 'netlify-blobs' || snapshot.site_id !== '8aa543db-b4bd-4631-98f8-221440055c41' ||
+      snapshot.store !== 'live-data' || !Array.isArray(snapshot.rows)) {
+    throw new Error('Expected a Netlify Blobs export from the AfroTools live-data store.');
+  }
+  const keys = new Set(['meta', ...DATASETS.map(dataset => dataset.storageKey)]);
+  const rows = new Map();
+  for (const row of snapshot.rows) {
+    if (!row || !keys.has(row.key) || rows.has(row.key) || !row.data ||
+        typeof row.data !== 'object' || Array.isArray(row.data)) {
+      throw new Error('Invalid or duplicate Blob snapshot row.');
+    }
+    rows.set(row.key, row);
+  }
+  if (rows.size !== keys.size) throw new Error('Incomplete Blob snapshot.');
+  for (const dataset of DATASETS) {
+    const meta = rows.get('meta').data[dataset.category];
+    const observed = canonicalTimestamp(rows.get(dataset.storageKey).data);
+    if (!observed || !meta || meta.status !== 'ok' || meta.error ||
+        typeof meta.source !== 'string' || !meta.source.trim() ||
+        !Number.isFinite(Date.parse(meta.last_fetch)) || Date.parse(meta.last_fetch) < Date.parse(observed) ||
+        Date.parse(meta.last_fetch) - Date.parse(observed) > 60_000) {
+      throw new Error('Blob metadata disagrees with ' + dataset.storageKey + '.');
+    }
+  }
+  return key => rows.get(key);
+}
+
+function parseOptions(argv) {
+  const options = {};
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i];
+    if (flag === '--check') {
+      options.check = true;
+      continue;
+    }
+    if (!['--snapshot-file', '--blob-snapshot-file'].includes(flag) || !argv[i + 1] ||
+        argv[i + 1].startsWith('--') || options.snapshotFile || options.blobSnapshotFile) {
+      throw new Error('Specify one snapshot input with a filename.');
+    }
+    options[flag === '--snapshot-file' ? 'snapshotFile' : 'blobSnapshotFile'] = argv[++i];
+  }
+  return options;
+}
+
 async function refreshStaticFallbacks(options = {}) {
-  const config = options.snapshotFile ? null : getSupabaseConfig();
-  const readRow = options.snapshotFile ? readMcpSnapshot(options.snapshotFile) : key => fetchLiveRow(config, key);
+  let readRow;
+  if (options.snapshotFile && options.blobSnapshotFile) throw new Error('Conflicting snapshot inputs.');
+  if (options.blobSnapshotFile) readRow = readBlobSnapshot(options.blobSnapshotFile);
+  else if (options.snapshotFile) readRow = readMcpSnapshot(options.snapshotFile);
+  else {
+    const config = getSupabaseConfig();
+    readRow = key => fetchLiveRow(config, key);
+  }
   const nowMs = Date.now();
   const rows = await Promise.all(DATASETS.map(function (dataset) {
     return readRow(dataset.storageKey);
@@ -221,6 +273,10 @@ async function refreshStaticFallbacks(options = {}) {
     );
   });
 
+  if (options.check) {
+    return snapshots.map(({ dataset, asOf }) => ({ key: dataset.storageKey, asOf }));
+  }
+
   snapshots.forEach(function (snapshot) {
     atomicWriteJson(snapshot.dataset.filePath, snapshot.payload);
     console.log('Refreshed ' + path.relative(ROOT, snapshot.dataset.filePath) + ' (as of ' + snapshot.asOf + ')');
@@ -230,8 +286,9 @@ async function refreshStaticFallbacks(options = {}) {
 }
 
 if (require.main === module) {
-  const snapshotIndex = process.argv.indexOf('--snapshot-file');
-  refreshStaticFallbacks({ snapshotFile: snapshotIndex < 0 ? null : process.argv[snapshotIndex + 1] }).catch(function (error) {
+  Promise.resolve().then(() => refreshStaticFallbacks(parseOptions(process.argv.slice(2))))
+    .then(results => { if (results) console.log(JSON.stringify(results)); })
+    .catch(function (error) {
     console.error('Static fallback refresh failed: ' + (error.stack || error.message));
     process.exit(1);
   });
@@ -242,6 +299,8 @@ module.exports = {
   META_PATH,
   PROJECT_REF,
   readMcpSnapshot,
+  readBlobSnapshot,
+  parseOptions,
   atomicWriteJson,
   canonicalTimestamp,
   enrichFuelSourceMetadata,
