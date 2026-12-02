@@ -114,6 +114,12 @@
     }
     return true;
   }
+  var materialUnits = {
+    stem_cuttings: 'vipande vya shina', vine_cuttings: 'vipando vya marando',
+    suckers: 'machipukizi', suckers_or_tissue_culture: 'machipukizi au miche ya tishu',
+    corms: 'vipande vya tunguu', setts: 'vipande vya miwa',
+    seed_tubers: 'viazi vya mbegu', seed_yam_tubers: 'viazi vikuu vya mbegu'
+  };
   function displayResult() {
     if (!latest) return null;
     var result = latest.result;
@@ -123,7 +129,7 @@
       : vegetativeWeight ? vegetativeWeight.total : result.totalPlants;
     var unit = result.propagation === 'seed'
       ? 'kg'
-      : vegetativeWeight ? vegetativeWeight.unit : result.materialLabel || 'vipando';
+      : vegetativeWeight && vegetativeWeight.unit === 'kg' ? 'kg' : materialUnits[result.plantingMaterial] || 'vipando';
     var perHa = result.propagation === 'seed'
       ? result.seedRateKgHa
       : vegetativeWeight ? vegetativeWeight.perHa : result.plantsPerHa;

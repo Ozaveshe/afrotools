@@ -218,9 +218,10 @@ function seasonLabel(season, index) {
   return `Saison agricole ${index + 1}`;
 }
 
-function sourceMetadata(row) {
+function sourceMetadata(row, includeLinkedSources = false) {
   const html = fs.readFileSync(path.join(ROOT, row.english.file), 'utf8');
-  const sourceMatch = html.match(/Data Sources:\s*([^<\r\n]+)/i);
+  const sourceHtml = includeLinkedSources ? html.replace(/<\/?a\b[^>]*>/gi, '') : html;
+  const sourceMatch = sourceHtml.match(/Data Sources:\s*([^<\r\n]+)/i);
   const updatedMatch = html.match(/Last updated:\s*([0-9]{4})/i);
   if (!sourceMatch) throw new Error(`Missing accepted English source label in ${row.english.file}.`);
   return {

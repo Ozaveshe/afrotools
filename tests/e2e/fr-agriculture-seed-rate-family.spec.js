@@ -120,3 +120,16 @@ for (const row of COUNTRY_ROWS) {
     expect(failures).toEqual([]);
   });
 }
+
+test('Uganda cassava keeps cuttings and kilograms distinct in results and reports', async ({ page }) => {
+  await page.goto('/fr/agriculture/seed-rate/uganda');
+  await page.getByLabel('Culture', { exact: true }).selectOption('cassava');
+  await page.getByLabel('Superficie (hectares)').fill('2');
+  await page.getByRole('button', { name: 'Calculer la quantité' }).click();
+  await expect(page.locator('#totalMaterial')).toHaveText(/20\s?000/);
+  await expect(page.locator('#rate')).toHaveText(/10\s?000 boutures de tige\/ha/);
+  expect(await page.evaluate(() => window.__FR_AGRI_TEST__.reportObject().resultat)).toMatchObject({
+    quantite: 20000, quantiteParHa: 10000, nombrePlants: 20000,
+    unite: 'boutures de tige', quantiteKg: null, tauxKgHa: null
+  });
+});
