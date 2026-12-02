@@ -299,6 +299,20 @@ function regionalPetrolCard(reference) {
         </section>`;
 }
 
+function maliFuelReferences(row) {
+  if (row.code !== 'ML') return '';
+  const lpgNote = row.lpg?.price === 850 && !row.lpg.observed_at
+    ? '<p>The national LPG entry of XOF 850/kg has no observation date or subsidy classification. Ask the supplier for the refill price and cylinder weight before budgeting.</p>'
+    : '';
+  return `
+  <section class="fuel-section" aria-labelledby="mali-price-basis">
+    <h2 id="mali-price-basis">Mali pump ceilings and butane cylinder prices</h2>
+    <p>The price commission set indicative pump ceilings effective 28 March 2026 at XOF 875/L for unleaded super petrol and XOF 940/L for diesel. The <a href="https://www.cci.ml/news-details/MTc4/">Mali Chamber of Commerce price table</a> lists the same figures on 7 May. Confirm the price at your station.</p>
+    <p>For unsubsidized butane, the commission listed XOF 1,179/kg, XOF 3,245 for 2.75 kg and XOF 7,075 for 6 kg. These are the published March cylinder amounts. <a href="https://amap.ml/2026/03/29/mali-de-nouveaux-prix-plafonds-des-produits-petroliers-applicables-a-partir-du-28-mars/">Read AMAP’s report on the commission notice</a>.</p>
+    ${lpgNote}
+  </section>`;
+}
+
 function htmlPage(row, rows) {
   const regionalReference = regionalPetrolReference(row);
   const slug = countrySlug(row);
@@ -526,7 +540,7 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
     </div>
   </div>
 </header>
-<main class="fuel-country-shell fuel-main">
+<main class="fuel-country-shell fuel-main">${maliFuelReferences(row)}
   <section class="fuel-section" aria-labelledby="generator-estimate">
     <h2 id="generator-estimate">${regionalReference ? 'Historical national generator estimate' : 'Generator cost estimate in ' + escapeHtml(row.name)}</h2>${regionalReference ? `<p>This uses the national snapshot dated ${escapeHtml(date)} at ${escapeHtml(priceLocal(row, 'petrol'))}, not the Gauteng regional price above. <a href="/tools/fuel-tracker/?market=${encodeURIComponent(regionalReference.market.market_id)}#fuel-finder">Calculate a Gauteng fill with an editable price</a>.</p>` : ''}
     <p>A ${escapeHtml(estimate.generatorSize)} petrol generator running ${estimate.hoursPerDay} hours per day for ${estimate.daysPerMonth} days per month uses about ${formatNumber(estimate.litresPerMonth)} litres monthly in this simple planning model.</p>
