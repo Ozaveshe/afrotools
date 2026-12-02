@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-creator-split]");
-  if (!root || !window.CreatorSplitEngine) return;
+  if (!root || !window.CreatorSplitEngine || typeof window.CreatorSplitEngine.calculateShares !== "function") return;
   var requestedLang = root.getAttribute("data-lang") || "en";
   var lang = requestedLang === "fr" ? "fr" : requestedLang === "sw" ? "sw" : "en";
   var copy = lang === "fr" ? {
@@ -166,4 +166,9 @@
     root.querySelector("[data-actions]").hidden = true; status.textContent = copy.reset || "Example restored.";
     form.elements.project.focus();
   });
+  // Keep named inputs disabled until the local engine and every handler are installed.
+  var startup = root.querySelector("[data-creator-startup]");
+  if (startup) startup.disabled = false;
+  var startupStatus = root.querySelector("[data-creator-startup-status]");
+  if (startupStatus) startupStatus.hidden = true;
 })();
