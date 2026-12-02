@@ -33,6 +33,10 @@
     catalog.providers.forEach(function(provider){
       if(!provider||typeof provider!=="object"||!provider.id||ids[provider.id]||!provider.country||!provider.provider||!provider.currency||!provider.lastVerified||!provider.source||!/^https:\/\//.test(provider.source.url||"")||!provider.actions||typeof provider.actions!=="object")throw new Error("INVALID_TARIFF_PROVIDER");
       ids[provider.id]=true;
+      Object.keys(provider.actionMetadata||{}).forEach(function(action){
+        var metadata=provider.actionMetadata[action];
+        if(!provider.actions[action]||!metadata||typeof metadata.lastVerified!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(metadata.lastVerified)||typeof metadata.confidence!=="string"||!Array.isArray(metadata.caveats)||metadata.caveats.some(function(value){return typeof value!=="string";}))throw new Error("INVALID_TARIFF_ACTION_METADATA");
+      });
       Object.keys(provider.actions).forEach(function(action){
         var bands=provider.actions[action];if(!Array.isArray(bands)||!bands.length)throw new Error("INVALID_TARIFF_ACTION");
         var previousMax=null;
@@ -57,11 +61,13 @@
     var amount=number(input.amount,"AMOUNT_REQUIRED",false),providerId=String(input.providerId||"").trim(),action=String(input.action||"").trim().toLowerCase();
     var provider=catalog.providers.find(function(item){return item.id===providerId;});
     if(!provider)return unavailable(null,action,amount,"PROVIDER_NOT_VERIFIED");
+    var metadata=provider.actionMetadata&&provider.actionMetadata[action];
+    if(metadata)provider=Object.assign({},provider,{lastVerified:metadata.lastVerified,confidence:metadata.confidence,historicalReference:metadata.historicalReference===true,caveats:(provider.caveats||[]).concat(metadata.caveats)});
     if(!Object.prototype.hasOwnProperty.call(provider.actions,action))return unavailable(provider,action,amount,"ACTION_NOT_VERIFIED");
     var band=provider.actions[action].find(function(item){return amount>=item.min&&amount<=item.max;});
     if(!band)return unavailable(provider,action,amount,"AMOUNT_OUTSIDE_VERIFIED_BANDS");
     var allChargesIncluded=!(provider.taxExcludedActions||[]).includes(action);
-    return {available:true,reason:null,providerId:provider.id,country:provider.country,countryCode:provider.countryCode,provider:provider.provider,action:action,amount:amount,currency:provider.currency,fee:band.fee,recipientReceives:amount,amountPlusPublishedFee:amount+band.fee,totalIncludesAllCharges:allChargesIncluded,totalDebited:allChargesIncluded?amount+band.fee:null,sourcePeriod:provider.sourcePeriod||null,band:{min:band.min,max:band.max,label:band.min+"-"+band.max+" "+provider.currency},rule:band.rule||("Published "+action+" fee for this amount band"),feeComponents:band.feeComponents?Object.assign({},band.feeComponents):null,effectiveDate:provider.effectiveDate,lastVerified:provider.lastVerified,source:Object.assign({},provider.source),confidence:provider.confidence,caveats:Array.isArray(provider.caveats)?provider.caveats.slice():[],methodology:catalog.methodology};
+    return {available:true,reason:null,historicalReference:provider.historicalReference===true,providerId:provider.id,country:provider.country,countryCode:provider.countryCode,provider:provider.provider,action:action,amount:amount,currency:provider.currency,fee:band.fee,recipientReceives:amount,amountPlusPublishedFee:amount+band.fee,totalIncludesAllCharges:allChargesIncluded,totalDebited:allChargesIncluded?amount+band.fee:null,sourcePeriod:provider.sourcePeriod||null,band:{min:band.min,max:band.max,label:band.min+"-"+band.max+" "+provider.currency},rule:band.rule||("Published "+action+" fee for this amount band"),feeComponents:band.feeComponents?Object.assign({},band.feeComponents):null,effectiveDate:provider.effectiveDate,lastVerified:provider.lastVerified,source:Object.assign({},provider.source),confidence:provider.confidence,caveats:Array.isArray(provider.caveats)?provider.caveats.slice():[],methodology:catalog.methodology};
   }
   return {calculate:calculate,quoteTariff:quoteTariff,validateCatalog:validateCatalog,MAX_AMOUNT:MAX_AMOUNT,FUTURE_TOLERANCE_MS:FUTURE_TOLERANCE_MS};
 });
