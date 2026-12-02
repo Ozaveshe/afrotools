@@ -234,7 +234,14 @@ function modelQuoteActions(vehicles, country) {
     const text = useCalculator ? "Estimate import costs" : "Compare written on-road quotes";
     return `<li><a href="${escapeHtml(href)}">${text} for the ${escapeHtml(vehicle.year)} ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model)}</a></li>`;
   });
-  return `<section class="cars-panel cars-static-summary"><h2>Compare current quotes in ${escapeHtml(country.name)}</h2><p>Choose a model year and verify the trim, engine and body type against the seller&#39;s documents. Use a dated seller quote for the vehicle and a local on-road quote in ${escapeHtml(country.currency_code)}.</p><ul>${links.join("")}</ul></section>`;
+  const instructions = [];
+  if (vehicles.some(vehicle => country.import_enabled && !nigeriaImportAgeRestricted(country, vehicle))) {
+    instructions.push("For an import estimate, enter the seller price in USD. To compare a local on-road quote, convert it to USD using your quoted exchange rate and enter it under Advanced costs. Check any eligibility warnings.");
+  }
+  if (vehicles.some(vehicle => !country.import_enabled || nigeriaImportAgeRestricted(country, vehicle))) {
+    instructions.push(`For a written-quote comparison, enter both on-road amounts in ${escapeHtml(country.currency_code)}, including fees and registration.`);
+  }
+  return `<section class="cars-panel cars-static-summary"><h2>Compare current quotes in ${escapeHtml(country.name)}</h2><p>Choose a model year and verify the trim, engine and body type against the seller&#39;s documents. ${instructions.join(" ")}</p><ul>${links.join("")}</ul></section>`;
 }
 
 function vehicleTableHTML(vehicles, country, linkPrefix, caption, modelHub = false) {
