@@ -1399,6 +1399,9 @@ function recipe(row) {
     ]
   }
 };
+  if (row.slug === 'bamia-south-sudan-ss') {
+    return Object.assign(result, require('../engines/src/afrokitchen-engine').bamiaSourceFields());
+  }
   if (Object.prototype.hasOwnProperty.call(attributed, row.slug)) return Object.assign(result, attributed[row.slug]);
   // These source rows lack UUIDs; browser/API projection independently enforces UUID + slug.
   const pending = {

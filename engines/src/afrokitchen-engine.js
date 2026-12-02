@@ -1770,7 +1770,46 @@ var AfroKitchenEngine = function() {
   }
   // Four finite source-attributed display methods. These do not authorize publication
   // or write canonical recipe data. Shared by browser, static/index owners and API.
+  function bamiaSourceFields() {
+    var source = 'https://www.metrosouth.health.qld.gov.au/__data/assets/pdf_file/0024/470247/cookbook-chapter-5-main-meals.pdf#page=15';
+    var ingredients = [
+      [1, 'tbsp', 'olive oil'], [2, 'whole', 'onions', 'chopped'], [3, 'cloves', 'garlic', 'finely chopped'],
+      [1, 'kg', 'lamb chops'], [2, 'tsp', 'stock powder'], [1, 'cup', 'water'],
+      [2, 'tbsp', 'tomato paste'], [2, 'tsp', 'ground cumin'], [2, 'whole', 'carrots', 'peeled and sliced'],
+      [3, 'cups', 'fresh okra', 'trim the stems without splitting the pods'], [1, 'tsp', 'salt', 'adjust to taste'],
+      [2, 'handfuls', 'fresh dill', 'chopped']
+    ];
+    var steps = [
+      ['Soften the onions', 'Warm the oil in a wide pot over medium-high heat. Cook the onions for 5–7 minutes, stirring, until softened.', 360],
+      ['Brown the lamb', 'Add the lamb chops and garlic. Turn the chops to brown both sides without letting the garlic scorch.', 0],
+      ['Simmer until the lamb begins to soften', 'Stir the stock powder into the water and pour it around the chops. Cover and simmer gently for about 30 minutes. If the lamb is still firm, keep simmering before adding the vegetables.', 1800],
+      ['Build the tomato sauce', 'Stir in the tomato paste, cumin and sliced carrots. Cook for about 5 minutes, loosening the paste into the broth.', 300],
+      ['Cook the okra and finish', 'Add the trimmed pods. If the pot looks dry, add a splash of water. Simmer gently for about 15 minutes, until the okra yields to a fork and the lamb is tender. Fold in the dill, taste and add as much of the salt as needed. Serve with rice, kisra or asida.', 900]
+    ];
+    return {
+      name: 'Bamia Thabiek (okra and lamb stew)',
+      description: 'Lamb chops simmer with tomato paste and cumin before fresh okra goes into the pot. Dill finishes this South Sudanese stew.',
+      story: 'Adapted from the South Sudanese recipe in Metro South Health’s Healthy New Communities cookbook, page 98. Keep the okra whole when trimming it, and add it after the lamb has begun to soften.',
+      author: 'AfroKitchen adaptation of Metro South Health, Healthy New Communities cookbook',
+      source: source,
+      sources: [
+        {title:'Metro South Health: Bamia Thabiek',url:source,supports:'Ingredients, six servings, timings and method.'},
+        {title:'Noela Mogga, Taste of South Sudan: Okra with Meat Stew',url:'https://tasteofsouthsudan.com/recipes/everyday-meals/okra-meat-stew-bamia/',supports:'South Sudanese serving context with kisra or asida.'}
+      ],
+      best_served_with: 'Rice, kisra or asida', regional_variations: null, diet_tags: [],
+      prep_time_minutes:10, cook_time_minutes:60, total_time_minutes:70, default_servings:6, serving_unit:'servings',
+      calories:null, protein_g:null, carbs_g:null, fat_g:null, fiber_g:null,
+      ingredients:ingredients.map(function(row,i){return {sort_order:(i+1)*10,group_name:'Stew',amount:row[0],unit:row[1],name:row[2],prep_note:row[3] || null,is_optional:false};}),
+      steps:steps.map(function(row,i){return {step_number:i+1,title:row[0],instruction:row[1],timer_seconds:row[2],timer_label:row[2] ? row[0] : null};})
+    };
+  }
+
   var attributedMethods = {
+    "bamia-south-sudan-ss": {
+      id: 'b4655e5b-d3ae-490f-8842-e8d763a86dac',
+      revision: 'bamia-metro-south-health-20261202',
+      fields: bamiaSourceFields()
+    },
     "mandazi-tanzania-tz": {
       "id": "7b24d43e-e00f-47fe-8943-0dbf74b81bc0",
       "revision": "mandazi-malaquias-20171122-v1",
@@ -4301,6 +4340,7 @@ var AfroKitchenEngine = function() {
     return Object.assign({}, seed, { is_published: true, is_verified: true, reviews: [], avg_rating: null, review_count: 0 });
   }
   return {
+    bamiaSourceFields: bamiaSourceFields,
     projectAttributedRecipe: projectAttributedRecipe,
     isAttributedRecipe: isAttributedRecipe,
     isAttributedTarget: isAttributedTarget,
