@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { replaceHeadLinks } = require('./lib/route-contract');
 const { loadCountryInventory, harvestCountries } = require('./lib/fr-harvest-country-directory');
 const { CROP_NAMES, PRESENTATION, loadCountryData } = require('./lib/fr-agriculture-family-contracts/crop-yield');
 const regionsFr = require('./lib/fr-harvest-region-labels.json');
@@ -36,12 +37,14 @@ function sync(check = false) {
 <label>Date de semis<input type="date" id="planting" required></label><label>Variété<select id="variety"><option value="early">Précoce</option><option value="medium" selected>Intermédiaire</option><option value="late">Tardive</option></select></label>
 <label>Mode de culture<select id="irrigation"><option value="rainfed">Pluvial</option><option value="irrigated">Irrigué</option></select></label><button>Estimer la récolte</button><p role="alert" id="error"></p></form>
 <noscript>Activez JavaScript pour calculer votre calendrier.</noscript><section id="result" hidden><h2 tabindex="-1" id="result-title">Votre fenêtre de récolte</h2><p id="summary"></p><p id="window"></p><p id="detail"></p><p id="season"></p><h3>Étapes de croissance</h3><ol id="stages"></ol><h3>Travaux à prévoir</h3><ol id="activities"></ol><p id="signs"></p></section><p>Ce calendrier repose sur les durées de croissance et les températures régionales du modèle. Vérifiez la maturité dans votre parcelle et les indications propres à votre variété.</p></main></body></html>\n`;
+    const english = `/agriculture/harvest-date/${slug}`;
+    const page = replaceHeadLinks(html, href, {en: english, fr: href, "x-default": english});
     const dest = path.join(root, href, 'index.html');
     if (check) {
-      if (!fs.existsSync(dest) || fs.readFileSync(dest,'utf8') !== html) throw new Error('Calendrier à régénérer : '+slug);
+      if (!fs.existsSync(dest) || fs.readFileSync(dest,'utf8') !== page) throw new Error('Calendrier à régénérer : '+slug);
     } else {
       fs.mkdirSync(path.dirname(dest), {recursive:true});
-      fs.writeFileSync(dest, html);
+      fs.writeFileSync(dest, page);
     }
   }
 }
