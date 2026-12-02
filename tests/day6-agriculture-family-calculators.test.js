@@ -11,6 +11,12 @@ assert.match(
   }),
   /8 bags.*NGN 280,000/
 );
+const fertilizerBudget = (areaHa, rateKgHa, bagKg) => calculators.calculate('fertilizer-calculator', {
+  areaHa, rateKgHa, bagKg, bagPrice: 3000, currency: 'NGN'
+});
+assert.match(fertilizerBudget(0.28, 312.5, 12.5), /87.5 kg, 7 bags of 12.5 kg; purchase budget NGN 21,000/);
+assert.match(fertilizerBudget(0.28, 312.6, 12.5), /87.528 kg, 8 bags of 12.5 kg; purchase budget NGN 24,000/);
+assert.match(fertilizerBudget(0.01, 0.1, 25), /1 g, 1 bag of 25 kg/);
 assert.match(
   calculators.calculate('irrigation-calculator', {
     areaHa: 1.5, depthMm: 25, efficiencyPct: 75, cycles: 4

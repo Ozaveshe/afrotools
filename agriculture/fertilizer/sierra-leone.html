@@ -233,7 +233,7 @@
     </div>
 
     <div class="card">
-      <div class="card-head"><span class="card-title">&#128197; Application Schedule</span></div>
+      <div class="card-head"><span class="card-title" id="scheduleHeading">&#128197; Application Schedule</span></div>
       <div class="card-body" id="scheduleContainer"></div>
     </div>
 
@@ -367,7 +367,21 @@
     if(r.costSubsidy!==null){$('costSubsidyCard').style.display='block';$('rCostSubsidy').textContent=fmtC(r.costSubsidy)}else{$('costSubsidyCard').style.display='none'}
     $('rCostPerHa').textContent='Cost per hectare: '+fmtC(r.costPerHaMarket)+(r.costPerHaSubsidy!==null?' (or '+fmtC(r.costPerHaSubsidy)+' with subsidy)':'');
 
-    $('scheduleContainer').innerHTML=r.schedule.map(function(s,i){var n=[];if(s.nutrients.N>0)n.push(fmtN(s.nutrients.N)+' kg N');if(s.nutrients.P>0)n.push(fmtN(s.nutrients.P)+' kg P\u2082O\u2085');if(s.nutrients.K>0)n.push(fmtN(s.nutrients.K)+' kg K\u2082O');return'<div class="sched-item"><div class="sched-num">'+(i+1)+'</div><div><div class="sched-stage">'+s.stage+'</div><div class="sched-timing">'+s.timing+'</div><div class="sched-detail"><strong>'+n.join(' + ')+'</strong><br>'+s.note+'</div></div></div>'}).join('');
+    $('scheduleHeading').textContent = 'Application schedule for the whole ' + r.farmSizeHa + ' ha field';
+    var labels = { N: 'N', P: 'P₂O₅', K: 'K₂O' };
+    var stages = r.schedule.filter(function (stage) {
+      return Object.values(stage.nutrients).some(function (kg) { return kg > 0; });
+    });
+    $('scheduleContainer').innerHTML = stages.map(function (stage, index) {
+      var amounts = Object.keys(labels).filter(function (key) { return stage.nutrients[key] > 0; }).map(function (key) {
+        return stage.nutrients[key].toLocaleString('en-NG', { maximumFractionDigits: 2 }) + ' kg ' + labels[key];
+      });
+      var note = stage === r.schedule[0] && (!stage.nutrients.P || !stage.nutrients.K)
+        ? 'Use the nutrient quantities shown for this stage.' : stage.note;
+      return '<div class="sched-item"><div class="sched-num">' + (index + 1) + '</div><div><div class="sched-stage">' +
+        stage.stage + '</div><div class="sched-timing">' + stage.timing + '</div><div class="sched-detail"><strong>' +
+        amounts.join(' + ') + '</strong><br>' + note + '</div></div></div>';
+    }).join('') || 'The model gives zero additional N, P₂O₅ and K₂O for this field.';
 
     $('organicGrid').innerHTML=r.organic.map(function(o){return'<div class="org-card"><div class="org-val">'+fmtN(o.tonnes)+' t</div><div class="org-label">'+o.label+'<br><small>'+fmtN(o.kgNeeded)+' kg</small></div></div>'}).join('');
 

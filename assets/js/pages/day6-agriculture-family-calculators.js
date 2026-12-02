@@ -12,10 +12,15 @@
     },
     'fertilizer-calculator': function (values) {
       var kg = values.areaHa * values.rateKgHa;
-      var bags = Math.ceil(kg / values.bagKg);
-      var cost = bags * values.bagPrice;
-      return 'Estimate: ' + kg.toFixed(1) + ' kg, rounded up to ' + bags + ' bags of '
-        + values.bagKg.toFixed(0) + ' kg; purchase budget ' + money(values.currency, cost)
+      var ratio = kg / values.bagKg;
+      var nearest = Math.round(ratio);
+      // The area and rate can represent an exact bag count a few floating-point bits above an integer.
+      var bags = Math.abs(ratio - nearest) <= 2 * Number.EPSILON * ratio ? nearest : Math.ceil(ratio);
+      var quantity = kg > 0 && kg < 1
+        ? (kg * 1000).toLocaleString(undefined, { maximumFractionDigits: 3 }) + ' g'
+        : kg.toLocaleString(undefined, { maximumFractionDigits: 3 }) + ' kg';
+      return 'Estimate: ' + quantity + ', ' + bags + (bags === 1 ? ' bag' : ' bags') + ' of '
+        + values.bagKg + ' kg; purchase budget ' + money(values.currency, bags * values.bagPrice)
         + '. A soil test and local agronomist recommendation should set the application rate.';
     },
     'irrigation-calculator': function (values) {
