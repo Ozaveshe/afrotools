@@ -1771,6 +1771,227 @@ var AfroKitchenEngine = function() {
   // Four finite source-attributed display methods. These do not authorize publication
   // or write canonical recipe data. Shared by browser, static/index owners and API.
   var attributedMethods = {
+    "tuo-zaafi-gh": {
+      "id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+      "revision": "tuo-zaafi-stovetop-20261203",
+      "fields": {
+        "source": "https://afrifoodlinks.org/wp-content/uploads/2024/07/Tuo-Zaafi-with-Ayoyo.pdf",
+        "story": "This six-serving stovetop adaptation uses the hot pepper in the tomato stew. The ayoyo gets its flavour from dawadawa. Allow about 75 minutes of cooking for the three components in order; tougher cuts of meat need longer.",
+        "author": "AfroKitchen stovetop adaptation, drawing on AfriFOODlinks’ Accra recipe and Traditional Recipes from the Northern Region of Ghana",
+        "cook_time_minutes": 75,
+        "total_time_minutes": 100,
+        "prep_time_minutes": 25,
+        "default_servings": 6,
+        "serving_unit": "servings",
+        "yield_status": "recorded",
+        "description": "Northern Ghanaian maize swallow served with slippery ayoyo soup and a tomato-pepper stew.",
+        "image_url": "/assets/img/kitchen/tuo-zaafi-gh.webp",
+        "image_alt": "Tuo Zaafi with Ayoyo Soup recipe from Ghana",
+        "ingredients": [
+          {
+            "id": "3ef7db50-03fa-4f2c-831f-c01cc7b60eed",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 10,
+            "group_name": "Stew",
+            "amount": 500,
+            "unit": "g",
+            "name": "goat or beef",
+            "prep_note": "cut into small, even pieces",
+            "is_optional": false
+          },
+          {
+            "id": "2d7e3fcc-3a1c-4bbb-8c72-21c8a665cc51",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 20,
+            "group_name": "Stew",
+            "amount": 3,
+            "unit": "tbsp",
+            "name": "oil",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "430da607-d6f1-47d6-a064-8b73edc4d904",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 30,
+            "group_name": "Stew",
+            "amount": 1,
+            "unit": "large",
+            "name": "onion",
+            "prep_note": "sliced",
+            "is_optional": false
+          },
+          {
+            "id": "56b5bbd7-d843-4405-bf51-b908bab98e5e",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 40,
+            "group_name": "Stew",
+            "amount": 3,
+            "unit": "medium",
+            "name": "tomatoes",
+            "prep_note": "blended",
+            "is_optional": false
+          },
+          {
+            "id": "ed61f115-6a96-4bd2-b73d-1b373c6fedb6",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 50,
+            "group_name": "Stew",
+            "amount": 1,
+            "unit": "whole",
+            "name": "hot pepper",
+            "prep_note": "chopped, or use less for a milder stew",
+            "is_optional": false
+          },
+          {
+            "id": "source-tuo-water-6",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "group_name": "Stew",
+            "sort_order": 60,
+            "amount": 1,
+            "unit": "cup",
+            "name": "water for the stew",
+            "prep_note": "plus a splash if needed",
+            "is_optional": false
+          },
+          {
+            "id": "eea67863-1d8f-4541-b7b3-7aa579556c2c",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 70,
+            "group_name": "Ayoyo",
+            "amount": 4,
+            "unit": "cups",
+            "name": "ayoyo or jute leaves",
+            "prep_note": "wash, then chop finely",
+            "is_optional": false
+          },
+          {
+            "id": "6ae3da70-5e37-4177-97f9-9aad0af63aa4",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 80,
+            "group_name": "Ayoyo",
+            "amount": 1,
+            "unit": "tsp",
+            "name": "ground dawadawa",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "source-tuo-water-9",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "group_name": "Ayoyo",
+            "sort_order": 90,
+            "amount": 1,
+            "unit": "cup",
+            "name": "water for the ayoyo",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "bcdd42e1-e665-4f2d-9a5e-bf0d29248a1d",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 100,
+            "group_name": "Tuo",
+            "amount": 2,
+            "unit": "cups",
+            "name": "maize flour",
+            "prep_note": "finely ground",
+            "is_optional": false
+          },
+          {
+            "id": "1835b399-3802-4e0d-a61d-9f04b373d628",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 110,
+            "group_name": "Tuo",
+            "amount": 0.5,
+            "unit": "cup",
+            "name": "cassava flour",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "source-tuo-water-12",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "group_name": "Tuo",
+            "sort_order": 120,
+            "amount": 1,
+            "unit": "cup",
+            "name": "cool water for the slurry",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "source-tuo-water-13",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "group_name": "Tuo",
+            "sort_order": 130,
+            "amount": 4,
+            "unit": "cups",
+            "name": "water for the porridge",
+            "prep_note": null,
+            "is_optional": false
+          },
+          {
+            "id": "bc93a8ab-16b7-4854-ab24-4e354779a795",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "sort_order": 140,
+            "group_name": "Finishing",
+            "amount": 0,
+            "unit": "",
+            "name": "salt",
+            "prep_note": "to taste",
+            "is_optional": false
+          }
+        ],
+        "steps": [
+          {
+            "id": "bee754bc-4e77-4696-a2f9-a01d3198e2c7",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "step_number": 1,
+            "title": "Simmer the tomato stew",
+            "instruction": "Heat the oil over medium heat. Soften the onion, then stir in the hot pepper and tomatoes. When the tomatoes are pulpy, add the meat, the stew water and a pinch of salt. Cover and simmer gently. Check the meat after 35 minutes; keep cooking until fork-tender, adding a splash of water if the pan dries out. Uncover to reduce a watery sauce.",
+            "timer_seconds": 2100,
+            "timer_label": "Check meat tenderness"
+          },
+          {
+            "id": "0ca8ae43-e39b-4e38-8eae-1c40de2f6b56",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "step_number": 2,
+            "title": "Cook the ayoyo",
+            "instruction": "In a second pan, bring the ayoyo water and dawadawa to a simmer. Add the chopped leaves and stir and beat them gently as they soften. Check after 10 minutes: the soup should run off the spoon in glossy strands. Season to taste and cover to keep warm.",
+            "timer_seconds": 600,
+            "timer_label": "Check ayoyo texture"
+          },
+          {
+            "id": "a0ec2d7a-a6d8-46b4-a7f3-5e3c4c25f6be",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "step_number": 3,
+            "title": "Start the maize porridge",
+            "instruction": "Whisk one-third of the maize flour with all the cool slurry water until smooth. Bring the separate porridge water to a boil, pour in the slurry and stir. Lower the heat and cook for about 7 minutes, stirring from the bottom until it thickens. Scoop about one-third of the porridge into a bowl for adjusting the dough.",
+            "timer_seconds": 420,
+            "timer_label": "Check porridge thickness"
+          },
+          {
+            "id": "source-tuo-beat-dough",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "step_number": 4,
+            "title": "Beat the tuo",
+            "instruction": "Mix the remaining maize flour with the cassava flour. Sprinkle the dry mixture gradually into the hot porridge, beating with a sturdy spoon. Work out any lumps against the pot. Add the reserved porridge a spoonful at a time as needed. Cook over low heat, stirring and turning the dough for about 10 minutes, until smooth, soft enough to scoop and free of floury pockets.",
+            "timer_seconds": 600,
+            "timer_label": "Check the dough"
+          },
+          {
+            "id": "61d8bda2-d015-4abe-9bf9-8d49e4d5ca12",
+            "recipe_id": "ed3cf684-78f4-4ba2-a5d3-c6b66cacebc0",
+            "step_number": 5,
+            "title": "Serve the three components",
+            "instruction": "Scoop the warm tuo into mounds with a damp spoon. Ladle ayoyo alongside each mound, then spoon the tomato and meat stew over or beside it.",
+            "timer_seconds": null,
+            "timer_label": null
+          }
+        ]
+      }
+    },
     "mandazi-tanzania-tz": {
       "id": "7b24d43e-e00f-47fe-8943-0dbf74b81bc0",
       "revision": "mandazi-malaquias-20171122-v1",

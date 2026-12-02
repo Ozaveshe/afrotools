@@ -723,6 +723,9 @@ const recipes = [
   }),
   recipe({
     slug: "tuo-zaafi-gh",
+    source: "https://afrifoodlinks.org/wp-content/uploads/2024/07/Tuo-Zaafi-with-Ayoyo.pdf",
+    author: "AfroKitchen stovetop adaptation, drawing on AfriFOODlinks’ Accra recipe and Traditional Recipes from the Northern Region of Ghana",
+    method_revision: "tuo-zaafi-stovetop-20261203",
     name: "Tuo Zaafi with Ayoyo Soup",
     description:
       "Northern Ghanaian maize swallow served with slippery ayoyo soup and a tomato-pepper stew.",
@@ -733,11 +736,11 @@ const recipes = [
     tags: ["maize", "ayoyo", "swallow", "northern ghana"],
     diet_tags: ["gluten-free", "dairy-free"],
     prep_time_minutes: 25,
-    cook_time_minutes: 60,
+    cook_time_minutes: 75,
     difficulty: "medium",
     default_servings: 6,
     story:
-      "Tuo Zaafi is northern Ghana on a plate: smooth maize dough, ayoyo's draw, and a stew that carries meat, pepper, and dawadawa depth.",
+      "This six-serving stovetop adaptation uses the hot pepper in the tomato stew. The ayoyo gets its flavour from dawadawa. Allow about 75 minutes of cooking for the three components in order; tougher cuts of meat need longer.",
     occasion: "Best for lunch, northern Ghanaian family meals, and soup-and-swallow nights.",
     best_served_with: "Ayoyo soup, tomato stew, goat, beef, or fish.",
     regional_variations:
@@ -754,27 +757,31 @@ const recipes = [
       "Beat the dough firmly until smooth and elastic."
     ],
     sources: [
-      source("Pulse Ghana - Tuo Zaafi and Ayoyo Soup", "https://www.pulse.com.gh/story/pulse-food-how-to-prepare-tuo-zaafi-and-ayoyo-soup-2024072318585616323", ["Tuo Zaafi", "ayoyo soup", "Ghana"]),
+      source("Traditional Recipes from the Northern Region of Ghana, p. 18", "https://nutritionconnect.org/sites/default/files/2021-02/eb0268_Traditional%20recipes%20from%20the%20Northern%20Region%20of%20Ghana.pdf", ["slurry", "reserved porridge", "gradual addition of maize and cassava flour"]),
       source("AfriFoodLinks - Tuo Zaafi with Ayoyo", "https://afrifoodlinks.org/wp-content/uploads/2024/07/Tuo-Zaafi-with-Ayoyo.pdf", ["ayoyo", "goat stew", "pressure cooker method"])
     ],
     ingredients: [
-      ingredient("Tuo", 2, "cups", "maize flour"),
-      ingredient("Tuo", 0.5, "cup", "cassava flour"),
-      ingredient("Tuo", 5, "cups", "water"),
-      ingredient("Ayoyo", 4, "cups", "ayoyo or jute leaves", "chopped"),
-      ingredient("Ayoyo", 1, "tsp", "ground dawadawa"),
-      ingredient("Ayoyo", 1, "whole", "hot pepper"),
-      ingredient("Stew", 500, "g", "goat or beef", "cut up"),
-      ingredient("Stew", 3, "medium", "tomatoes", "blended"),
-      ingredient("Stew", 1, "large", "onion", "sliced"),
+      ingredient("Stew", 500, "g", "goat or beef", "cut into small, even pieces"),
       ingredient("Stew", 3, "tbsp", "oil"),
+      ingredient("Stew", 1, "large", "onion", "sliced"),
+      ingredient("Stew", 3, "medium", "tomatoes", "blended"),
+      ingredient("Stew", 1, "whole", "hot pepper", "chopped, or use less for a milder stew"),
+      ingredient("Stew", 1, "cup", "water for the stew", "plus a splash if needed"),
+      ingredient("Ayoyo", 4, "cups", "ayoyo or jute leaves", "wash, then chop finely"),
+      ingredient("Ayoyo", 1, "tsp", "ground dawadawa"),
+      ingredient("Ayoyo", 1, "cup", "water for the ayoyo"),
+      ingredient("Tuo", 2, "cups", "maize flour", "finely ground"),
+      ingredient("Tuo", 0.5, "cup", "cassava flour"),
+      ingredient("Tuo", 1, "cup", "cool water for the slurry"),
+      ingredient("Tuo", 4, "cups", "water for the porridge"),
       ingredient("Finishing", 0, "", "salt", "to taste")
     ],
     steps: [
-      step("Cook stew", "Simmer meat with onion, tomato, pepper, oil, and salt until tender and saucy.", 35, "stew"),
-      step("Cook ayoyo", "Simmer ayoyo with dawadawa, pepper, and a little water until slippery and bright green.", 12, "ayoyo"),
-      step("Make tuo", "Whisk maize flour into water, cook to a porridge, then beat in cassava flour until smooth and stretchy.", 18, "tuo"),
-      step("Serve", "Shape Tuo Zaafi into mounds and serve with ayoyo soup and stew.", 3, "plate")
+      step("Simmer the tomato stew", "Heat the oil over medium heat. Soften the onion, then stir in the hot pepper and tomatoes. When the tomatoes are pulpy, add the meat, the stew water and a pinch of salt. Cover and simmer gently. Check the meat after 35 minutes; keep cooking until fork-tender, adding a splash of water if the pan dries out. Uncover to reduce a watery sauce.", 35, "Check meat tenderness"),
+      step("Cook the ayoyo", "In a second pan, bring the ayoyo water and dawadawa to a simmer. Add the chopped leaves and stir and beat them gently as they soften. Check after 10 minutes: the soup should run off the spoon in glossy strands. Season to taste and cover to keep warm.", 10, "Check ayoyo texture"),
+      step("Start the maize porridge", "Whisk one-third of the maize flour with all the cool slurry water until smooth. Bring the separate porridge water to a boil, pour in the slurry and stir. Lower the heat and cook for about 7 minutes, stirring from the bottom until it thickens. Scoop about one-third of the porridge into a bowl for adjusting the dough.", 7, "Check porridge thickness"),
+      step("Beat the tuo", "Mix the remaining maize flour with the cassava flour. Sprinkle the dry mixture gradually into the hot porridge, beating with a sturdy spoon. Work out any lumps against the pot. Add the reserved porridge a spoonful at a time as needed. Cook over low heat, stirring and turning the dough for about 10 minutes, until smooth, soft enough to scoop and free of floury pockets.", 10, "Check the dough"),
+      { title: "Serve the three components", instruction: "Scoop the warm tuo into mounds with a damp spoon. Ladle ayoyo alongside each mound, then spoon the tomato and meat stew over or beside it.", timer_seconds: null, timer_label: null }
     ]
   }),
   recipe({
