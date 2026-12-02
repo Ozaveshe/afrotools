@@ -21,7 +21,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Ride-Hailing Fare Estimator Africa",
-  "description": "Estimate Uber and Bolt fares across 15 African countries with surge pricing.",
+  "description": "Estimate Uber and Bolt fares across 10 African countries with surge pricing.",
   "url": "https://afrotools.com/tools/ride-fare/",
   "applicationCategory": "TravelApplication",
   "operatingSystem": "Web",
@@ -161,7 +161,7 @@ details[open] summary::after{content:'\2212'}
     <h1>Ride-Hailing <em>Fare Estimator</em></h1>
     <p class="tool-hero-sub">Estimate Uber, Bolt, and local app fares across African cities. Compare economy vs comfort, see surge pricing, and calculate monthly commute costs.</p>
     <div class="tool-pills">
-      <span class="pill">&#x1f695; 15 Countries</span>
+      <span class="pill">&#x1f695; 10 Countries</span>
       <span class="pill">&#x1f4b0; Free</span>
       <span class="pill">&#x23f1;&#xfe0f; Instant Results</span>
     </div>
@@ -171,7 +171,8 @@ details[open] summary::after{content:'\2212'}
 <div class="container" role="main">
   <div class="card">
     <h2>&#x1f4cd; Enter Your Trip Details</h2>
-    <div class="form-grid">
+    <p>Country-level planning rates are shared across the listed cities. Check the current quote in the operator’s app before booking.</p>
+    <div class="form-grid" id="rideInputs">
       <div class="field">
         <label for="rideCountry">Country</label>
         <select id="rideCountry" onchange="updateRideCity()">
@@ -188,20 +189,20 @@ details[open] summary::after{content:'\2212'}
         </select>
       </div>
       <div class="field">
-        <label>City</label>
-        <select id="rideCity" aria-label="Ride City"></select>
+        <label for="rideCity">City</label>
+        <select id="rideCity"></select>
       </div>
       <div class="field">
-        <label>Distance (km)</label>
-        <input aria-label="E.g. 8" type="number" id="rideDistance" placeholder="e.g. 8" value="8" min="1">
+        <label for="rideDistance">Distance (km)</label>
+        <input type="number" id="rideDistance" placeholder="e.g. 8" value="8" min="1" step="any" required>
       </div>
       <div class="field">
-        <label>Estimated Travel Time (minutes)</label>
-        <input aria-label="E.g. 20" type="number" id="rideTime" placeholder="e.g. 20" value="20" min="1">
+        <label for="rideTime">Estimated Travel Time (minutes)</label>
+        <input type="number" id="rideTime" placeholder="e.g. 20" value="20" min="1" step="any" required>
       </div>
       <div class="field">
-        <label>Time of Day</label>
-        <select id="rideSurge" aria-label="Ride Surge">
+        <label for="rideSurge">Time of Day</label>
+        <select id="rideSurge">
           <option value="1.0">Normal (Off-peak)</option>
           <option value="1.5">Busy (Evening rush)</option>
           <option value="2.0">Peak (Morning rush)</option>
@@ -209,8 +210,8 @@ details[open] summary::after{content:'\2212'}
         </select>
       </div>
       <div class="field">
-        <label>Daily Commute Trips per Month</label>
-        <input aria-label="E.g. 44" type="number" id="rideMonthly" placeholder="e.g. 44" value="44" min="0">
+        <label for="rideMonthly">Daily Commute Trips per Month</label>
+        <input type="number" id="rideMonthly" placeholder="e.g. 44" value="44" min="0">
         <span class="hint">2 trips/day × 22 working days = 44</span>
       </div>
     </div>
@@ -328,7 +329,24 @@ function updateRideCity() {
 }
 updateRideCity();
 
+function clearRideEstimate() {
+  document.getElementById('rideResults').classList.remove('on');
+  ['rideProviders', 'rideMonthlyBox', 'surgeBanner'].forEach(function (id) {
+    document.getElementById(id).textContent = '';
+  });
+}
+var rideInputs = document.getElementById('rideInputs');
+rideInputs.addEventListener('input', clearRideEstimate);
+rideInputs.addEventListener('change', clearRideEstimate);
+
 function calcRideFare() {
+  clearRideEstimate();
+  var invalid = rideInputs.querySelector(':invalid');
+  if (invalid) {
+    invalid.focus();
+    invalid.reportValidity();
+    return;
+  }
   var country = document.getElementById('rideCountry').value;
   var dist = parseFloat(document.getElementById('rideDistance').value) || 0;
   var time = parseFloat(document.getElementById('rideTime').value) || 0;
@@ -336,11 +354,12 @@ function calcRideFare() {
   var monthlyTrips = parseFloat(document.getElementById('rideMonthly').value) || 0;
 
   var data = RIDE_DATA[country];
-  if (!data || dist === 0) { alert('Please enter distance.'); return; }
+  if (!data) return;
 
   var surgeEl = document.getElementById('surgeBanner');
   if (surge > 1) {
-    surgeEl.innerHTML = '<div class="surge-warning">&#x26a0;&#xfe0f; Surge pricing active: ' + surge + 'x multiplier. Fares are ' + Math.round((surge-1)*100) + '% higher than normal. Consider waiting 15-20 minutes for surge to drop.</div>';
+    var surgeLabel = document.documentElement.lang === 'fr' ? 'Majoration choisie' : 'Selected demand multiplier';
+    surgeEl.textContent = surgeLabel + ' × ' + surge;
   } else {
     surgeEl.innerHTML = '';
   }

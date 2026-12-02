@@ -567,6 +567,8 @@ const appTranslations = {
     'Partner clearing, shipping, insurance, finance, and dealer quote zones are ready to connect.': 'Les mises en relation avec transitaires, transporteurs, assureurs, financeurs ou vendeurs exigent une action explicite.'
   },
   'ride-fare': {
+    '10 Countries': '10 pays',
+    'Country-level planning rates are shared across the listed cities. Check the current quote in the operator’s app before booking.': 'Les villes proposées partagent les mêmes tarifs indicatifs du pays. Vérifiez le prix actuel dans l’application de l’opérateur avant de réserver.',
     'Enter Your Trip Details': 'Saisissez les détails de la course',
     'Estimated Travel Time (minutes)': 'Durée estimée (minutes)',
     'Time of Day': 'Période de la journée',

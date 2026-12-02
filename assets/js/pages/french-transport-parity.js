@@ -538,6 +538,13 @@
       scheduleFreshResultCheck();
       return;
     }
+    if (appId === 'ride-fare') {
+      var invalidFareField = container.querySelector('#rideInputs :invalid');
+      if (invalidFareField) {
+        invalidFareField.focus();
+        invalidFareField.reportValidity();
+      }
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     clearVisibleResults();

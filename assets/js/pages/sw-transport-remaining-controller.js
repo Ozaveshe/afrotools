@@ -74,7 +74,21 @@
     status.textContent = 'Makadirio yamekamilika kwenye kifaa hiki.';
   }
 
+  var rideFields = kind === 'rideFare' && document.querySelector('.swt-form');
+  if (rideFields) {
+    rideFields.querySelectorAll('input[type="number"]').forEach(function (field) { field.required = true; });
+    rideFields.addEventListener('input', function () { clear(); });
+    rideFields.addEventListener('change', function () { clear(); });
+  }
+
   root.swtCalc = function calculateTransport() {
+    var invalidRideField = rideFields && rideFields.querySelector(':invalid');
+    if (invalidRideField) {
+      clear('Kagua sehemu iliyoangaziwa.');
+      invalidRideField.focus();
+      invalidRideField.reportValidity();
+      return;
+    }
     render(engine.calculate(kind, values(), checklist()));
   };
 
