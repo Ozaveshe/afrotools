@@ -107,5 +107,17 @@ test('non-Solar presets and report entry points retain original behavior', () =>
   assert.equal(h.ids.get('fuelType').value, 'petrol');
   assert.equal(h.events.length, 6);
   for (const name of ['saveEnergyReport', 'downloadEnergyPdf', 'buildReport']) assert.equal(typeof h.window.AfroEnergyTools[name], 'function');
-  assert.ok(h.nodes.some(n => n.textContent === 'Competitor check'));
+  assert.ok(!h.nodes.some(n => n.textContent === 'Competitor check'));
+  assert.ok(h.nodes.some(n => n.textContent === 'Assumptions and reference tools'));
+  assert.ok(h.nodes.some(n => n.tagName === 'DETAILS'));
+  assert.ok(h.nodes.some(n => n.tagName === 'A' && /^https:/.test(n.href || '')));
+});
+
+test('energy guides omit internal competitive-review prose while retaining references', () => {
+  for (const slug of ['generator-fuel', 'energy-audit', 'mini-grid-feasibility', 'water-bill']) {
+    const h = setup({ route: '/tools/' + slug + '/' });
+    assert.ok(!h.nodes.some(n => /Competitor check|Assumptions and competitor cues|Added audit-before-solar/.test(n.textContent || '')), slug);
+    assert.ok(h.nodes.some(n => n.tagName === 'DETAILS'), slug);
+    assert.ok(h.nodes.some(n => n.tagName === 'A' && /^https:/.test(n.href || '')), slug);
+  }
 });
