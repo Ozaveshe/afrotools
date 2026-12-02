@@ -2,7 +2,7 @@
   "use strict";
   var root = document.querySelector("[data-creator-scripts-native]");
   var engine = window.AfroTools && window.AfroTools.CreatorScriptsEngine;
-  if (!root || !engine) return;
+  if (!root || !engine || typeof engine.generateLocalScript !== "function" || typeof engine.exportPlainText !== "function") return;
   var language = root.getAttribute("data-lang") || "en";
   var fr = language === "fr", sw = language === "sw";
   var form = root.querySelector("form"), output = root.querySelector("[data-output]");
@@ -34,4 +34,9 @@
   root.querySelector("[data-txt]").onclick = function () { if (last) download("creator-script.txt", "text/plain;charset=utf-8", engine.exportPlainText(last, language)); };
   var reset = root.querySelector("[data-reset]");
   if (reset) reset.onclick = function () { form.reset(); last = null; output.innerHTML = ""; output.hidden = true; actions.hidden = true; status.textContent = sw ? "Mfano wa awali umerejeshwa." : fr ? "Exemple initial restauré." : "Example restored."; form.elements.topic.focus(); };
+  var startupNote = root.querySelector("[data-startup-note]");
+  if (startupNote) {
+    form.querySelectorAll("[data-startup-control]").forEach(function (control) { control.disabled = false; });
+    startupNote.hidden = true;
+  }
 }());
