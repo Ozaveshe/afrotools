@@ -252,7 +252,7 @@ html[data-theme="dark"] .result-display .formatted{color:var(--color-primary-dar
 <div class="card-body">
 <label for="amount">Amount in Ghana Cedis (GHS)</label>
 <input type="text" id="amount" inputmode="decimal" aria-describedby="amountHelp amountError" placeholder="e.g. 12,500.75" style="font-size:1.2rem;padding:14px" oninput="convert()" disabled data-amount-control>
-<p id="amountHelp">Enter a non-negative amount or paste GHS 1,250.75 or GH₵1,250.75. The maximum is GHS 999,999,999,999.99 after rounding. Extra decimal places are rounded to the nearest pesewa, with 5 rounded up.</p>
+<p id="amountHelp">Enter a non-negative amount or paste GHS 1,250.75 or GH₵1 250.75. Use the same separator between each group of three digits. The maximum is GHS 999,999,999,999.99 after rounding. Extra decimal places are rounded to the nearest pesewa, with 5 rounded up.</p>
 <p id="amountError" role="status" aria-live="polite">Loading converter…</p>
 <details class="quick-amounts">
 <summary>Try a common amount</summary>
@@ -590,7 +590,12 @@ function convert() {
   if (typeof finishAmountPrint === 'function') finishAmountPrint();
   const input = document.getElementById('amount');
   const digits = input.value.trim().replace(/^(?:GHS|GH₵|₵)\s*(?=\d|\.\d)/i, '');
-  const amount = window.AfroTools.engines.amountWordsInput.parse(digits, '999999999999');
+  const groupedWithSpaces = /^\d{1,3}([ \u00A0\u202F])\d{3}(?:\1\d{3})*(?:\.\d*)?$/.test(digits);
+  const normalized = groupedWithSpaces ? digits.replace(/[ \u00A0\u202F]/g, '') : digits;
+  const amount = window.AfroTools.engines.amountWordsInput.parse(normalized, '999999999999');
+  if (!amount.valid && !groupedWithSpaces && /^[\d.,\s]+$/.test(digits) && /\d\s+\d/.test(digits)) {
+    amount.error = 'Use a dot for decimals and one consistent separator between groups of three digits, for example GHS 1 500 000.00.';
+  }
   lastWords = '';
   lastDocumentLine = '';
   document.getElementById('copyStatus').textContent = '';
