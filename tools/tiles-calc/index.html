@@ -215,7 +215,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 <div class="row3">
 <div><label>Grout Width (mm)</label><input aria-label="GroutWidth" type="number" id="groutWidth" value="3" step="0.5" min="0" max="10"></div>
 <div><label>Wastage %</label><input aria-label="Wastage" type="number" id="wastage" value="10" min="0" max="30"></div>
-<div><label>Price/Tile (optional)</label><input aria-label="E.g. 350" type="number" id="pricePerTile" placeholder="e.g. 350" min="0" step="10"></div>
+<div><label for="pricePerTile">Price/Tile (optional)</label><input type="number" id="pricePerTile" placeholder="e.g. 350" min="0" step="any"></div>
+<div><label for="tilesPerBox">Tiles per box</label><input type="number" id="tilesPerBox" min="1" step="1" value="8" required></div>
 </div>
 <div style="margin-top:14px">
 <label>Laying Pattern</label>
@@ -234,9 +235,10 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 <div class="card-body">
 <div class="result-grid" id="resultGrid"></div>
 <div id="tileViz"></div>
+<button type="button" id="exportTilePurchase">Download tile purchase CSV</button>
 <div id="costSection" style="margin-top:14px;display:none">
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;text-align:center">
-<div style="font-size:.68rem;color:#15803d;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Estimated Cost</div>
+<div style="font-size:.68rem;color:#15803d;font-weight:600;text-transform:uppercase;letter-spacing:.06em">Loose tile cost</div>
 <div id="costValue" style="font-size:1.6rem;font-weight:800;color:#15803d;margin-top:4px"></div>
 <div id="costNote" style="font-size:.72rem;color:#4ade80;margin-top:3px"></div>
 </div>

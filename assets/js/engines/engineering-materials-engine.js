@@ -131,6 +131,12 @@
     if (wastagePct < 0) return fail("invalid_wastage");
     var wasteTiles = Math.ceil((tilesExact * wastagePct) / 100);
     var totalTiles = Math.ceil(tilesExact) + wasteTiles;
+    var tilesPerBox = input.tilesPerBox === undefined ? 8 : Number(input.tilesPerBox);
+    if (!Number.isSafeInteger(tilesPerBox) || tilesPerBox < 1) return fail("invalid_box_size");
+    var boxesNeeded = Math.ceil(totalTiles / tilesPerBox);
+    var boxedTiles = boxesNeeded * tilesPerBox;
+    var boxCost = boxedTiles * Number(input.pricePerTile || 0);
+    if (!Number.isSafeInteger(boxedTiles) || !Number.isFinite(boxCost)) return fail("invalid_purchase_total");
     return {
       floorArea: floorArea,
       wallArea: wallArea,
@@ -138,7 +144,10 @@
       tilesExact: tilesExact,
       wasteTiles: wasteTiles,
       totalTiles: totalTiles,
-      boxesNeeded: Math.ceil(totalTiles / 8),
+      tilesPerBox: tilesPerBox,
+      boxesNeeded: boxesNeeded,
+      boxedTiles: boxedTiles,
+      boxCost: boxCost,
       tilesPerSqm:
         1 /
         ((Number(input.tileLengthCm) / 100) *
