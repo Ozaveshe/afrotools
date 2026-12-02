@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-creator-calendar-native]");
-  if (!root || !window.CreatorCalendarEngine) return;
+  if (!root || !window.CreatorCalendarEngine || typeof window.CreatorCalendarEngine.buildLocalPlan !== "function") return;
   var locale = root.getAttribute("data-lang");
   var fr = locale === "fr";
   var sw = locale === "sw";
@@ -103,4 +103,9 @@
   root.querySelector("[data-csv]").addEventListener("click", function () {
     if (lastPlan) download("creator-calendar.csv", "text/csv;charset=utf-8", csv(lastPlan));
   });
+  var startupNote = root.querySelector("[data-startup-note]");
+  if (startupNote) {
+    form.querySelectorAll("[data-startup-control]").forEach(function (control) { control.disabled = false; });
+    startupNote.hidden = true;
+  }
 })();
