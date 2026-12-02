@@ -1,6 +1,6 @@
 # Image library audit
 
-Generated 2026-11-28T10:27:53.857Z. Repository proof only; no deployment.
+Generated 2026-12-02T07:26:32.671Z. Repository proof only; no deployment.
 
 - images: 3199
 - placed: 2484
