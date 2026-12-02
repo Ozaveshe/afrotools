@@ -626,6 +626,27 @@ function localizeSolarRuntimeCopy(html) {
   });
 }
 
+function localizeEstimateForm(html) {
+  const labels = {
+    monthlyBill: "Facture mensuelle d’électricité",
+    generatorSpend: "Dépenses mensuelles en carburant du groupe électrogène",
+    interestPct: "Taux d’intérêt annuel du financement (%)",
+    maintenancePct: "Frais d’entretien annuels (% du coût du système)",
+  };
+  for (const [id, label] of Object.entries(labels)) {
+    html = html.replace(new RegExp('(<label for="' + id + '">)[^<]*(</label>)'), '$1' + label + '$2');
+  }
+  return html
+    .replace(/(id="fuelPriceHelp">)Replace with a recent receipt where possible\./g, "$1Si possible, saisissez le prix au litre figurant sur un reçu récent.")
+    .replace(/(id="resultStatus"[^>]*>)[^<]*(?:defaults|sharper estimate)[^<]*(<\/p>)/gi,
+      "$1Cette estimation utilise les hypothèses du pays sélectionné. Saisissez votre facture d’électricité et vos dépenses de carburant pour l’adapter à votre situation.$2")
+    .replace(/>1\.5 kW small-home plan</g, ">1,5 kW pour une petite maison<")
+    .replace(/>mensuel savings</gi, ">Économies mensuelles<")
+    .replace(/>mensuel relief after maintenance allowance\.</gi, ">Économies mensuelles après déduction des frais d’entretien.<")
+    .replace(/>mensuel generation</gi, ">Production mensuelle<")
+    .replace(/>calculer \/ view résultats</gi, ">Calculer et voir les résultats<");
+}
+
 function processHtml(html) {
   html = ensureSolarCountryPickerReadiness(html);
   html = localizeFrenchSolarRoutes(html);
@@ -676,7 +697,7 @@ function processHtml(html) {
     if (inPlainScript || inStyle) { out += part; continue; }
     out += translateSegment(part); // text nodes + JSON-LD content
   }
-  return out;
+  return localizeEstimateForm(out);
 }
 
 function main() {
@@ -696,4 +717,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { processHtml, frenchSolarCountryDisplayNames };
+module.exports = { processHtml, frenchSolarCountryDisplayNames, localizeEstimateForm };
