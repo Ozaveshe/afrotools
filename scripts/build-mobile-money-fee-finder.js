@@ -38,6 +38,24 @@ Object.assign(COPY.en,{invalidAmount:'Enter a valid positive amount in the selec
 Object.assign(COPY.fr,{invalidAmount:'Saisissez un montant positif valide dans la devise de l’opérateur sélectionné.',calculationFailed:'Le calcul des frais a échoué. Vérifiez les champs et réessayez.'});
 Object.assign(COPY.sw,{badgeSource:'Rejea rasmi zilizochapishwa',badgeLocal:'Hesabu kwenye kifaa',badgeUnavailable:'Kutopatikana kunaonyeshwa wazi',invalidAmount:'Weka kiasi halali chanya katika sarafu ya mtoa huduma aliyechaguliwa.',calculationFailed:'Ada haikuweza kuhesabiwa. Kagua taarifa na ujaribu tena.',catalogUnavailable:'Katalogi ya ada zilizochapishwa haipatikani.',reasonLabels:{PROVIDER_NOT_VERIFIED:'Mtoa huduma hajathibitishwa.',ACTION_NOT_VERIFIED:'Kitendo hakijathibitishwa kwa mtoa huduma huyu.',AMOUNT_OUTSIDE_VERIFIED_BANDS:'Kiasi kiko nje ya viwango vilivyothibitishwa.'}});
 const MARKET_COUNTRIES=JSON.parse(fs.readFileSync(path.join(ROOT,'data/registry/countries.json'),'utf8'));
+Object.assign(COPY.en,{
+ reasonLabels:{PROVIDER_NOT_VERIFIED:'This provider is not in the published tariff catalog.',ACTION_NOT_VERIFIED:'This action is not covered by the recorded tariff.',AMOUNT_OUTSIDE_VERIFIED_BANDS:'This amount has no fee in the recorded bands for the selected action. A missing fee does not mean a free transfer.'},
+ unavailableNext:'Check the recipient network and the operator source, or obtain a quote from the provider before confirming a transaction. You can compare the fees you checked below.',
+ recordedRange:'Recorded bands for this action run from {min} to {max}. Check the source for any gaps and account limits.',
+ compareChecked:'Compare checked fee quotes'
+});
+Object.assign(COPY.fr,{
+ reasonLabels:{PROVIDER_NOT_VERIFIED:'Cet opérateur ne figure pas dans le catalogue de tarifs publiés.',ACTION_NOT_VERIFIED:'Cette opération ne figure pas dans le barème enregistré.',AMOUNT_OUTSIDE_VERIFIED_BANDS:'Aucun frais n’est indiqué pour ce montant et cette opération dans les tranches enregistrées. Un frais absent ne signifie pas un transfert gratuit.'},
+ unavailableNext:'Vérifiez le réseau du destinataire et la source de l’opérateur, ou demandez un devis avant de confirmer une transaction. Vous pouvez comparer ci-dessous les frais que vous avez vérifiés.',
+ recordedRange:'Les tranches enregistrées pour cette opération vont de {min} à {max}. Consultez la source pour les montants non couverts et les limites du compte.',
+ compareChecked:'Comparer les devis vérifiés'
+});
+Object.assign(COPY.sw,{
+ reasonLabels:{PROVIDER_NOT_VERIFIED:'Mtoa huduma huyu hayumo katika katalogi ya ada zilizochapishwa.',ACTION_NOT_VERIFIED:'Kitendo hiki hakijajumuishwa katika jedwali lililohifadhiwa.',AMOUNT_OUTSIDE_VERIFIED_BANDS:'Hakuna ada iliyoorodheshwa kwa kiasi hiki na kitendo kilichochaguliwa. Ada kutokuwepo haimaanishi kutuma bila malipo.'},
+ unavailableNext:'Kagua mtandao wa mpokeaji na chanzo cha mtoa huduma, au pata nukuu kutoka kwa mtoa huduma kabla ya kuthibitisha muamala. Unaweza kulinganisha ada ulizokagua hapa chini.',
+ recordedRange:'Viwango vilivyohifadhiwa kwa kitendo hiki vinaanzia {min} hadi {max}. Kagua chanzo kwa kiasi kisichojumuishwa na mipaka ya akaunti.',
+ compareChecked:'Linganisha nukuu za ada ulizokagua'
+});
 Object.values(COPY).forEach(copy=>{copy.marketCountries=MARKET_COUNTRIES.map(country=>({id:country.isoCode,currency:country.currency,names:[country.displayNames.fr,country.displayNames.en,country.displayNames.sw,country.routeSlug].filter(Boolean)}));});
 function esc(value){return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function money(value,currency,locale){return Number(value).toLocaleString(locale,{maximumFractionDigits:2})+' '+currency;}
