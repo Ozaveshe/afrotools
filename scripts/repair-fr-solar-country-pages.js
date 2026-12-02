@@ -628,23 +628,23 @@ function localizeSolarRuntimeCopy(html) {
 
 function localizeEstimateForm(html) {
   const labels = {
-    monthlyBill: "Facture mensuelle d’électricité",
-    generatorSpend: "Dépenses mensuelles en carburant du groupe électrogène",
-    interestPct: "Taux d’intérêt annuel du financement (%)",
-    maintenancePct: "Frais d’entretien annuels (% du coût du système)",
+    monthlyBill: "Facture mensuelle dâ€™Ã©lectricitÃ©",
+    generatorSpend: "DÃ©penses mensuelles en carburant du groupe Ã©lectrogÃ¨ne",
+    interestPct: "Taux dâ€™intÃ©rÃªt annuel du financement (%)",
+    maintenancePct: "Frais dâ€™entretien annuels (% du coÃ»t du systÃ¨me)",
   };
   for (const [id, label] of Object.entries(labels)) {
     html = html.replace(new RegExp('(<label for="' + id + '">)[^<]*(</label>)'), '$1' + label + '$2');
   }
   return html
-    .replace(/(id="fuelPriceHelp">)Replace with a recent receipt where possible\./g, "$1Si possible, saisissez le prix au litre figurant sur un reçu récent.")
+    .replace(/(id="fuelPriceHelp">)Replace with a recent receipt where possible\./g, "$1Si possible, saisissez le prix au litre figurant sur un reÃ§u rÃ©cent.")
     .replace(/(id="resultStatus"[^>]*>)[^<]*(?:defaults|sharper estimate)[^<]*(<\/p>)/gi,
-      "$1Cette estimation utilise les hypothèses du pays sélectionné. Saisissez votre facture d’électricité et vos dépenses de carburant pour l’adapter à votre situation.$2")
+      "$1Cette estimation utilise les hypothÃ¨ses du pays sÃ©lectionnÃ©. Saisissez votre facture dâ€™Ã©lectricitÃ© et vos dÃ©penses de carburant pour lâ€™adapter Ã  votre situation.$2")
     .replace(/>1\.5 kW small-home plan</g, ">1,5 kW pour une petite maison<")
-    .replace(/>mensuel savings</gi, ">Économies mensuelles<")
-    .replace(/>mensuel relief after maintenance allowance\.</gi, ">Économies mensuelles après déduction des frais d’entretien.<")
+    .replace(/>mensuel savings</gi, ">Ã‰conomies mensuelles<")
+    .replace(/>mensuel relief after maintenance allowance\.</gi, ">Ã‰conomies mensuelles aprÃ¨s dÃ©duction des frais dâ€™entretien.<")
     .replace(/>mensuel generation</gi, ">Production mensuelle<")
-    .replace(/>calculer \/ view résultats</gi, ">Calculer et voir les résultats<");
+    .replace(/>calculer \/ view rÃ©sultats</gi, ">Calculer et voir les rÃ©sultats<");
 }
 
 function processHtml(html) {
