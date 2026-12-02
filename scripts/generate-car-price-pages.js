@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { buildCalculatorUrl } = require("../assets/js/lib/car-price-intelligence");
 const { addHelperScript, addSourceHook } = require("./apply-source-confidence-hooks");
 
 const root = path.join(__dirname, "..");
@@ -132,12 +133,16 @@ function marketEvidenceHTML(country, vehicle) {
   if (!observation) return "";
   const name = observation.sampleVariant || `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const importAgeRestricted = nigeriaImportAgeRestricted(country, vehicle);
-  const engineCc = vehicle.cc && vehicle.cc[0]
-    ? Math.round((Number(vehicle.cc[0]) + Number(vehicle.cc[1] || vehicle.cc[0])) / 2)
-    : null;
-  const calculatorUrl = country.import_enabled && !importAgeRestricted
-    ? `/tools/car-import-cost/${country.slug}/?country=${encodeURIComponent(country.code)}&make=${encodeURIComponent(vehicle.make)}&model=${encodeURIComponent(vehicle.model.split("/")[0].trim())}&year=${vehicle.year}${engineCc ? `&engineCc=${engineCc}` : ""}${sourceMarketObservation(vehicle) ? `&source=${encodeURIComponent(sourceMarketObservation(vehicle).sourceMarket)}&price=${Math.round(sourceMarketObservation(vehicle).median / sourceMarketObservation(vehicle).sourceCurrencyPerUsd / 100) * 100}` : ""}`
-    : "";
+  const observedSource = sourceMarketObservation(vehicle);
+  const calculatorUrl = importAgeRestricted ? "" : buildCalculatorUrl({
+    country,
+    vehicle,
+    sourceMarket: observedSource && observedSource.sourceMarket,
+    sourcePrice: observedSource && {
+      sourceType: "dated-marketplace-observation",
+      median: Math.round(observedSource.median / observedSource.sourceCurrencyPerUsd / 100) * 100
+    }
+  });
   const comparisonCopy = importAgeRestricted
     ? "This is a local purchase snapshot. Nigeria's official trade portal conflicts on used-car age: its prohibition list says above 12 years is prohibited, while its import guide says less than 15 years is permitted. This model year falls outside the stricter threshold, so confirm import eligibility with Customs before paying."
     : `Compare this local asking snapshot with an import quote that includes the purchase price, freight, customs valuation and duty, port and clearing costs, delays, and registration. ${sourceMarketObservation(vehicle) ? "The source-market band is also a dated asking-price sample; confirm the exact seller quote before deciding." : "The source-price budget elsewhere on this page is an older planning estimate; enter a current source quote before deciding."}`;
@@ -229,7 +234,7 @@ function vehicleRow(vehicle, country, linkPrefix) {
 function modelQuoteActions(vehicles, country) {
   const links = vehicles.map(vehicle => {
     const useCalculator = country.import_enabled && !nigeriaImportAgeRestricted(country, vehicle);
-    const href = useCalculator ? importQuoteUrl(country, vehicle)
+    const href = useCalculator ? buildCalculatorUrl({ country, vehicle })
       : `/cars/${country.slug}/${vehicle.makeSlug}/${vehicle.modelSlug}/${vehicle.year}/#car-quote-title`;
     const text = useCalculator ? "Estimate import costs" : "Compare written on-road quotes";
     return `<li><a href="${escapeHtml(href)}">${text} for the ${escapeHtml(vehicle.year)} ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model)}</a></li>`;
@@ -280,14 +285,9 @@ ${parts.join("\n")}
 </section>`;
 }
 
-function importQuoteUrl(country, vehicle) {
-  const params = new URLSearchParams({ country: country.code, make: vehicle.make, model: vehicle.model.split("/")[0].trim(), year: String(vehicle.year), newQuote: "1" });
-  return "/tools/car-import-cost/" + country.slug + "/?" + params;
-}
-
 function vehicleQuoteAction(country, vehicle) {
   if (country.import_enabled && !nigeriaImportAgeRestricted(country, vehicle)) {
-    return `<p class="cars-static-note"><a href="${escapeHtml(importQuoteUrl(country, vehicle))}">Estimate import costs with a seller quote for ${escapeHtml(country.name)}</a>. Check the vehicle details and enter the current purchase price.</p>`;
+    return `<p class="cars-static-note"><a href="${escapeHtml(buildCalculatorUrl({ country, vehicle }))}">Estimate import costs with a seller quote for ${escapeHtml(country.name)}</a>. Check the vehicle details and enter the current purchase price.</p>`;
   }
   const currency = escapeHtml(country.currency_code);
   const guidance = country.import_enabled
