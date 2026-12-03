@@ -215,6 +215,72 @@ test('selected composition verification computes the original source patch even 
   assert(!calls.some(args => args[0] === 'fetch'));
 });
 
+test('batched refs match full names regardless of order and still check each receipt independently', () => {
+  const a = receipt('a-run', 1), b = receipt('b-run', 2), c = receipt('c-run', 3);
+  const duplicate = { ...a, handoff_id: 'different-tip', commit: b.commit };
+  const calls = [];
+  const report = verifyReadyHandoffs({ ready: [a, b, c, duplicate] }, {}, args => {
+    calls.push(args);
+    if (args[0] === 'ls-remote') {
+      assert.deepEqual(args.slice(2), [a, b, c].map(item => 'refs/heads/' + item.branch));
+      return { status: 0, stdout: b.commit + '\trefs/heads/' + b.branch + '\r\n' +
+        a.commit + '\trefs/heads/' + a.branch + '\r\n' };
+    }
+    return { status: 0, stdout: args[0] === 'diff' ? a.changed_files.join('\n') : '' };
+  });
+  assert.deepEqual(report.checks.map(check => check.remote_exact), [true, true, false, false]);
+  assert.deepEqual(report.checks.map(check => check.remote_lookup.outcome),
+    ['ref_present', 'ref_present', 'ref_absent', 'ref_present']);
+  assert.equal(calls.filter(args => args[0] === 'merge-base').length, 2);
+  assert.equal(calls.filter(args => args[0] === 'diff').length, 2);
+});
+
+test('malformed, duplicate and unrequested advertisements cannot qualify any receipt in the batch', () => {
+  const a = receipt('a-run', 1), b = receipt('b-run', 2);
+  const row = a.commit + '\trefs/heads/' + a.branch;
+  for (const extra of [row, b.commit + '\trefs/tags/' + b.branch, 'truncated', 'bad\trefs/heads/' + b.branch, ' ']) {
+    const report = verifyReadyHandoffs({ ready: [a, b] }, {}, args => {
+      assert.equal(args[0], 'ls-remote');
+      return { status: 0, stdout: row + '\n' + extra + '\n' };
+    });
+    assert(report.checks.every(check => !check.remote_exact && check.remote_lookup.outcome === 'command_unavailable'));
+  }
+});
+
+test('failed chunks discard partial output, bisect once and preserve both transport diagnostics', () => {
+  const items = ['a', 'b', 'c', 'd'].map((id, index) => receipt(id + '-run', index + 1));
+  const calls = [];
+  const report = verifyReadyHandoffs({ ready: items }, {}, args => {
+    assert.equal(args[0], 'ls-remote');
+    const refs = args.slice(2);
+    calls.push(refs);
+    if (refs.includes('refs/heads/' + items[0].branch)) {
+      return { status: 128, stdout: items[0].commit + '\t' + refs[0], stderr: 'remote unavailable' };
+    }
+    return { status: 0, stdout: '' };
+  });
+  assert.deepEqual(calls.map(refs => refs.length), [4, 2, 2]);
+  assert.deepEqual(report.checks.map(check => check.remote_lookup.outcome),
+    ['command_unavailable', 'command_unavailable', 'ref_absent', 'ref_absent']);
+  assert(report.checks.every(check => !check.remote_exact && check.remote_lookup.batch_failure.status === 128));
+});
+
+test('lookup commands bound both size and count and reject pattern or overlong arguments locally', () => {
+  const item = receipt('a-run', 1);
+  const branches = Array.from({ length: 70 }, (_, n) => 'automation/a-' + n);
+  branches.push('a'.repeat(5000), 'b'.repeat(5000), '*', 'a?b', 'a[b]', 'a\\b', 'x'.repeat(9000));
+  const counts = [];
+  const report = verifyReadyHandoffs({ ready: branches.map(branch => ({ ...item, branch })) }, {}, args => {
+    assert.equal(args[0], 'ls-remote');
+    const refs = args.slice(2);
+    counts.push(refs.length);
+    assert(refs.reduce((sum, ref) => sum + Buffer.byteLength(ref) + 1, 0) <= 8192);
+    return { status: 0, stdout: '' };
+  });
+  assert.deepEqual(counts, [32, 32, 7, 1]);
+  assert.deepEqual(report.checks.slice(-5).map(check => check.remote_lookup.outcome), Array(5).fill('command_unavailable'));
+});
+
 // Schema 2 is an explicit proof for the complete raw typed conflict set. It
 // never changes receipts or replaces native source/remote/publisher gates.
 function keyFixture() {
