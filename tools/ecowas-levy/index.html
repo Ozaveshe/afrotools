@@ -134,18 +134,18 @@
       <h2 class="section-title">Calculate Import Duties</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="field-group">
-          <label class="field-label">CIF Value (USD)</label>
-          <input aria-label="CifValue" class="field-input" type="number" id="cifValue" value="10000" min="1" onchange="runCalc()">
+          <label class="field-label" for="cifValue">CIF Value (USD)</label>
+          <input class="field-input" type="number" id="cifValue" value="10000" min="1" step="any" required oninput="runCalc()">
         </div>
         <div class="field-group">
-          <label class="field-label">FOB Value (USD)</label>
-          <input aria-label="FobValue" class="field-input" type="number" id="fobValue" value="9500" min="1" onchange="runCalc()">
+          <label class="field-label" for="fobValue">FOB Value (USD)</label>
+          <input class="field-input" type="number" id="fobValue" value="9500" min="1" step="any" required oninput="runCalc()">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
         <div class="field-group">
-          <label class="field-label">HS Code (first 4 digits, optional)</label>
-          <input aria-label="E.g. 1006 for rice" class="field-input" type="text" id="hsCode" placeholder="e.g. 1006 for rice" maxlength="6" onchange="runCalc()">
+          <label class="field-label" for="hsCode">HS code (4 or 6 digits, optional)</label>
+          <input class="field-input" type="text" id="hsCode" placeholder="e.g. 1006 for rice" maxlength="7" oninput="runCalc()">
         </div>
         <div class="field-group" style="display:flex;align-items:flex-end">
           <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;padding-bottom:8px">
@@ -278,12 +278,24 @@ function selectBand(band) {
 
 /* ── Main Calc ───────────────────────────────────────── */
 function runCalc() {
-  var cif    = parseFloat(document.getElementById('cifValue').value) || 10000;
-  var fob    = parseFloat(document.getElementById('fobValue').value) || cif * 0.95;
+  var cif = document.getElementById('cifValue').valueAsNumber;
+  var fob = document.getElementById('fobValue').valueAsNumber;
   var hs     = document.getElementById('hsCode').value.trim();
+  var result = document.getElementById('calcResult');
+  if (!Number.isFinite(cif) || cif < 1 || !Number.isFinite(fob) || fob < 1) {
+    result.textContent = 'Enter a CIF value and a FOB value of at least USD 1 each to see the breakdown.';
+    return;
+  }
+  if (hs && !/^\d{4}(?:\.?\d{2})?$/.test(hs)) {
+    result.textContent = 'Enter a four- or six-digit HS code, or clear the optional field.';
+    return;
+  }
   var isEtls = document.getElementById('isEtls').checked;
   var res = EcowasLevyEngine.calculate({ cifValue: cif, fobValue: fob, cetBand: selectedBand, countryCode: selectedCountry, hsCode: hs, isEtls: isEtls });
-  if (!res) return;
+  if (!res || !Number.isFinite(res.totalLandedCost)) {
+    result.textContent = 'These values exceed the calculator range.';
+    return;
+  }
 
   var country = EcowasLevyEngine.getSupportedCountries().find(function(c){ return c.code === selectedCountry; }) || { flag:'', name: selectedCountry };
   var html = '<div class="result-hero">';
@@ -303,7 +315,7 @@ function runCalc() {
 
   if (res.specialRateNote) html += '<div class="warn-box" style="margin-top:16px">⚠️ Special Rate Note: ' + res.specialRateNote + '</div>';
   res.observations.forEach(function(o){ html += '<div class="obs-box">' + o + '</div>'; });
-  document.getElementById('calcResult').innerHTML = html;
+  result.innerHTML = html;
 }
 
 /* ── ETLS Checker ────────────────────────────────────── */
