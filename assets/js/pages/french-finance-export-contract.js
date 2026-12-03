@@ -265,8 +265,7 @@
       route: global.location.pathname.replace(/\/index\.html$/, '/'),
       title: clean(document.querySelector('h1')?.textContent || document.title),
       generatedAt: new Date().toISOString(),
-      inputs: collectInputs(),
-      results: collectResults(),
+      ...financialReportRows(config),
       privacy: {
         processing: 'local',
         accountRequired: false,
@@ -398,6 +397,47 @@
       image.onerror = function () { reject(new Error('Impossible de rouvrir le visuel SVG.')); };
       image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
+  }
+
+  function annualPayrollInput(config) {
+    if (!/^\/fr\/[^/]+\/calculateur-salaire-net\/?$/.test(config.frenchRoute || '')) return null;
+    return document.querySelector('#grossSalary[data-net-to-gross-period="annual"]');
+  }
+
+  function financialReportRows(config) {
+    var salary = annualPayrollInput(config);
+    if (salary && !global.cameroonPayrollReport && config.englishId !== 'dz-paye') {
+      return annualPayrollRows(salary);
+    }
+    return { inputs: collectInputs(), results: collectResults() };
+  }
+
+  function annualPayrollRows(salary) {
+    var card = document.getElementById('resultsCard');
+    if (!global.RESULT || !card || !card.classList.contains('on')) {
+      throw new Error('Calculez ou actualisez un résultat avant l’export.');
+    }
+    var results = [];
+    var hero = card.querySelector('.res-hero-label');
+    var amount = card.querySelector('#resAmount');
+    if (hero && amount) results.push({ label: clean(hero.textContent), value: clean(amount.textContent) });
+    card.querySelectorAll('#resContent .res-row').forEach(function (row) {
+      var label = row.querySelector('.res-row-lbl');
+      var value = row.querySelector('.res-row-val');
+      if (label && value) results.push({ label: clean(label.textContent), value: clean(value.textContent) });
+    });
+    var gross = card.querySelector('#resGross');
+    if (gross) results.push({ label: 'Base de calcul', value: clean(gross.textContent) });
+    var inputs = [{ label: global.CALC_MODE === 'net' ? 'Salaire net annuel souhaité' : 'Salaire brut annuel', value: salary.value }];
+    document.querySelectorAll('[data-tog]').forEach(function (toggle) {
+      var label = clean(toggle.querySelector('.tog-label,.tog-title')?.textContent || toggle.textContent);
+      if (label) inputs.push({ label: label, value: toggle.classList.contains('on') ? 'Inclus' : 'Exclu' });
+    });
+    var rate = card.querySelector('#effRateDisplay');
+    if (rate) results.push({ label: 'Taux effectif d’imposition', value: clean(rate.textContent) });
+    var employer = card.querySelector('#employerStrip.on');
+    if (employer) results.push({ label: 'Coût employeur', value: clean(employer.innerText) });
+    return { inputs: inputs, results: results };
   }
 
   function pdfSafe(value) {
@@ -660,6 +700,16 @@
     if (config.englishId === 'leave-calculator' || config.englishId === 'crypto-remittance' || config.englishId === 'job-offer-evaluator' || config.englishId === 'startup-valuation' || config.englishId === 'crypto-dca' || config.englishId === 'currency-converter') return;
     rememberInitialResultState();
     installStyles();
+    global.addEventListener('beforeprint', function () {
+      var salary = annualPayrollInput(config);
+      if (!salary) return;
+      if (global.RESULT && document.getElementById('resultsCard')?.classList.contains('on')) {
+        ensurePrintArea(snapshot(config));
+      } else {
+        var area = ensurePrintArea({ title: document.title, inputs: [], results: [] });
+        area.textContent = 'Calculez ou actualisez un résultat avant l’impression.';
+      }
+    });
     var root = render(config);
     var status = root.querySelector('[role="status"]');
     var main = document.querySelector('main');

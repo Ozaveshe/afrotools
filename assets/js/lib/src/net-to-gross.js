@@ -24,6 +24,44 @@
         const period = document.querySelector('.res-hero-period');
         if (period) period.textContent = window.CALC_MODE === 'net' ? 'Kabla ya PAYE na michango uliyochagua' : 'Baada ya PAYE na michango uliyochagua';
     }
+    function bindFrenchAnnualPayroll() {
+        const salary = document.getElementById('grossSalary');
+        const card = document.getElementById('resultsCard');
+        // These native calculators accept annual gross. Other French salary routes accept monthly inputs.
+        const annualCountries = new Set(['algerie', 'cameroun', 'congo', 'cote-divoire', 'gabon', 'guinee',
+            'madagascar', 'mali', 'niger', 'rdc', 'senegal', 'tchad']);
+        const route = location.pathname.match(/^\/fr\/([^/]+)\/calculateur-salaire-net(?:\.html|\/)?$/);
+        if (!e() || !salary || !card || !route || !annualCountries.has(route[1])) return;
+        salary.dataset.netToGrossPeriod = 'annual';
+
+        function invalidate() {
+            if (!window.RESULT) return;
+            window.RESULT = null;
+            card.classList.remove('on');
+            document.getElementById('pdfModal')?.classList.remove('on');
+            document.getElementById('fr-finance-print-contract')?.remove();
+            const benchmark = document.querySelector('salary-benchmark');
+            benchmark?.removeAttribute('user-gross');
+            benchmark?.removeAttribute('user-net');
+            const region = document.getElementById('aiStatus');
+            if (region) region.textContent = 'Calculez votre salaire pour actualiser votre analyse.';
+            const adviser = document.getElementById('aiBtn');
+            if (adviser) adviser.disabled = true;
+            for (const id of ['aiResp', 'chatMsgs']) {
+                const node = document.getElementById(id);
+                if (node) node.replaceChildren();
+            }
+            document.getElementById('aiChat')?.classList.remove('on');
+        }
+        document.addEventListener('input', function(event) {
+            if (event.target === salary || event.target.id === 'salarySlider') invalidate();
+        }, true);
+        document.addEventListener('click', function(event) {
+            if (event.target.closest('[data-tog]')) invalidate();
+        }, true);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindFrenchAnnualPayroll, { once:true });
+    else bindFrenchAnnualPayroll();
     function hasAnnualSalaryInput() {
         return Boolean(document.querySelector('#grossSalary[data-net-to-gross-period="annual"]'));
     }
