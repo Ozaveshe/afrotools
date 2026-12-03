@@ -454,14 +454,22 @@ function escapeMarkup(text){
   return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function filter(){
-  const q=document.getElementById('search').value.toLowerCase();
+  const q=document.getElementById('search').value.trim().toLowerCase();
   const list=PHRASES.filter(p=>{
     if(activeCat!=='All'&&p.cat!==activeCat)return false;
     if(!q)return true;
     return p.en.toLowerCase().includes(q)||p.sw.toLowerCase().includes(q);
   });
-  document.getElementById('countBadge').textContent=list.length+' phrases';
-  document.getElementById('phrases').innerHTML=list.map(p=>`<div class="phrase"><span class="en">${escapeMarkup(p.en)}</span><span><span class="sw" lang="sw">${escapeMarkup(p.sw)}</span><br><span class="pron">${escapeMarkup(p.pron)}</span>${p.note?`<span class="verification-note">${escapeMarkup(p.note)}</span>`:''}</span><button type="button" class="speak-btn" onclick="speak('${p.sw.replace(/'/g,"\\'")}')" aria-label="Listen to ${escapeMarkup(p.sw)} in Swahili">&#128266;</button></div>`).join('');
+  document.getElementById('countBadge').textContent=list.length+(list.length===1?' phrase':' phrases');
+  const results=document.getElementById('phrases');
+  if(!list.length){
+    const cloudLink=document.getElementById('liveTranslateCard')
+      ? ' <a href="#liveTranslateCard">Go to optional cloud translation</a>.'
+      : '';
+    results.innerHTML='<p>No phrasebook matches. Try fewer words or choose All categories.'+cloudLink+'</p>';
+    return;
+  }
+  results.innerHTML=list.map(p=>`<div class="phrase"><span class="en">${escapeMarkup(p.en)}</span><span><span class="sw" lang="sw">${escapeMarkup(p.sw)}</span><br><span class="pron">${escapeMarkup(p.pron)}</span>${p.note?`<span class="verification-note">${escapeMarkup(p.note)}</span>`:''}</span><button type="button" class="speak-btn" onclick="speak('${p.sw.replace(/'/g,"\\'")}')" aria-label="Listen to ${escapeMarkup(p.sw)} in Swahili">&#128266;</button></div>`).join('');
 }
 function speak(text){
   const u=new SpeechSynthesisUtterance(text);
