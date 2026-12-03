@@ -28,7 +28,7 @@
 
 <script src="/assets/js/components/navbar.min.js?v=9c6cf71a" defer></script>
 <script src="/assets/js/components/footer.min.js?v=ef7e6da2" defer></script>
-<script src="/assets/js/bundles/core.25fd2009.min.js" defer></script><script src="/engines/jamb-cbt-engine.js?v=5318a462" defer></script>
+<script src="/assets/js/bundles/core.25fd2009.min.js" defer></script><script src="/engines/jamb-cbt-engine.js?v=8071932f" defer></script>
 <!-- afro-edu-bridge -->
 <script src="/assets/js/afro-auth.js?v=63f50905" defer></script>
 <script src="/assets/js/edu-profile-sync.js?v=8febee3d" defer></script>
@@ -92,7 +92,7 @@
             <input aria-label="Mode" type="radio" name="mode" value="full" checked class="jb-sr-only">
             <div class="mc-emoji" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l9-9m-5 0h5v5"/></svg></div>
             <div class="mc-name">Full Mock</div>
-            <div class="mc-meta">Up to 40 Qs per subject · 2 hrs</div>
+            <div class="mc-meta">180 questions · 120 min<br>60 English + 40 per elective</div>
           </label>
           <label class="mode-card" data-mode="subject">
             <input aria-label="Mode" type="radio" name="mode" value="subject" class="jb-sr-only">
@@ -638,6 +638,8 @@ var SESSION_FIGURES = new Map();
 var POOL_STATS = null;
 var RESUME_SNAPSHOT = null;
 var CBT_EVENTS_BOUND = false;
+var STARTING_CBT = false;
+var SESSION_MODE_LABEL = "";
 var SELECTED_MODE = "full";
 var SELECTED_SUBJECTS = ["english","mathematics","physics","biology"];
 var VISUAL_DEPENDENT_RE = /use the diagram|use the figure|diagram below|diagram above|figure above|graph above|illustration above|circuit above|bar chart above|pie chart above|histogram above/i;
@@ -700,7 +702,8 @@ function cbtSessionMetrics(cfg, count) {
   return details;
 }
 
-function questionsPerSubjectForMode() {
+function questionsPerSubjectForMode(subject) {
+  if (SELECTED_MODE === "full") return AfroJAMB.CBT.fullMockQuestionCount(subject);
   return SELECTED_MODE === "quick" ? 10 : 40;
 }
 
@@ -709,16 +712,12 @@ function getAnsweredCount(subject) {
 }
 
 function getCoverageSummary() {
-  var qPerSubject = questionsPerSubjectForMode();
-  var total = SELECTED_SUBJECTS.length * qPerSubject;
-  var gradable = SELECTED_SUBJECTS.reduce(function (sum, subject) {
-    return sum + Math.min(getAnsweredCount(subject), qPerSubject);
-  }, 0);
-  return {
-    total: total,
-    gradable: gradable,
-    qPerSubject: qPerSubject,
-  };
+  return SELECTED_SUBJECTS.reduce(function (coverage, subject) {
+    var required = questionsPerSubjectForMode(subject);
+    coverage.total += required;
+    coverage.gradable += Math.min(getAnsweredCount(subject), required);
+    return coverage;
+  }, { total: 0, gradable: 0 });
 }
 
 function isLaunchSafeQuestion(q) {
@@ -752,6 +751,14 @@ function updateSetupState() {
     return;
   }
 
+  if (SELECTED_MODE === "full" && SELECTED_SUBJECTS.length !== 4) {
+    warning.hidden = false;
+    warning.textContent = "Choose Use of English and three electives for the Full Mock.";
+    startBtn.disabled = true;
+    return;
+  }
+
+  startBtn.disabled = STARTING_CBT;
   if (!POOL_STATS || !SELECTED_SUBJECTS.length) {
     warning.hidden = true;
     startBtn.textContent = "Start CBT Mock →";
@@ -763,6 +770,8 @@ function updateSetupState() {
   startBtn.textContent = startButtonLabel();
   if (!coverage.gradable) {
     warning.textContent = "No reviewed questions are available for this selection yet. No score will be generated. Use My Study Space to plan your study while the bank is reviewed.";
+  } else if (coverage.gradable < coverage.total && SELECTED_MODE === "full") {
+    warning.textContent = "The Full Mock requires 60 reviewed Use of English questions and 40 in each elective. Choose a different combination or use a shorter practice mode.";
   } else if (coverage.gradable < coverage.total) {
     warning.textContent = "Up to " + coverage.gradable + " reviewed questions are available for this selection. This is a limited practice session, not a complete exam paper.";
   }
@@ -771,10 +780,12 @@ function updateSetupState() {
 // Mode picker
 document.querySelectorAll(".mode-card").forEach(function(card){
   card.addEventListener("click", function(){
-    if (YEAR_SCOPE) return;
+    if (YEAR_SCOPE || STARTING_CBT) return;
     SELECTED_MODE = card.dataset.mode;
     if (SELECTED_MODE === "subject" && SELECTED_SUBJECTS.length > 1) {
       SELECTED_SUBJECTS = [SELECTED_SUBJECTS[0]];
+    } else if (SELECTED_MODE !== "subject" && !SELECTED_SUBJECTS.includes("english")) {
+      SELECTED_SUBJECTS.unshift("english");
     }
     syncModeCards();
     renderSubjectPicker();
@@ -809,7 +820,7 @@ function renderSubjectPicker() {
       labelBox.innerHTML = '<span class="subj-name">' + labelBox.innerHTML + '</span><span class="subj-stat">' + coverageText + '</span>';
     }
     btn.addEventListener("click", function(e){
-      if (YEAR_SCOPE) return;
+      if (YEAR_SCOPE || STARTING_CBT) return;
       if (isLocked) return;
       if (SELECTED_MODE === "subject") {
         SELECTED_SUBJECTS = [key];
@@ -845,6 +856,7 @@ renderSubjectPicker();
   } else if (p.get("mode") === "quick") {
     SELECTED_MODE = "quick";
     syncModeCards();
+    renderSubjectPicker();
   }
   updateSetupState();
 })();
@@ -879,6 +891,11 @@ function mapModeForSnapshot(mode) {
   return mode === "quick" || mode === "subject" ? mode : "full";
 }
 
+function multiSubjectModeLabel(mode, count) {
+  if (mode !== "full") return "";
+  return count === 180 ? "Full Mock" : "Extended Practice";
+}
+
 function maybeShowResume() {
   if (!(window.AfroJAMB && AfroJAMB.CBT && typeof AfroJAMB.CBT.tryRestore === "function")) {
     setTimeout(maybeShowResume, 200);
@@ -909,7 +926,9 @@ function maybeShowResume() {
     return SUBJ_META[subject] ? SUBJ_META[subject].label : subject;
   });
   document.getElementById("resume-meta").textContent =
-    (Number.isInteger(snapshot.year) ? snapshot.year + " collection • " : "") + labels.join(", ") + " • " + Math.ceil(remainingSeconds / 60) + " min left";
+    [Number.isInteger(snapshot.year) ? snapshot.year + " collection" :
+      multiSubjectModeLabel(mapModeForSnapshot(snapshot.mode), snapshot.questionIds.length),
+      labels.join(", "), Math.ceil(remainingSeconds / 60) + " min left"].filter(Boolean).join(" • ");
   document.getElementById("resume-card").hidden = false;
 }
 
@@ -927,7 +946,9 @@ async function buildAiHeaders() {
 }
 
 document.getElementById("resume-btn").addEventListener("click", async function () {
-  if (!RESUME_SNAPSHOT) return;
+  if (!RESUME_SNAPSHOT || STARTING_CBT) return;
+  STARTING_CBT = true;
+  document.getElementById("start-btn").disabled = true;
   this.disabled = true;
   try {
     SELECTED_MODE = mapModeForSnapshot(RESUME_SNAPSHOT.mode);
@@ -944,6 +965,9 @@ document.getElementById("resume-btn").addEventListener("click", async function (
     this.disabled = false;
     RESUME_SNAPSHOT = null;
     document.getElementById("resume-card").hidden = true;
+    document.getElementById("start-btn").disabled = false;
+  } finally {
+    STARTING_CBT = false;
   }
 });
 
@@ -956,11 +980,12 @@ document.getElementById("discard-resume-btn").addEventListener("click", function
 });
 
 document.getElementById("start-btn").addEventListener("click", async function(){
-  if (YEAR_LINK.error) return;
+  if (YEAR_LINK.error || STARTING_CBT) return;
   if (SELECTED_SUBJECTS.length === 0) {
     alert("Pick at least 1 subject");
     return;
   }
+  STARTING_CBT = true;
   this.disabled = true;
   this.textContent = "Loading questions...";
   try {
@@ -970,6 +995,8 @@ document.getElementById("start-btn").addEventListener("click", async function(){
     showPracticeUnavailable(e.message);
     this.disabled = false;
     this.textContent = startButtonLabel();
+  } finally {
+    STARTING_CBT = false;
   }
 });
 
@@ -1017,6 +1044,7 @@ async function startCBT(resumeSnapshot) {
     subjects: SELECTED_SUBJECTS,
     year: SESSION_YEAR,
     mode: SELECTED_MODE === "quick" ? "quick" : (SELECTED_MODE === "subject" ? "subject" : "full"),
+    fullMock: !resumeSnapshot && SESSION_YEAR === null && SELECTED_MODE === "full",
     questionsPerSubject: SELECTED_MODE === "quick" ? 10 : 40,
     durationMinutes: SELECTED_MODE === "quick" ? 30 : (SELECTED_MODE === "subject" ? 40 : 120),
     onTick: renderTimer,
@@ -1058,8 +1086,11 @@ async function startCBT(resumeSnapshot) {
   document.getElementById("setup-screen").hidden = true;
   document.getElementById("cbt-shell").hidden = false;
   var sessionContext = document.getElementById("cbt-session-context");
-  sessionContext.hidden = SESSION_YEAR === null;
-  if (SESSION_YEAR !== null) sessionContext.textContent = SESSION_YEAR + " " + SUBJ_META[SELECTED_SUBJECTS[0]].label + (SELECTED_MODE === "quick" ? " 10-question quick practice · year-labelled reviewed questions" : " collection practice · year-labelled reviewed questions");
+  SESSION_MODE_LABEL = SESSION_YEAR === null ? multiSubjectModeLabel(SELECTED_MODE, selected.length) : "";
+  sessionContext.hidden = SESSION_YEAR === null && !SESSION_MODE_LABEL;
+  sessionContext.textContent = SESSION_YEAR === null
+    ? SESSION_MODE_LABEL + " · " + selected.length + " reviewed questions"
+    : SESSION_YEAR + " " + SUBJ_META[SELECTED_SUBJECTS[0]].label + (SELECTED_MODE === "quick" ? " 10-question quick practice · year-labelled reviewed questions" : " collection practice · year-labelled reviewed questions");
 
   lastMilestoneSpoken = null;
   closeSubmitDialog(false);
@@ -1355,6 +1386,8 @@ function renderNavGrid() {
 }
 
 function submitTest(timedOut) {
+  var session = AfroJAMB.CBT.getState();
+  if (!session || session.submitted) return;
   closeSubmitDialog(false);
   var score;
   try { score = AfroJAMB.CBT.submit(); }
@@ -1383,6 +1416,9 @@ function submitTest(timedOut) {
     document.getElementById("result-again").href = scopedCbtUrl(SELECTED_SUBJECTS[0], SESSION_YEAR, SELECTED_MODE);
     document.getElementById("result-again").textContent = "Practise this collection again";
   } else {
+    if (SESSION_MODE_LABEL) {
+      document.getElementById("result-badge").textContent = "✓ " + SESSION_MODE_LABEL + " complete";
+    }
     document.getElementById("result-aggregate").textContent = score.aggregate;
     document.getElementById("result-pct").textContent = score.pctCorrect;
   }
@@ -1446,9 +1482,10 @@ function submitTest(timedOut) {
       localStorage.setItem("afrojamb-collection-history", JSON.stringify(collectionHistory.slice(0, 30)));
     } else {
       var hist = JSON.parse(localStorage.getItem("afrojamb-history") || "[]");
-      hist.unshift({
+      if (!hist.some(function(entry) { return entry.sessionId === session.sessionId; })) hist.unshift({
+        sessionId: session.sessionId,
         ts: Date.now(),
-        mode: SELECTED_MODE,
+        mode: SESSION_MODE_LABEL === "Extended Practice" ? "extended" : SELECTED_MODE,
         subjects: SELECTED_SUBJECTS,
         aggregate: score.aggregate,
         pctCorrect: score.pctCorrect,

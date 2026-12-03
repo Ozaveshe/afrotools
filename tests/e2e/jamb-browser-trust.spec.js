@@ -130,6 +130,7 @@ test('CBT waits for verified figures before starting and retains them in review 
   try {
     await page.goto('/jamb/cbt/', { waitUntil:'load' });
     await declineAnalytics(page);
+    await page.locator('.mode-card[data-mode="quick"]').click();
     await page.locator('#start-btn').click();
     await expect.poll(() => requested).toBe(true);
     await expect(page.locator('#cbt-shell')).toBeHidden();
@@ -153,6 +154,7 @@ test('CBT missing reviewed figure prevents a timed or graded session', async ({ 
   await page.route('**/assets/img/jamb/**', route => route.fulfill({ status:404, body:'' }));
   await page.goto('/jamb/cbt/', { waitUntil:'load' });
   await declineAnalytics(page);
+  await page.locator('.mode-card[data-mode="quick"]').click();
   await page.locator('#start-btn').click();
   await expect(page.locator('#setup-warning')).toContainText('figure could not be loaded');
   await expect(page.locator('#cbt-shell')).toBeHidden();
@@ -240,6 +242,7 @@ test('six-option questions render and grade F across all practice tools', async 
   await serveBank(page, bank([row]));
   await page.goto('/jamb/cbt/', { waitUntil: 'load' });
   await declineAnalytics(page);
+  await page.locator('.mode-card[data-mode="quick"]').click();
   await page.locator('#start-btn').click();
   await expect(page.locator('#cbt-options [role="radio"]')).toHaveCount(6);
   await page.getByRole('radio', { name: 'Option F: 42', exact: true }).focus();
@@ -341,6 +344,7 @@ for (const state of ['empty', 'unreviewed', 'stale']) {
       await page.setViewportSize({ width: 390, height: 900 });
       await page.goto(`/jamb/${tool}/`, { waitUntil: 'load' });
       if (tool === 'cbt') {
+        await page.locator('.mode-card[data-mode="quick"]').click();
         await page.locator('#start-btn').click();
         await expect(page.locator('#setup-warning')).toBeVisible();
         await expect(page.locator('#cbt-shell')).toBeHidden();
@@ -390,6 +394,7 @@ test('reviewed CBT answers produce an attempt tied to the same review revision',
   const posts = await serveBank(page, bank());
   await page.goto('/jamb/cbt/', { waitUntil: 'load' });
   await declineAnalytics(page);
+  await page.locator('.mode-card[data-mode="quick"]').click();
   await page.locator('#start-btn').click();
   await expect(page.locator('#cbt-shell')).toBeVisible();
   for (let i = 0; i < 3; i++) {
@@ -448,6 +453,7 @@ for (const stale of [false, true]) {
     const posts = await serveBank(page, bank());
     await page.goto('/jamb/cbt/', { waitUntil: 'load' });
     await declineAnalytics(page);
+    await page.locator('.mode-card[data-mode="quick"]').click();
     await page.locator('#start-btn').click();
     await page.getByRole('radio', { name: 'Option A: 36', exact: true }).click();
     await page.locator('#cbt-submit-top').click();
@@ -510,6 +516,7 @@ for (const tool of ['cbt', 'past-questions', 'score-predictor']) {
     const posts = await serveBank(page, bank([visual, textQuestion]));
     await page.goto(`/jamb/${tool}/`, { waitUntil: 'load' });
     if (tool === 'cbt') {
+      await page.locator('.mode-card[data-mode="quick"]').click();
       await page.locator('#start-btn').click();
       await expect(page.locator('#cbt-passage')).toHaveText(passage);
       expect(await page.evaluate(() => AfroJAMB.CBT.getState().questions.map(q => q.id))).toEqual(['synthetic-passage']);

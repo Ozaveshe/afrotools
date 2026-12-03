@@ -98,12 +98,20 @@
       };
     }) : [];
   }
+  function fullMockQuestionCount(subject) {
+    return subject === "english" ? 60 : 40;
+  }
   function selectQuestions(e) {
     e = e || {};
     if (!Array.isArray(e.pool)) throw new Error("Question selection requires a reviewed pool.");
     requireReviewed(e.pool, e.poolRevision);
-      var n = e.subjects && e.subjects.length ? e.subjects : [ "english", "mathematics", "physics", "biology" ], r = e.questionsPerSubject || ("quick" === e.mode ? 10 : 40), u = e.durationMinutes || ("quick" === e.mode ? 30 : 120), a = !0 === e.answeredOnly, f = [];
+      var n = e.subjects && e.subjects.length ? e.subjects : [ "english", "mathematics", "physics", "biology" ];
+      var a = e.fullMock || e.answeredOnly === true, f = [];
+      if (e.fullMock && (n.length !== 4 || new Set(n).size !== 4 || !n.includes("english"))) {
+        throw new Error("Choose Use of English and three different electives for the Full Mock.");
+      }
       if (n.forEach(function(n) {
+        var r = e.fullMock ? fullMockQuestionCount(n) : (e.questionsPerSubject || (e.mode === "quick" ? 10 : 40));
         var t = e.pool.filter(function(t) {
           return !(t.subject !== n || a && !t.answer || e.year && t.year !== e.year ||
             e.mode === "original-practice" && (t.year !== null || !/^ato-(math|english)-v1-\d{2}$/.test(t.id)));
@@ -114,6 +122,9 @@
         }), c = t.filter(function(e) {
           return !e.answer;
         });
+        if (e.fullMock && t.length < r) {
+          throw new Error("This combination does not yet have enough reviewed questions for the Full Mock. Choose other electives or use a shorter practice mode.");
+        }
         if (Number.isInteger(e.year) && e.mode === "quick" && t.length < r) {
           throw new Error("CBT.init: not enough reviewed questions for this year quick practice");
         }
@@ -127,6 +138,7 @@
   }
   e.AfroJAMB = e.AfroJAMB || {}, e.AfroJAMB.CBT = {
     selectQuestions: selectQuestions,
+    fullMockQuestionCount: fullMockQuestionCount,
     init: function(e) {
       if (e = e || {}, !Array.isArray(e.pool)) {
         throw new Error("CBT.init requires config.pool (question array)");
@@ -190,6 +202,7 @@
       if (!t) {
         return null;
       }
+      if (t.submitted) return t.score;
       requireReviewed(t.questions, t.poolRevision);
       if (!t.questions.length) throw new Error("No reviewed questions to score.");
       t.submitted = !0, r && clearInterval(r), u && clearInterval(u);

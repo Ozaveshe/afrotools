@@ -15,6 +15,7 @@ for (const width of [320, 390]) test(`CBT review keeps long answers and status l
   await page.route('**/data/jamb/pools/*.json', route => route.fulfill({json:route.request().url().endsWith('/index.json') ? fixture.index : fixture.pool}));
   await page.route('**/.netlify/functions/jamb-attempt', route => route.fulfill({json:{ok:true}}));
   await page.goto('/jamb/cbt/', {waitUntil:'load'});
+  await page.locator('.mode-card[data-mode="quick"]').click();
   await page.locator('#start-btn').click();
   await page.getByRole('radio', {name:'Option A: '+answer, exact:true}).click();
   await page.locator('#cbt-submit-top').click();

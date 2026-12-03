@@ -294,7 +294,8 @@ function renderAttemptList(hist) {
   listBox.innerHTML = "";
   hist.forEach(function(h){
     var subjLbls = (h.subjects || []).map(function(s){return SUBJ_LABEL[s]||s;}).join(" · ");
-    var modeLbl = h.mode === "quick" ? "Quick Mock" : h.mode === "subject" ? "Single Subject" : "Full Mock";
+    var modeLbl = h.mode === "quick" ? "Quick Mock" : h.mode === "subject" ? "Single Subject" :
+      h.mode === "full" && h.outOf === 180 ? "Full Mock" : "Extended Practice";
     var item = document.createElement("div");
     item.className = "attempt";
     item.innerHTML = '<div class="attempt-meta">'

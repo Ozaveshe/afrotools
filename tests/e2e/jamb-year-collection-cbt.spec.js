@@ -242,7 +242,7 @@ for (const { year, width } of [{ year: 2023, width: 320 }, { year: 2024, width: 
     await expect(page.locator('[data-reviewed-question]')).not.toHaveCount(0);
     const yearLink = page.getByRole('link', { name: `Start ${year} Mathematics CBT practice` });
     await expect(yearLink).toHaveAttribute('href', `/jamb/cbt/?subject=mathematics&year=${year}`);
-    await expect(page.locator('.jamb-reviewed-practice')).toContainText('not a confirmed complete UTME paper');
+    await expect(page.getByRole('region', { name: 'Timed CBT practice' })).toContainText('not a confirmed complete UTME paper');
     await yearLink.click();
     await expect(page.locator('#setup-badge-label')).toHaveText('Reviewed collection practice');
     await expect(page.locator('#collection-setup')).toContainText(`${year} Mathematics reviewed collection`);
