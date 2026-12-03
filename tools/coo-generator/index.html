@@ -67,7 +67,17 @@
 .obs-item.info{background:#EFF6FF;color:#1D4ED8;}
 .obs-item.warn{background:#FFFBEB;color:#92400E;}
 .obs-item.tip{background:#ECFDF5;color:#065F46;}
-@media print{.coo-hero,.coo-body>*:not(.coo-preview),.coo-tabs,.card:not(.preview-card),.badges,afro-navbar,afro-footer{display:none!important;} .coo-preview{border:2px solid #000;padding:1.5cm;}}
+@media print {
+  @page { margin: 10mm; }
+  body { background: white; }
+  /* Keep the preview and its ancestor chain, including any shared layout wrapper. */
+  :is(body, body :has(#cooPreview)) > :not(#cooPreview):not(:has(#cooPreview)) { display: none !important; }
+  .coo-body > #tabPreview { display: block !important; }
+  .coo-body { max-width: none; margin: 0; padding: 0; }
+  #cooPreview { margin: 0; padding: 6mm; border: 2px solid #000; }
+  #cooPreview th, #cooPreview td { padding: .15rem .45rem; }
+  #cooPreview tr { break-inside: avoid; }
+}
 </style>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://afrotools.com/tools/coo-generator/">
@@ -360,7 +370,7 @@ function generatePreview() {
   if (!data) return;
 
   var html = '<div class="coo-title">' + data.templateName.toUpperCase() + '</div>';
-  html += '<div class="coo-subtitle">Issuing Authority: ' + data.issuingAuthority + ' &nbsp;|&nbsp; Generated: ' + data.generatedAt + '</div>';
+  html += '<div class="coo-subtitle"><strong>DRAFT - NOT ISSUED</strong><br>Issuing Authority: ' + data.issuingAuthority + ' &nbsp;|&nbsp; Generated: ' + data.generatedAt + '</div>';
   html += '<table class="coo-table">';
   var fields = Object.keys(data.fields);
   fields.forEach(function(fid) {
