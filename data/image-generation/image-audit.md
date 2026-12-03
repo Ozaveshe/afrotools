@@ -1,6 +1,6 @@
 # Image library audit
 
-Generated 2026-12-02T07:26:32.671Z. Repository proof only; no deployment.
+Generated 2026-12-03T15:10:14.797Z. Repository proof only; no deployment.
 
 - images: 3199
 - placed: 2484
@@ -8,7 +8,7 @@ Generated 2026-12-02T07:26:32.671Z. Repository proof only; no deployment.
 - duplicates: 9
 - held: 3
 - text_free_reviewed: 710
-- shared_across_locales: 1251
+- shared_across_locales: 1254
 - bytes: 175122792
 - missing_reference_candidates: 0
 - placement_review_resolved: 831
