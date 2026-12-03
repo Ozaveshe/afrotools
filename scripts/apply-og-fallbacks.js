@@ -13,6 +13,13 @@ const SITE_ORIGIN = "https://afrotools.com";
 const DEFAULT_IMAGE = SITE_ORIGIN + "/assets/img/og-default.png";
 const DEFAULT_WIDTH = "1200";
 const DEFAULT_HEIGHT = "630";
+const ROUTE_SOCIAL_FALLBACKS = new Map([
+  ["/engineering/afrodraft/app", "afrodraft"],
+  ["/tools/gratuity-calculator/egypt/", "gratuity-calculator"],
+  ["/tools/tin-guide/libya", "tin-guide"],
+  ["/tools/tin-guide/central-african-republic", "tin-guide"],
+  ["/tools/employment-contract/botswana", "employment-contract"],
+]);
 const TOOL_REGISTRY_PATH = path.join(ROOT, "assets", "js", "components", "tool-registry.js");
 const TOOL_IMAGE_EXTENSIONS = [".webp", ".png", ".jpg", ".jpeg"];
 const { loadBindings, resolveReviewedToolArtwork } = require('./lib/reviewed-tool-image-bindings');
@@ -542,6 +549,17 @@ function applyFallbacks(html, filePath, options = {}) {
   const retainsReviewedBlogImage = reviewedBlogImage && getMetaContent(next, "property", "og:image") === reviewedBlogImage;
   const preferredToolImage = retainsReviewedBlogImage ? null : getPreferredToolImage(filePath, html);
   const targetImage = preferredToolImage ? preferredToolImage.absoluteUrl : DEFAULT_IMAGE;
+  const routeFallback = ROUTE_SOCIAL_FALLBACKS.get(fileToPathname(filePath));
+  if (routeFallback && !preferredToolImage && getHtmlLang(html) === "en") {
+    const imageUrl = SITE_ORIGIN + "/assets/img/tools/" + routeFallback + ".webp";
+    for (const [attribute, key] of [["property", "og:image"], ["name", "twitter:image"]]) {
+      const current = getMetaContent(next, attribute, key);
+      if (!current || current === DEFAULT_IMAGE) {
+        next = upsertMetaContent(next, attribute, key, imageUrl, attribute, key.replace(":image", ":description"));
+        changed = true;
+      }
+    }
+  }
   const existingOgImage = getMetaContent(next, "property", "og:image");
   const existingTwitterImage = getMetaContent(next, "name", "twitter:image");
   const pageTitle = getPageTitle(next);
