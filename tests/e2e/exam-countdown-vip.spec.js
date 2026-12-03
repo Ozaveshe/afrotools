@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-07-27T12:00:00Z'));
   await page.goto('/tools/exam-countdown/');
 });
 
