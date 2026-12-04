@@ -218,7 +218,7 @@
           <div class="chart-canvas-wrap"><canvas id="mainChart"></canvas></div>
         </div>
         <div class="action-row">
-          <button type="button" class="act-btn act-pdf" onclick="openPdfModal()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>T&#233;l&#233;charger le PDF</button>
+          <button type="button" class="act-btn act-pdf" data-fr-finance-export-format="pdf"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>T&#233;l&#233;charger le PDF</button>
           <button type="button" class="act-btn act-share" id="mlShareBtn" onclick="shareResult()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Partager</button>
         </div>
 
@@ -363,33 +363,6 @@
     </div>
   </div>
 </section>
-<div class="modal-bg" id="pdfModal">
-  <div class="modal">
-    <div id="modalForm">
-      <h3>&#128196; T&#233;l&#233;charger votre fiche de paie</h3>
-      <p>Entrez votre email pour recevoir un PDF d&#233;taill&#233;.</p>
-      <form name="pdf-leads" data-netlify="true" netlify-honeypot="bot-field" id="leadForm" onsubmit="submitPdf(event)">
-        <input type="hidden" name="form-name" value="pdf-leads">
-        <p style="display:none"><input aria-label="Bot field" name="bot-field"></p>
-        <input type="hidden" name="country" value="Mali">
-        <input type="hidden" name="country_code" value="ML">
-        <input type="hidden" name="tool" value="paye">
-        <input type="hidden" name="tool_id" value="ml-paye-fr">
-        <input type="hidden" name="currency" value="XOF">
-        <input type="hidden" name="gross_salary" id="hiddenGross" value="">
-        <input aria-label="Votre nom (facultatif)" class="modal-input" type="text" name="name" id="pdfName" placeholder="Votre nom (facultatif)" autocomplete="name">
-        <input aria-label="Votre courriel" class="modal-input" type="email" name="email" id="pdfEmail" placeholder="Votre courriel" required>
-        <button class="modal-submit" type="submit">Obtenir le PDF &#8594;</button>
-      </form>
-      <button type="button" class="modal-cancel" onclick="closePdfModal()">Non merci</button>
-    </div>
-    <div class="modal-success" id="modalSuccess">
-      <div class="big-check">&#9989;</div>
-      <h4>Le PDF s&#8217;ouvre maintenant</h4>
-      <button type="button" class="modal-submit" onclick="closePdfModal()" style="margin-top:14px">Termin&#233; &#8594;</button>
-    </div>
-  </div>
-</div>
 <section class="more-tools-sec">
   <div class="more-tools-inner">
     <h2 class="more-tools-title">Continuer sur AfroTools en fran&#231;ais</h2>
@@ -516,7 +489,6 @@ function calculate() {
 
   document.getElementById('effRateDisplay').textContent = pct(eff);
   setTimeout(function(){document.getElementById('rateFill').style.width = Math.min(eff*200,100)+'%';}, 80);
-  document.getElementById('hiddenGross').value = gross;
 
   var strip = document.getElementById('employerStrip');
   strip.innerHTML = '<strong>Brut + cotisations patronales estimées : ' + fmt(gross * 1.189) + ' à ' + fmt(gross * 1.219) + '/an</strong><br>Salarié permanent du privé : cotisations patronales de 18,9 à 21,9 % selon le risque professionnel, taxe ANPE comprise. Autres taxes et avantages employeur exclus.';
@@ -605,34 +577,6 @@ function renderChart(type) {
       }
     });
   }
-}
-
-function openPdfModal(){if(!RESULT)return;document.getElementById('pdfModal').classList.add('on');document.getElementById('modalForm').style.display='block';document.getElementById('modalSuccess').style.display='none';}
-function closePdfModal(){document.getElementById('pdfModal').classList.remove('on');}
-document.getElementById('pdfModal').addEventListener('click',function(e){if(e.target===document.getElementById('pdfModal'))closePdfModal();});
-
-async function submitPdf(e) {
-  e.preventDefault();
-  var email = document.getElementById('pdfEmail').value;
-  if(!email) return;
-  try {
-    await fetch('/', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: new URLSearchParams({
-        'form-name': 'pdf-leads',
-        email: email,
-        country: 'Mali',
-        country_code: 'ML',
-        tool: 'paye',
-        tool_id: 'ml-paye-fr',
-        currency: 'XOF',
-        gross_salary: RESULT.gross
-      }).toString()
-    });
-  } catch(e) {}
-  document.getElementById('modalForm').style.display = 'none';
-  document.getElementById('modalSuccess').style.display = 'block';
 }
 
 function shareResult() {
