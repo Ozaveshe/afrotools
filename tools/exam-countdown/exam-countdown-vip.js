@@ -6,7 +6,44 @@
 
   var CHECKED_DATE = '2026-07-26';
   var STORAGE_KEY = 'afro_exam_countdowns';
+  var jambBulletin = 'https://www.jamb.gov.ng/uploads/bulletins/6cdf0c79-08b9-4468-a12a-ea11929e75ad.pdf#page=20';
   var presets = [
+    {
+      key: 'nigeria-jamb-registration',
+      name: 'JAMB CBT-centre registration closes',
+      date: '2027-01-17',
+      kind: 'registration',
+      country: 'Nigeria',
+      source: jambBulletin,
+      sourceLabel: 'JAMB bulletin, page 20',
+      checked: '2026-12-03',
+      dateMeaning: 'Last day of centre registration',
+      note: 'Register from 7 December 2026 through 17 January 2027. ePIN sales run 3 December 2026 through 15 January 2027.'
+    },
+    {
+      key: 'nigeria-jamb-mock-selection',
+      name: 'JAMB optional mock selection closes',
+      date: '2026-12-20',
+      kind: 'registration',
+      country: 'Nigeria',
+      source: jambBulletin,
+      sourceLabel: 'JAMB bulletin, page 20',
+      checked: '2026-12-03',
+      dateMeaning: 'Last day to opt into JAMB’s official mock',
+      note: 'Select the optional mock by 20 December. The mock sitting is 20 February 2027.'
+    },
+    {
+      key: 'nigeria-jamb',
+      name: 'JAMB UTME window opens',
+      date: '2027-03-15',
+      kind: 'exam',
+      country: 'Nigeria',
+      source: jambBulletin,
+      sourceLabel: 'JAMB bulletin, page 20',
+      checked: '2026-12-03',
+      dateMeaning: 'First day of the national UTME window',
+      note: 'The national window is 15–25 March 2027. Use your exam slip for your assigned sitting.'
+    },
     {
       key: 'uganda-uneb-registration',
       name: 'UNEB late registration deadline',
@@ -96,7 +133,7 @@
       note: 'ZIMSEC publishes separate November 2026 Ordinary and Advanced Level timetables. Enter the candidate’s actual first paper date.'
     }
   ].map(function (preset) {
-    preset.checked = CHECKED_DATE;
+    preset.checked = preset.checked || CHECKED_DATE;
     return preset;
   });
 
@@ -183,7 +220,7 @@
         '<span class="preset-name">' + escapeHtml(preset.name) + '</span>' +
         '<span class="preset-date">' + (preset.date ? escapeHtml(formatDate(preset.date)) : 'Enter the date that applies to you') + '</span>' +
         '<span class="preset-meaning">' + escapeHtml(preset.dateMeaning) + '</span>' +
-        '<span class="preset-country">' + escapeHtml(preset.country) + ' · source checked ' + CHECKED_DATE + '</span>' +
+        '<span class="preset-country">' + escapeHtml(preset.country) + ' · source checked ' + preset.checked + '</span>' +
         '</button>';
     }
     var current = presets.filter(function (preset) { return !preset.date || engine.calendarDaysUntil(preset.date) >= 0; });
@@ -227,7 +264,7 @@
         '" aria-label="Remove ' + escapeHtml(item.name) + '">&times;</button></div>' +
         '<div class="cd-body"><div class="cd-digits"><div class="cd-unit"><div class="cd-num">' +
         (state.days === null ? '—' : Math.abs(state.days)) + '</div><div class="cd-lbl">' +
-        (state.kind === 'past' ? 'Days past' : state.kind === 'today' ? 'Exam day' : 'Calendar days') +
+        (state.kind === 'past' ? 'Days past' : state.kind === 'today' && item.kind === 'registration' ? 'Deadline day' : state.kind === 'today' ? 'Today' : 'Calendar days') +
         '</div></div></div><p class="cd-state-copy">' + escapeHtml(state.label) +
         '. The count compares calendar dates on this device; it is not a paper start time.</p>' +
         '<div class="cd-meta"><span class="cd-phase">' + escapeHtml(phase.label) + '</span>' + source +
@@ -375,7 +412,7 @@
       coach.innerHTML = '<h2>' + escapeHtml(preset.name) + '</h2><p>' + escapeHtml(preset.note) +
         '</p><ul><li><a href="' + escapeHtml(preset.source) + '" target="_blank" rel="noopener">Open ' +
         escapeHtml(preset.sourceLabel) + '</a></li><li>' + escapeHtml(preset.dateMeaning) +
-        '</li><li>Source checked ' + CHECKED_DATE + '</li></ul>';
+        '</li><li>Source checked ' + preset.checked + '</li></ul>';
       return;
     }
     if (!countdowns.length) {
