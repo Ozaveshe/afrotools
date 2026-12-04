@@ -514,7 +514,7 @@
               <div>
                 <div class="nl-eyebrow">${nlEyebrow}</div>
                 <div class="nl-title">${nlTitle}</div>
-                <form class="nl-form" name="newsletter" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you/">
+                <form class="nl-form" name="newsletter" method="post" data-netlify="true" netlify-honeypot="bot-field" action="/thank-you/">
                   <input type="hidden" name="form-name" value="newsletter">
                   <p style="display:none"><input name="bot-field"></p>
                   <input type="hidden" name="source" value="footer">
