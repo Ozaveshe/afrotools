@@ -214,6 +214,15 @@ a{text-decoration:none;color:inherit}
 <script>
 var SYM={NG:'₦',KE:'KES ',ZA:'R',GH:'GHS ',EG:'EGP ',CI:'XOF ',CM:'XAF ',TZ:'TZS '};
 var LAST_TAILORING_QUOTE=null;
+function invalidateTailoringQuote(){
+  if(!LAST_TAILORING_QUOTE)return;
+  LAST_TAILORING_QUOTE=null;
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('tailoringStatus').textContent='Inputs changed. Calculate a new quote before downloading.';
+}
+var tailoringInputs=document.getElementById('hoursToSew').closest('.en-form-grid');
+tailoringInputs.addEventListener('input',invalidateTailoringQuote);
+tailoringInputs.addEventListener('change',invalidateTailoringQuote);
 function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function readAmount(id){var value=parseFloat(document.getElementById(id).value);return Number.isFinite(value)?value:NaN;}
 function calculate(){
