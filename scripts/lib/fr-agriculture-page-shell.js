@@ -96,10 +96,6 @@ function renderFrenchAgriculturePage(options) {
       name: country.frenchName,
       identifier: country.code,
     } : undefined,
-    additionalProperty: useWebPageSchema ? undefined : [
-      { '@type': 'PropertyValue', name: 'sourceJurisdiction', value: country.code || 'Africa' },
-      { '@type': 'PropertyValue', name: 'formulaJurisdiction', value: country.code || 'Africa' },
-    ],
     offers: useWebPageSchema ? undefined : { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     author: { '@type': 'Organization', name: 'AfroTools', url: 'https://afrotools.com/' },
     image,
