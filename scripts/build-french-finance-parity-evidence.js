@@ -340,6 +340,13 @@ function build() {
   return report;
 }
 
+function publicCatalog(manifest) {
+  const rows = manifest.rows.map(({
+    englishId, frenchRoute, imageId, imageUrl, icon, frenchName, frenchDescription, categoryGroup, countries
+  }) => ({ englishId, frenchRoute, imageId, imageUrl, icon, frenchName, frenchDescription, categoryGroup, countries }));
+  return `${JSON.stringify({ count: rows.length, rows })}\n`;
+}
+
 function main() {
   const report = build();
   const aiRouteData = require('./lib/french-ai-route-map').buildFrenchAiRouteMap();
@@ -367,6 +374,7 @@ function main() {
     }))
   };
   if (process.argv.includes('--write')) {
+    fs.writeFileSync(path.join(ROOT, 'assets/js/data/french-finance-catalog.json'), publicCatalog(manifest));
     fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
     fs.writeFileSync(AI_EVAL_PATH, `${JSON.stringify(aiEval, null, 2)}\n`);
     fs.writeFileSync(EVIDENCE_JSON_PATH, `${JSON.stringify(report, null, 2)}\n`);

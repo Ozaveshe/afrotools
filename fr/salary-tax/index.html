@@ -585,17 +585,23 @@ function _initFrenchSalaryTaxHub() {
   var activeQuery = "";
   var currentPage = 1;
 
+  function normalizeSearch(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
   function getWorkingSet() {
     var set = activeHub === "all" ? allAvailable.slice() : toolsByHub[activeHub].slice();
     if (!activeQuery) return set;
-    var query = activeQuery.toLowerCase();
+    var query = normalizeSearch(activeQuery);
     return set.filter(function (tool) {
-      var blob = [
+      var blob = normalizeSearch([
         tool.name || "",
         tool.desc || "",
         tool.tag || "",
+        (tool.id || "").replace(/-/g, " "),
+        (tool.href || "").replace(/[-/]/g, " "),
         (tool.countries || []).join(" ")
-      ].join(" ").toLowerCase();
+      ].join(" "));
       return blob.indexOf(query) !== -1;
     });
   }
@@ -723,7 +729,7 @@ function _initFrenchSalaryTaxHub() {
   updateCardCounts();
   render();
 
-  fetch("/data/registry/french-finance-tax-market-data.json", { credentials: "same-origin" })
+  fetch("/assets/js/data/french-finance-catalog.json", { credentials: "same-origin" })
     .then(function (response) {
       if (!response.ok) throw new Error("manifest_http_" + response.status);
       return response.json();
