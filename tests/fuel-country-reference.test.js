@@ -81,7 +81,7 @@ test('sourceLine preserves material reference conditions with explicit language'
   for (const lang of ['en','fr']) {
     const html = sourceLine(row, 'petrol', lang, value => value, escape);
     assert.match(html, /100 litres per person or vehicle per day/);
-    assert.match(html, /<span lang="en">/);
+    assert.match(html, /<span lang="en" data-fuel-reference-notes="true" translate="no">/);
     assert.match(html, /&lt;b&gt;Review&lt;\/b&gt; &amp; confirm/);
     assert.doesNotMatch(html, /<b>Review<\/b>/);
     assert.ok(html.includes(lang === 'fr' ? 'Conditions de la référence (notes en anglais)' : 'Reference conditions (source notes)'));
