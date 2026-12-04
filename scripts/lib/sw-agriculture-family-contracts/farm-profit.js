@@ -137,9 +137,9 @@ function render(row, context = {}) {
   };
   const numericFields = [
     ['farmSize', 'Ukubwa wa shamba (hekta)', '0.1', '0.1', null],
-    ['yieldPerHa', 'Mavuno yanayotarajiwa (tani kwa hekta)', '0.1', '0.1', null],
-    ['marketPrice', 'Bei ya soko kwa tani', '1', '0.01', null],
-    ['exportPrice', 'Bei ya eksporti kwa tani — si lazima', '1', '0', null],
+    ['yieldPerHa', 'Mavuno yanayotarajiwa (tani kwa hekta)', '0.1', '0', null],
+    ['marketPrice', 'Bei ya soko kwa tani', '1', '0', null],
+    ['exportPrice', 'Bei ya kuuza nje kwa tani (acha wazi kutumia bei ya ndani)', '1', '0', null],
     ['lossPct', 'Hasara baada ya mavuno (%)', '0.1', '0', '100'],
     ['seedCost', 'Jumla ya gharama ya mbegu', '1', '0', null],
     ['fertilizerCost', 'Jumla ya gharama ya mbolea', '1', '0', null],
@@ -232,6 +232,8 @@ function render(row, context = {}) {
   function id(value){return document.getElementById(value)}
   function raw(value){return id(value).value}
   function number(value){return Number(raw(value))}
+  function entered(value){var text=raw(value).trim();return text===''?undefined:Number(text)}
+  function threshold(value,formatter,unit){return value===null?'haiwezi kukokotolewa':formatter(value)+unit}
   function finite(value){return Number.isFinite(value)}
   function format(value){return new Intl.NumberFormat(cfg.locale,{maximumFractionDigits:1}).format(Number(value)||0)}
   function money(value){return new Intl.NumberFormat(cfg.locale,{style:'currency',currency:data.currency,maximumFractionDigits:0}).format(Number(value)||0)}
@@ -251,30 +253,32 @@ function render(row, context = {}) {
     id('loanInterest').value=costs.finance.averageInterestRate_percent||0;id('herbicideCost').value=costs.agrochemicals.herbicide_perHa||0;id('pesticideCost').value=costs.agrochemicals.pesticide_perHa||0;id('fungicideCost').value=costs.agrochemicals.fungicide_perHa||0;id('irrigationCost').value=0;id('storageMonths').value=0;id('storageRate').value=storage||0;id('loanAmount').value=0;id('insurancePct').value=0;
   }
   function init(){if(!data||!costs||!engine)throw new Error('Injini au rejea ya gharama haipatikani.');data.crops.forEach(function(crop){id('crop').appendChild(option(crop.id,cropName(crop.id,crop.name)))});id('crop').addEventListener('change',function(){defaults();invalidateResult('Zao limebadilika; fanya hesabu tena.')});defaults();setActionsEnabled(false)}
-  function input(){return {cropId:raw('crop'),farmSizeHa:number('farmSize'),yieldPerHa:number('yieldPerHa'),marketPricePerTonne:number('marketPrice'),sellingMethod:raw('sellingMethod'),exportPricePerTonne:number('exportPrice'),postHarvestLossPct:number('lossPct'),seedCost:number('seedCost'),fertilizerCost:number('fertilizerCost'),herbicideCostPerHa:number('herbicideCost'),pesticideCostPerHa:number('pesticideCost'),fungicideCostPerHa:number('fungicideCost'),laborManDaysPerHa:number('laborDays'),laborDailyWage:number('laborWage'),familyLaborPct:number('familyLabor'),landType:raw('landType'),landRentPerHa:number('landRent'),mechanizationType:raw('mechanization'),tractorCostPerHa:number('tractorCost'),irrigationCost:number('irrigationCost'),distanceToMarket:number('distance'),transportCostPerTonneKm:number('transportRate'),marketFeesPct:number('marketFees'),throughMiddleman:raw('middleman')==='yes',middlemanCommissionPct:number('middlemanPct'),storageMonths:number('storageMonths'),storageCostPerTonneMonth:number('storageRate'),loanAmount:number('loanAmount'),loanInterestPct:number('loanInterest'),insurancePremiumPct:number('insurancePct')}}
+  function input(){return {cropId:raw('crop'),farmSizeHa:number('farmSize'),yieldPerHa:entered('yieldPerHa'),marketPricePerTonne:entered('marketPrice'),sellingMethod:raw('sellingMethod'),exportPricePerTonne:entered('exportPrice'),postHarvestLossPct:number('lossPct'),seedCost:number('seedCost'),fertilizerCost:number('fertilizerCost'),herbicideCostPerHa:entered('herbicideCost'),pesticideCostPerHa:entered('pesticideCost'),fungicideCostPerHa:entered('fungicideCost'),laborManDaysPerHa:number('laborDays'),laborDailyWage:number('laborWage'),familyLaborPct:number('familyLabor'),landType:raw('landType'),landRentPerHa:number('landRent'),mechanizationType:raw('mechanization'),tractorCostPerHa:number('tractorCost'),irrigationCost:number('irrigationCost'),distanceToMarket:entered('distance'),transportCostPerTonneKm:entered('transportRate'),marketFeesPct:entered('marketFees'),throughMiddleman:raw('middleman')==='yes',middlemanCommissionPct:number('middlemanPct'),storageMonths:number('storageMonths'),storageCostPerTonneMonth:entered('storageRate'),loanAmount:number('loanAmount'),loanInterestPct:entered('loanInterest'),insurancePremiumPct:number('insurancePct')}}
   function localizedResult(){
     if(!latest)return null;var result=latest.result;
-    return {zao:cropName(latest.input.cropId,result.cropName),ukubwaHekta:result.farmSizeHa,mavunoTaniKwaHekta:result.yieldPerHa,mavunoJumlaTani:result.totalYield,mapatoGhafi:result.grossRevenue,hasaraBaadaYaMavuno:result.postHarvestLossAmount,mapatoBaadaYaHasara:result.netRevenue,gharama:result.costs,jumlaYaGharama:result.totalCost,faidaHalisi:result.netProfit,faidaKwaHekta:result.profitPerHa,roiAsilimia:result.roi,marginAsilimia:result.profitMargin,mavunoYaKutofanyaHasaraTaniKwaHekta:result.breakEvenYieldPerHa,beiYaKutofanyaHasaraKwaTani:result.breakEvenPrice,sarafu:result.currency,inaFaida:result.isProfitable}
+    return {zao:cropName(latest.input.cropId,result.cropName),ukubwaHekta:result.farmSizeHa,mavunoTaniKwaHekta:result.yieldPerHa,mavunoJumlaTani:result.totalYield,mapatoGhafi:result.grossRevenue,hasaraBaadaYaMavuno:result.postHarvestLossAmount,mapatoBaadaYaHasara:result.netRevenue,gharama:result.costs,jumlaYaGharama:result.totalCost,faidaHalisi:result.netProfit,faidaKwaHekta:result.profitPerHa,roiAsilimia:result.roi,marginAsilimia:result.netRevenue>0?result.profitMargin:null,mavunoYaKutofanyaHasaraTaniKwaHekta:result.effectivePrice>0?result.breakEvenYieldPerHa:null,beiYaKutofanyaHasaraKwaTani:result.totalYield>0?result.breakEvenPrice:null,sarafu:result.currency,inaFaida:result.isProfitable}
   }
   function report(){return latest?{schemaVersion:1,zana:'faida-ya-shamba',lugha:'sw',nchi:{code:cfg.countryCode,jina:cfg.countryName},maingizo:latest.input,matokeo:localizedResult(),vyanzo:{lebo:cfg.sourceLabel,upya:cfg.dataReviewed,dataYaMojaKwaMoja:false},faragha:'Hesabu ya ndani; hakuna maingizo yanayotumwa.'}:null}
-  function plainText(){var result=localizedResult();if(!result)return '';return ['AfroTools — makadirio ya faida ya shamba',cfg.countryName,'Zao: '+result.zao,'Ukubwa: '+format(result.ukubwaHekta)+' ha','Mapato baada ya hasara: '+money(result.mapatoBaadaYaHasara),'Jumla ya gharama: '+money(result.jumlaYaGharama),'Faida halisi: '+money(result.faidaHalisi),'ROI: '+format(result.roiAsilimia)+' %','Mavuno ya kutofanya hasara: '+format(result.mavunoYaKutofanyaHasaraTaniKwaHekta)+' t/ha','','Vyanzo: '+cfg.sourceLabel,'Upya wa data: rejea tuli '+cfg.dataReviewed+', si data ya moja kwa moja.','Kikomo: thibitisha bei, gharama, hasara na mavuno.','Faragha: hesabu ya ndani.'].join('\\n')}
+  function plainText(){var result=localizedResult();if(!result)return '';return ['AfroTools — makadirio ya faida ya shamba',cfg.countryName,'Zao: '+result.zao,'Ukubwa: '+format(result.ukubwaHekta)+' ha','Mapato baada ya hasara: '+money(result.mapatoBaadaYaHasara),'Jumla ya gharama: '+money(result.jumlaYaGharama),'Faida halisi: '+money(result.faidaHalisi),'ROI: '+format(result.roiAsilimia)+' %','Mavuno ya kutofanya hasara: '+threshold(result.mavunoYaKutofanyaHasaraTaniKwaHekta,format,' t/ha'),'','Vyanzo: '+cfg.sourceLabel,'Upya wa data: rejea tuli '+cfg.dataReviewed+', si data ya moja kwa moja.','Kikomo: thibitisha bei, gharama, hasara na mavuno.','Faragha: hesabu ya ndani.'].join('\\n')}
   function invalid(field,message){invalidateResult();id('formError').textContent=message;id(field).focus();return null}
   function calculate(){
     id('formError').textContent='';status('');
     if(!finite(number('farmSize'))||number('farmSize')<0.1)return invalid('farmSize','Weka ukubwa halali wa angalau hekta 0.1.');
-    if(!finite(number('yieldPerHa'))||number('yieldPerHa')<=0)return invalid('yieldPerHa','Weka mavuno yanayotarajiwa yaliyo zaidi ya sifuri.');
-    if(!finite(number('marketPrice'))||number('marketPrice')<=0)return invalid('marketPrice','Weka bei ya soko iliyo zaidi ya sifuri.');
-    if(raw('sellingMethod')==='export'&&(!finite(number('exportPrice'))||number('exportPrice')<=0))return invalid('exportPrice','Weka bei halali ya eksporti kwa tani.');
+    var values=input();
+    if(!finite(values.yieldPerHa)||values.yieldPerHa<0)return invalid('yieldPerHa','Weka mavuno ya sifuri au zaidi.');
+    if(!finite(values.marketPricePerTonne)||values.marketPricePerTonne<0)return invalid('marketPrice','Weka bei ya soko ya sifuri au zaidi.');
+    if(values.sellingMethod==='export'&&values.exportPricePerTonne!==undefined&&(!finite(values.exportPricePerTonne)||values.exportPricePerTonne<0))return invalid('exportPrice','Weka bei ya sifuri au zaidi, au acha sehemu hii wazi.');
+
     if(!finite(number('lossPct'))||number('lossPct')<0||number('lossPct')>100)return invalid('lossPct','Asilimia ya hasara lazima iwe kati ya 0 na 100.');
     if(!finite(number('familyLabor'))||number('familyLabor')<0||number('familyLabor')>100)return invalid('familyLabor','Asilimia ya kazi ya familia lazima iwe kati ya 0 na 100.');
-    var values=input(),result=engine.calculate(values,data,costs);
+    var result=engine.calculate(values,data,costs);
     if(result.error)return invalid('crop','Hesabu ya faida haikukamilika.');
     latest={input:values,result:result};window.__SW_AGRI_TEST__.latest=latest;id('emptyState').hidden=true;id('resultPanel').hidden=false;setActionsEnabled(true);id('resultPanel').focus();
-    id('netProfit').textContent=money(result.netProfit);id('profitState').textContent=result.isProfitable?'Faida ya makadirio':'Hasara ya makadirio';id('revenue').textContent=money(result.netRevenue);id('totalCost').textContent=money(result.totalCost);id('roi').textContent=format(result.roi)+' %';
+    id('netProfit').textContent=money(result.netProfit);id('profitState').textContent=result.netProfit===0?'Bila faida wala hasara':result.isProfitable?'Faida ya makadirio':'Hasara ya makadirio';id('revenue').textContent=money(result.netRevenue);id('totalCost').textContent=money(result.totalCost);id('roi').textContent=format(result.roi)+' %';
     var table=id('costRows'),cards=id('costCards');table.innerHTML='';cards.innerHTML='';
     Object.keys(cfg.costLabels).forEach(function(key){var label=cfg.costLabels[key],amount=money(result.costs[key]),share=format(result.costPcts[key])+' %',tr=document.createElement('tr');tr.innerHTML='<td>'+label+'</td><td>'+amount+'</td><td>'+share+'</td>';table.appendChild(tr);var card=document.createElement('article');card.className='profit-cost-card';card.innerHTML='<strong>'+label+'</strong><span>'+amount+' · '+share+'</span>';cards.appendChild(card)});
     var scenarios=id('scenarios');scenarios.innerHTML='';Object.keys(result.scenarios).forEach(function(key){var item=document.createElement('li'),scenario=result.scenarios[key],label=cfg.scenarioLabels[key]||cfg.scenarioLabels.processBeforeSelling;item.textContent=label+': '+money(scenario.netProfit)+' ('+(scenario.change>=0?'+':'')+money(scenario.change)+')';scenarios.appendChild(item)});
-    id('breakEven').textContent='Mavuno ya kutofanya hasara: '+format(result.breakEvenYieldPerHa)+' t/ha · Bei ya kutofanya hasara: '+money(result.breakEvenPrice)+' kwa tani.';
+    var summary=localizedResult();id('breakEven').textContent='Mavuno ya kutofanya hasara: '+threshold(summary.mavunoYaKutofanyaHasaraTaniKwaHekta,format,' t/ha')+' · Bei ya kutofanya hasara: '+threshold(summary.beiYaKutofanyaHasaraKwaTani,money,' kwa tani')+'.';
     status('Matokeo yamekamilika.');return result;
   }
   id('profitForm').addEventListener('submit',function(event){event.preventDefault();calculate()});
