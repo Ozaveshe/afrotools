@@ -58,7 +58,11 @@ function sourceLine(row, type, lang, formatDate, escapeHtml) {
     : ref.date_basis === 'observation' ? (french ? 'observé le ' : 'observed ') : (french ? 'relevé du ' : 'snapshot ');
   const end = ref.valid_to ? (french ? ' · fin de période : ' : ' · period ends ') + formatDate(ref.valid_to) : '';
   const history = ref.historical ? (french ? 'Historique · ' : 'Historical · ') : '';
-  return escapeHtml(history + label + ' · ' + dateLabel + date + end) + ' · <a href="' + escapeHtml(ref.source_url) + '">' + escapeHtml(ref.source_name) + '</a>';
+  const conditions = typeof ref.notes === 'string' && ref.notes.trim()
+    ? ' · ' + escapeHtml(french ? 'Conditions de la référence (notes en anglais) : ' : 'Reference conditions (source notes): ')
+      + '<span lang="en">' + escapeHtml(ref.notes.trim()) + '</span>'
+    : '';
+  return escapeHtml(history + label + ' · ' + dateLabel + date + end) + ' · <a href="' + escapeHtml(ref.source_url) + '">' + escapeHtml(ref.source_name) + '</a>' + conditions;
 }
 
 function regionalComparison(row, rows, fuel) {

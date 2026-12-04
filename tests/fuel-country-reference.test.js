@@ -69,3 +69,32 @@ test('all country pages retain the calculated source and per-product date in bot
     }
   }
 });
+
+
+test('sourceLine preserves material reference conditions with explicit language', () => {
+  const {sourceLine} = require('../scripts/lib/fuel-country-reference');
+  const notes = 'Private domestic purchases only; 100 litres per person or vehicle per day. <b>Review</b> & confirm.';
+  const row = {petrol:{observed_at:'2025-03-15'}, references:{petrol:{historical:true,
+    price_kind:'regulated-retail', date_basis:'snapshot', source_url:'https://example.org/source',
+    source_name:'Synthetic source', notes}}};
+  const escape = value => String(value).replace(/[&<>\"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
+  for (const lang of ['en','fr']) {
+    const html = sourceLine(row, 'petrol', lang, value => value, escape);
+    assert.match(html, /100 litres per person or vehicle per day/);
+    assert.match(html, /<span lang="en">/);
+    assert.match(html, /&lt;b&gt;Review&lt;\/b&gt; &amp; confirm/);
+    assert.doesNotMatch(html, /<b>Review<\/b>/);
+    assert.ok(html.includes(lang === 'fr' ? 'Conditions de la référence (notes en anglais)' : 'Reference conditions (source notes)'));
+  }
+});
+
+test('sourceLine omits missing and blank reference conditions', () => {
+  const {sourceLine} = require('../scripts/lib/fuel-country-reference');
+  for (const notes of [undefined, null, '', '   ']) {
+    const row = {petrol:{observed_at:'2026-11-30'}, references:{petrol:{source_name:'Fixture',source_url:'https://example.org',notes}}};
+    for (const lang of ['en','fr']) {
+      const html=sourceLine(row,'petrol',lang,value=>value,value=>value);
+      assert.doesNotMatch(html,/Reference conditions|Conditions de la référence|<span lang="en">/);
+    }
+  }
+});
