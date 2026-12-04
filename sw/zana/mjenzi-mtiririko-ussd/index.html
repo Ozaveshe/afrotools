@@ -179,10 +179,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
 <section class="sw-dev-product-note" style="max-width:1120px;margin:22px auto;padding:0 24px;"><div style="border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:12px;padding:18px 20px;line-height:1.65;"><strong>Mjenzi Mtiririko USSD kwa Kiswahili.</strong> Jenga flow za USSD kwa menus, prompts na states. Hakiki na telco au provider kabla ya launch. <span>Kwa security, API, hosting, SEO, PWA, USSD au maamuzi ya domain, hakiki matokeo, docs za provider na mazingira ya production kabla ya launch.</span></div></section>
   <div class="topbar">
     <div class="toolbar">
-      <button class="btn primary" id="save-flow" type="button">Hifadhi flow</button>
+      <button class="btn primary" id="save-flow" type="button">Hifadhi mtiririko</button>
       <button class="btn" id="export-flow" type="button">Pakua JSON</button>
-      <button class="btn" id="import-flow" type="button">Import JSON</button>
-      <input aria-label="Import file" id="import-file" type="file" accept="application/json" hidden>
+      <button class="btn" id="import-flow" type="button">Ingiza JSON</button>
+      <input aria-label="Ingiza faili" id="import-file" type="file" accept="application/json" hidden>
     </div>
     <div class="toolbar">
       <select id="template-select" aria-label="Load template">
@@ -202,14 +202,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
         <div class="card-head"><span class="card-title">Flow Mipangilio</span></div>
         <div class="card-body">
           <div class="form-grid">
-            <div class="field"><label for="flow-name">Product name</label><input id="flow-name" value="AfroWallet"></div>
-            <div class="field"><label for="service-code">Service code</label><input id="service-code" value="*384*123#"></div>
-            <div class="field"><label for="provider">Provider model</label><select id="provider"><option value="africastalking">Afrika's Talking</option><option value="generic">Gateway ya USSD ya jumla</option><option value="hubtel">Hubtel style callback</option></select></div>
+            <div class="field"><label for="flow-name">Jina la bidhaa</label><input id="flow-name" value="AfroWallet"></div>
+            <div class="field"><label for="service-code">Msimbo wa huduma</label><input id="service-code" value="*384*123#"></div>
+            <div class="field"><label for="provider">Aina ya mtoa huduma</label><select id="provider"><option value="africastalking">Afrika's Talking</option><option value="generic">Gateway ya USSD ya jumla</option><option value="hubtel">Hubtel style callback</option></select></div>
           </div>
           <div class="form-grid" style="margin-top:12px">
-            <div class="field"><label for="country">Market</label><select id="country"><option value="ke-safaricom">Kenya, Safaricom</option><option value="ke-airtel">Kenya, Airtel</option><option value="ng-conservative">Nigeria conservative</option><option value="generic">Generic conservative</option></select></div>
-            <div class="field"><label for="session-timeout">Session timeout seconds</label><input id="session-timeout" type="number" value="180" min="20" max="600"></div>
-            <div class="field"><label for="home-screen">Home screen</label><select id="home-screen"></select></div>
+            <div class="field"><label for="country">Soko</label><select id="country"><option value="ke-safaricom">Kenya, Safaricom</option><option value="ke-airtel">Kenya, Airtel</option><option value="ng-conservative">Nigeria conservative</option><option value="generic">Generic conservative</option></select></div>
+            <div class="field"><label for="session-timeout">Muda wa mwisho wa kipindi (sekunde)</label><input id="session-timeout" type="number" value="180" min="20" max="600"></div>
+            <div class="field"><label for="home-screen">Skrini ya mwanzo</label><select id="home-screen"></select></div>
           </div>
           <p class="hint">Afrika's Talking hutegemea callback responses kuanza na CON kwa menus zinazoendelea au END kwa screens za mwisho. Mjenzi huyu hukagua shape hiyo kabla ya kunakili code.</p>
         </div>
@@ -218,7 +218,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
       <section class="card">
         <div class="card-head">
           <span class="card-title">Screen Map</span>
-          <div class="toolbar"><button class="btn small" id="add-screen" type="button">Add screen</button><button class="btn small danger" id="delete-screen" type="button">Delete current</button></div>
+          <div class="toolbar"><button class="btn small" id="add-screen" type="button">Ongeza skrini</button><button class="btn small danger" id="delete-screen" type="button">Futa skrini hii</button></div>
         </div>
         <div class="card-body">
           <div class="screen-list" id="screen-list"></div>
@@ -228,24 +228,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
       <section class="card">
         <div class="card-head">
           <span class="card-title">Screen Kihariri</span>
-          <button class="btn small" id="duplicate-screen" type="button">Duplicate</button>
+          <button class="btn small" id="duplicate-screen" type="button">Nakili skrini</button>
         </div>
         <div class="card-body">
           <div class="form-grid">
-            <div class="field"><label for="screen-id">Screen ID</label><input id="screen-id" placeholder="home"></div>
-            <div class="field"><label for="screen-type">Aina ya screen</label><select id="screen-type"><option value="menu">Menu</option><option value="ingizo">Kukamata ingizo</option><option value="end">Final END screen</option></select></div>
-            <div class="field"><label for="screen-var">Captured variable</label><input id="screen-var" placeholder="kiasi"></div>
+            <div class="field"><label for="screen-id">Kitambulisho cha skrini</label><input id="screen-id" placeholder="home"></div>
+            <div class="field"><label for="screen-type">Aina ya skrini</label><select id="screen-type"><option value="menu">Menu</option><option value="ingizo">Kukamata ingizo</option><option value="end">Skrini ya mwisho (END)</option></select></div>
+            <div class="field"><label for="screen-var">Kigezo cha ingizo</label><input id="screen-var" placeholder="kiasi"></div>
           </div>
-          <div class="field" style="margin-top:12px"><label for="screen-prompt">Prompt text</label><textarea id="screen-prompt" placeholder="Welcome text or input prompt"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="screen-prompt">Maandishi ya ombi</label><textarea id="screen-prompt" placeholder="Ujumbe wa kukaribisha au ombi la ingizo"></textarea></div>
           <div class="form-grid two" style="margin-top:12px">
-            <div class="field"><label for="screen-next">Screen inayofuata kwa ingizo</label><select id="screen-next"></select></div>
-            <div class="field"><label for="screen-note">Internal note</label><input id="screen-note" placeholder="Optional implementation note"></div>
+            <div class="field"><label for="screen-next">Skrini inayofuata baada ya ingizo</label><select id="screen-next"></select></div>
+            <div class="field"><label for="screen-note">Dokezo la ndani</label><input id="screen-note" placeholder="Dokezo la utekelezaji (hiari)"></div>
           </div>
           <div style="margin-top:14px">
-            <div class="card-head" style="margin:-1px -1px 12px;border:1px solid var(--line);border-radius:8px 8px 0 0"><span class="card-title">Chaguo za menu</span><button class="btn small" id="add-option" type="button">Add option</button></div>
+            <div class="card-head" style="margin:-1px -1px 12px;border:1px solid var(--line);border-radius:8px 8px 0 0"><span class="card-title">Chaguo za menu</span><button class="btn small" id="add-option" type="button">Ongeza chaguo</button></div>
             <div class="options" id="option-list"></div>
           </div>
-          <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="apply-screen" type="button">Apply screen changes</button></div>
+          <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="apply-screen" type="button">Tumia mabadiliko ya skrini</button></div>
         </div>
       </section>
 
@@ -254,8 +254,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
         <div class="tabs">
           <button class="tab active" data-output="node" type="button">Node handler</button>
           <button class="tab" data-output="php" type="button">PHP handler</button>
-          <button class="tab" data-output="json" type="button">Flow JSON</button>
-          <button class="tab" data-output="payload" type="button">Test payload</button>
+          <button class="tab" data-output="json" type="button">JSON ya mtiririko</button>
+          <button class="tab" data-output="payload" type="button">Data ya majaribio</button>
         </div>
         <div class="tab-panel active" id="panel-node"><pre class="codebox" id="code-node"></pre></div>
         <div class="tab-panel" id="panel-php"><pre class="codebox" id="code-php"></pre></div>
@@ -266,7 +266,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
 
     <aside class="right">
       <section class="card">
-        <div class="card-head"><span class="card-title">Simulator ya simu</span><button class="btn small" id="restart-session" type="button">Restart</button></div>
+        <div class="card-head"><span class="card-title">Simulator ya simu</span><button class="btn small" id="restart-session" type="button">Anza upya</button></div>
         <div class="card-body">
           <div class="phone">
             <div class="phone-top" id="phone-code">*384*123#</div>
@@ -537,10 +537,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     var options = screen.options || [];
     $('option-list').innerHTML = options.map(function(opt, index){
       return '<div class="option-row" data-index="'+index+'">'+
-        '<div class="field"><label>Key</label><input aria-label="Opt key" class="opt-key" value="'+esc(opt.key || String(index + 1))+'"></div>'+
-        '<div class="field"><label>Label</label><input aria-label="Opt label" class="opt-label" value="'+esc(opt.label || '')+'"></div>'+
-        '<div class="field"><label>Next</label><select class="opt-next" aria-label="Select option">'+optionTargetOptions(opt.next || '')+'</select></div>'+
-        '<div class="field remove-cell"><label>&nbsp;</label><button class="btn small danger opt-remove" type="button">Remove</button></div>'+
+        '<div class="field"><label>Kitufe</label><input aria-label="Kitufe cha chaguo" class="opt-key" value="'+esc(opt.key || String(index + 1))+'"></div>'+
+        '<div class="field"><label>Maandishi</label><input aria-label="Maandishi ya chaguo" class="opt-label" value="'+esc(opt.label || '')+'"></div>'+
+        '<div class="field"><label>Inayofuata</label><select class="opt-next" aria-label="Chagua skrini inayofuata">'+optionTargetOptions(opt.next || '')+'</select></div>'+
+        '<div class="field remove-cell"><label>&nbsp;</label><button class="btn small danger opt-remove" type="button">Ondoa</button></div>'+
       '</div>';
     }).join('') || '<p class="hint">Menu screens need options. Input and END screens ignore this section.</p>';
   }
@@ -578,7 +578,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     var existing = flow.screens.findIndex(function(screen){ return screen.id === selectedId; });
     var duplicate = flow.screens.some(function(screen, index){ return screen.id === nextScreen.id && index !== existing; });
     if (duplicate) {
-      toast('Screen ID already exists');
+      toast('Kitambulisho hicho cha skrini tayari kinatumika');
       return;
     }
     if (existing >= 0) {
@@ -597,7 +597,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     selectedId = nextScreen.id;
     dirtyEditor = false;
     renderAll();
-    toast('Screen updated');
+    toast('Skrini imesasishwa');
   }
 
   function addScreen(){
@@ -623,7 +623,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
   }
   function deleteScreen(){
     if (flow.screens.length <= 1) {
-      toast('Keep at least one screen');
+      toast('Acha angalau skrini moja');
       return;
     }
     var id = selectedId;
@@ -635,7 +635,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     if (flow.home === id) flow.home = flow.screens[0].id;
     selectedId = flow.home;
     renderAll();
-    toast('Screen deleted');
+    toast('Skrini imefutwa');
   }
 
   function lintFlow(){
@@ -916,15 +916,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     selectedId = flow.home;
     session = null;
     renderAll();
-    toast('Template loaded');
+    toast('Kiolezo kimepakiwa');
   }
   function saveFlow(){
     applyEditor();
     try {
       localStorage.setItem(STORAGE, exportJsonText());
-      toast('Flow saved in this browser');
+      toast('Mtiririko umehifadhiwa kwenye kivinjari hiki');
     } catch(e) {
-      toast('Browser storage is unavailable');
+      toast('Hifadhi ya kivinjari haipatikani');
     }
   }
   function loadSaved(){
@@ -961,16 +961,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
         selectedId = flow.home || flow.screens[0].id;
         session = null;
         renderAll();
-        toast('Flow imported');
+        toast('Mtiririko umeingizwa');
       } catch(e) {
-        toast('Could not import flow JSON');
+        toast('Imeshindikana kuingiza JSON ya mtiririko');
       }
     };
     reader.readAsText(file);
   }
   function copyActiveOutput(){
     var el = $('code-' + activeOutput);
-    navigator.clipboard.writeText(el.textContent).then(function(){ toast('Output copied'); });
+    navigator.clipboard.writeText(el.textContent).then(function(){ toast('Matokeo yamenakiliwa'); });
   }
 
   document.addEventListener('click', function(event){
@@ -1014,16 +1014,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-sh
     var count = document.querySelectorAll('.option-row').length + 1;
     var holder = document.createElement('div');
     holder.innerHTML = '<div class="option-row" data-index="'+(count - 1)+'">'+
-      '<div class="field"><label>Key</label><input aria-label="Opt key" class="opt-key" value="'+count+'"></div>'+
-      '<div class="field"><label>Label</label><input aria-label="Opt label" class="opt-label" value="New option"></div>'+
-      '<div class="field"><label>Next</label><select class="opt-next" aria-label="Select option">'+optionTargetOptions(flow.home)+'</select></div>'+
-      '<div class="field remove-cell"><label>&nbsp;</label><button class="btn small danger opt-remove" type="button">Remove</button></div>'+
+      '<div class="field"><label>Kitufe</label><input aria-label="Kitufe cha chaguo" class="opt-key" value="'+count+'"></div>'+
+      '<div class="field"><label>Maandishi</label><input aria-label="Maandishi ya chaguo" class="opt-label" value="New option"></div>'+
+      '<div class="field"><label>Inayofuata</label><select class="opt-next" aria-label="Chagua skrini inayofuata">'+optionTargetOptions(flow.home)+'</select></div>'+
+      '<div class="field remove-cell"><label>&nbsp;</label><button class="btn small danger opt-remove" type="button">Ondoa</button></div>'+
       '</div>';
     $('option-list').appendChild(holder.firstChild);
     dirtyEditor = true;
   });
   $('template-select').addEventListener('change', function(){ loadTemplate(this.value); this.value = ''; });
-  $('reset-flow').addEventListener('click', function(){ flow = clone(templates.wallet); selectedId = flow.home; session = null; renderAll(); toast('Flow reset'); });
+  $('reset-flow').addEventListener('click', function(){ flow = clone(templates.wallet); selectedId = flow.home; session = null; renderAll(); toast('Mtiririko umewekwa upya'); });
   $('save-flow').addEventListener('click', saveFlow);
   $('export-flow').addEventListener('click', downloadJson);
   $('import-flow').addEventListener('click', function(){ $('import-file').click(); });
