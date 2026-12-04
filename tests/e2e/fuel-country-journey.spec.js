@@ -27,7 +27,18 @@ for (const locale of ['en', 'fr']) {
       await expect(page).toHaveURL(new RegExp('#related-countries$'));
       await expect(page.locator('#related-countries')).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.locator(`.fuel-actions a[href="${calculator}"]`).click();
+      if (locale === 'en') {
+        await page.getByRole('link', {name: 'Open generator calculator'}).click();
+        await expect(page).toHaveURL(/#generator-estimate$/);
+        await page.locator('#fg-product').selectOption('diesel');
+        await page.locator('#fg-hours').fill('2');
+        await page.locator('#fg-days').fill('10');
+        await page.locator('#fg-price').fill('700');
+        await expect(page.locator('#fg-result')).toHaveText('30 L/month × XOF 700/L = XOF 21,000/month (your local quote).');
+        await page.getByRole('link', {name: 'Compare generator, battery and solar costs'}).click();
+      } else {
+        await page.locator(`.fuel-actions a[href="${calculator}"]`).click();
+      }
       await expect(page).toHaveURL(new URL(calculator, baseURL).href);
       await page.locator('#bpCurrency').fill('XOF');
       await page.locator('#bpHours').fill('2');

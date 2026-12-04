@@ -61,8 +61,11 @@ function translateVisibleFragment(fragment, transforms = VISIBLE_LANGUAGE_TRANSF
 function localizeVisibleLanguage(html, transforms = VISIBLE_LANGUAGE_TRANSFORMS) {
   let cursor = 0;
   let localized = "";
+  // Retained source annotations are explicit English data, not French UI copy.
+  // Protect only the owner's marked, non-translatable plaintext span. Other
+  // English UI, generic lang=en content and nested markup still normalize.
   const protectedBlock =
-    /<(script|style|noscript|textarea|pre|code)\b[\s\S]*?<\/\1\s*>/gi;
+    /<(script|style|noscript|textarea|pre|code)\b[\s\S]*?<\/\1\s*>|<span\b(?=[^>]*\blang=(?:"en"|'en'))(?=[^>]*\bdata-fuel-reference-notes=(?:"true"|'true'))(?=[^>]*\btranslate=(?:"no"|'no'))[^>]*>[^<]*<\/span\s*>/gi;
 
   for (const match of html.matchAll(protectedBlock)) {
     localized += translateVisibleFragment(

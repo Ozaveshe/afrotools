@@ -53,11 +53,14 @@
         output.textContent = 'La quantité est trop élevée pour calculer ce budget.';
         return;
       }
+      var observedDate = option.getAttribute('data-observed-date');
+      var referenceDate = observedDate ? 'Référence du ' + observedDate + '.' : 'Date du prix inconnue : estimation de planification uniquement.';
+      var fuelDescription = {petrol: 'd’essence', diesel: 'de diesel', lpg: 'de GPL'}[type.value] || 'de ' + option.textContent;
       var formatted = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(total);
       var dailyText = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 }).format(daily);
-      output.textContent = 'Estimation locale : ' + formatted + ' ' + currency + ' par mois pour ' + dailyText + ' ' + unit + '/jour de ' + option.textContent + ' pendant ' + month + ' jours. ' + (useLocalPrice
+      output.textContent = 'Estimation locale : ' + formatted + ' ' + currency + ' par mois pour ' + dailyText + ' ' + unit + '/jour ' + fuelDescription + ' pendant ' + month + (month === 1 ? ' jour. ' : ' jours. ') + (useLocalPrice
         ? 'Calcul fondé sur le prix local que vous avez saisi.'
-        : 'Calcul fondé sur le relevé daté ci-dessous ; vérifiez le prix local avant achat ou devis.');
+        : referenceDate + ' Vérifiez le prix local avant achat ou devis.');
     }
 
     panel.addEventListener('input', render);
