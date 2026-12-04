@@ -2563,6 +2563,7 @@
 
 <script src="/assets/js/ai/example-registry.js?v=2bbf8c57"></script>
 <script src="/assets/js/ai/i18n.js?v=2b001162"></script>
+<script src="/assets/js/ai/amount-words-routing.js?v=d8f41b02"></script>
 <script>
 function showTab(i) {
   var tabs = document.querySelectorAll('.showcase-tab');
@@ -2924,6 +2925,21 @@ document.addEventListener('DOMContentLoaded', function() {
       return { id: 'invoice-generator', category: 'document-pdf', name: name, href: href, status: 'live', icon: '🧾' };
     }
 
+    function homepageAmountMatches(query) {
+      var router = window.AfroToolsAIAmountWordsRouting;
+      if (aiHomeLocale() !== 'en' || !router) return [];
+      var match = router.detect(query);
+      if (!match) return [];
+      var supported = ['NGN', 'GHS', 'KES'];
+      var choices = match.status === 'matched' ? [match.currency] : [];
+      if (/^amount(?:s)? (?:in|to) words$/.test(normalizeSearchText(query))) {
+        choices = match.currencies.filter(function(currency) { return supported.includes(currency.code); });
+      }
+      return choices.filter(function(currency) { return supported.includes(currency.code); }).map(function(currency) {
+        return { id: currency.toolId, category: 'african', name: currency.label + ' amount to words', href: currency.route, status: 'live', icon: '✍️' };
+      });
+    }
+
     function normalizeSearchHref(value) {
       return String(value || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
     }
@@ -3217,7 +3233,8 @@ document.addEventListener('DOMContentLoaded', function() {
       input.removeAttribute('aria-activedescendant');
       if (suppressDropdown) { closeDropdown(); return; }
       var invoiceMatch = homepageInvoiceMatch(q);
-      if (!q || (!window.AFRO_TOOLS && !invoiceMatch)) { closeDropdown(); return; }
+      var directMatches = invoiceMatch ? [invoiceMatch] : homepageAmountMatches(q);
+      if (!q || (!window.AFRO_TOOLS && !directMatches.length)) { closeDropdown(); return; }
       var tokens = tokenise(q);
       if (!tokens.length) { closeDropdown(); return; }
 
@@ -3231,8 +3248,10 @@ document.addEventListener('DOMContentLoaded', function() {
           return bl - al;
         });
       var results;
-      if (invoiceMatch) {
-        results = [{ t: invoiceMatch }].concat(baseResults.filter(function(entry) { return entry.t.id !== invoiceMatch.id; })).slice(0, 7);
+      if (directMatches.length) {
+        var directIds = directMatches.map(function(tool) { return tool.id; });
+        results = directMatches.map(function(tool) { return { t: tool }; })
+          .concat(baseResults.filter(function(entry) { return !directIds.includes(entry.t.id); })).slice(0, 7);
       } else {
         requestAIHeroRoute(q, baseResults.length);
         results = mergeAIHeroResult(baseResults, q).slice(0, 7);
@@ -3292,7 +3311,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function doSearch(source) {
       var q = input.value.trim();
-      var exactTool = homepageInvoiceMatch(q) || window.AFRO_TOOLS && homepageSearchTools().find(function(tool) {
+      var amountMatches = homepageAmountMatches(q);
+      var exactTool = homepageInvoiceMatch(q) || (amountMatches.length === 1 ? amountMatches[0] : null) || window.AFRO_TOOLS && homepageSearchTools().find(function(tool) {
         return normalizeSearchText(tool.id) === normalizeSearchText(q) && /^(live|new)$/.test(tool.status);
       });
       if (exactTool) { navigate(exactTool.href); return; }
