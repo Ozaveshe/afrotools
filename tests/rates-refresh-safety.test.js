@@ -145,3 +145,40 @@ test('MCP fallback imports reject another project and duplicate rows', () => {
     assert.throws(() => validateSnapshot(DATASETS.find(d => d.category === 'rates'), old, Date.parse(now)), /outside its stale threshold/);
   } finally { fs.unlinkSync(tmp); }
 });
+
+test('partial policy collection preserves only previously verified, still eligible rows', async () => {
+  const snapshot = structuredClone(require('../data/rates/latest.json'));
+  const collectionTime = new Date(snapshot.timestamp);
+  collectionTime.setUTCDate(collectionTime.getUTCDate() + 1);
+  const refreshed = snapshot.countries.find(row => row.code === 'NG');
+  const retained = structuredClone(snapshot.countries.find(row => row.code === 'GH'));
+  snapshot.countries.find(row => row.code === 'BW').policy_rate_verified_at = '2000-01-01T00:00:00Z';
+  snapshot._verification.verified_codes = snapshot._verification.verified_codes.filter(code => code !== 'MU');
+  let saved;
+  let metadata;
+  const owner = load('scheduled-fetch-central-bank-rates.js', {
+    getData: async () => snapshot,
+    setData: async (_key, data) => { saved = data; return true; },
+    updateMeta: async (_key, value) => { metadata = value; }
+  });
+  owner.context.Date = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [collectionTime.getTime()])); }
+  };
+  owner.context.fetchOfficialPolicyRateUpdates = async () => ({ updates: [{
+    code: 'NG', policy_rate: refreshed.policy_rate, source_name: refreshed.policy_rate_source,
+    source_url: refreshed.policy_rate_source_url, source_statement_date: refreshed.policy_rate_source_date
+  }], errors: ['partial collection'] });
+  owner.context.loadManualPolicyOverrides = () => ({ updates: [], generated_at: null });
+  owner.context.fetchWorldBankInflation = async () => ({});
+
+  assert.equal((await owner.api.handler()).statusCode, 200);
+  assert.deepEqual(Array.from(saved._verification.refreshed_codes), ['NG']);
+  assert.equal(saved._verification.verified_count, 13);
+  assert.equal(metadata.verified_count, 13);
+  assert.equal(metadata.refreshed_count, 1);
+  assert.equal(saved._verification.partial, true);
+  assert.ok(!saved._verification.verified_codes.includes('BW'));
+  assert.ok(!saved._verification.verified_codes.includes('MU'));
+  assert.ok(saved._verification.verified_codes.includes('GH'));
+  assert.deepEqual(saved.countries.find(row => row.code === 'GH'), retained);
+});
