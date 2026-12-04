@@ -91,10 +91,17 @@
     input.style.position = 'fixed';
     input.style.opacity = '0';
     document.body.appendChild(input);
+    var focused = document.activeElement;
     input.select();
-    document.execCommand('copy');
-    input.remove();
-    return Promise.resolve();
+    try {
+      if (document.execCommand('copy')) return Promise.resolve();
+      return Promise.reject(new Error('Clipboard unavailable'));
+    } catch (error) {
+      return Promise.reject(error);
+    } finally {
+      input.remove();
+      if (focused) focused.focus();
+    }
   }
 
   function ensureArticleActions() {
@@ -131,7 +138,33 @@
     layout.insertBefore(bar, article);
   }
 
+  function ensureReminderActions() {
+    article.querySelectorAll('[data-reminder-template]').forEach(function (template) {
+      var heading = template.querySelector('h3');
+      var message = template.querySelector('blockquote p');
+      if (!heading || !message) return;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'article-copy-link';
+      button.textContent = 'Copy message';
+      button.setAttribute('aria-label', 'Copy message: ' + heading.textContent);
+      var status = document.createElement('span');
+      status.className = 'article-copy-status';
+      status.setAttribute('aria-live', 'polite');
+      button.addEventListener('click', function () {
+        status.textContent = '';
+        copyText(message.textContent.trim()).then(function () {
+          status.textContent = 'Message copied.';
+        }).catch(function () {
+          status.textContent = 'Select and copy the message text.';
+        });
+      });
+      template.append(button, status);
+    });
+  }
+
   ensureTableOfContents();
+  ensureReminderActions();
   ensureArticleActions();
   ensureProgress();
 })();

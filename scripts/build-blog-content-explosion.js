@@ -98,6 +98,34 @@ function checklistRows(record) {
   return record.specifics.map((item, index) => `<tr><td>${index + 1}</td><td>${esc(item)}</td><td>Owner named, source checked, copy saved</td></tr>`).join('');
 }
 
+const reminderSlug = 'whatsapp-payment-reminder-message-templates';
+
+const reminderTemplates = [
+  ["Friendly reminder before the due date", "Hello [Name], a quick reminder that invoice [Number] for [Amount and Currency] is due on [Date]. I have attached the invoice again for convenience. Please let me know if anything needs correcting before the due date. Thank you."],
+  ["Due-today reminder", "Hello [Name], invoice [Number] for [Amount and Currency] is due today, [Date]. You can pay using [agreed method]. If payment has already been sent, please share the reference so I can update the record."],
+  ["First overdue follow-up", "Hello [Name], our records show invoice [Number] for [Amount and Currency] became due on [Date] and remains outstanding. Please confirm payment by [Response Date], or tell me today if there is a query preventing payment."],
+  ["Firm escalation", "Dear [Name], this is a formal business follow-up on invoice [Number]. The outstanding balance is [Amount and Currency], originally due on [Date]. Please pay or provide a written dispute by [Deadline]. If I do not hear from you, I will review the next step available under our agreement."],
+  ["Partial payment", "Thanks for sending [Amount]. I’ve applied it to invoice [Number]. The balance is [Balance and Currency]. When should we expect the rest?"],
+  ["Payment already sent", "Thanks for the update. Could you share the transfer date and payment reference for invoice [Number]? I’ll match it to our records before following up again."],
+  ["Disputed invoice", "Thanks for flagging invoice [Number]. Which item or amount should I review? I’ll check it against our agreement and get back to you by [Date]."],
+  ["Corrected invoice", "Hi [Name], I’ve attached the corrected invoice [Number] for [Amount and Currency]. Please use this version and confirm the revised due date of [Date]."],
+  ["Agreed instalment", "Hi [Name], a reminder that the next instalment of [Amount and Currency] for invoice [Number] is due on [Date], as agreed."],
+  ["Requested extension", "Thanks for letting me know. What payment date can you commit to for invoice [Number]? I’ll confirm whether we can accept the revised date."],
+  ["Missing invoice copy", "Hi [Name], here’s another copy of invoice [Number]. Please confirm you can open it and see the amount and due date."],
+  ["Wrong billing contact", "Hi [Name], who handles invoice [Number] on your team? Please send their business contact details so I can follow up with the right person."],
+];
+
+function paymentReminderTemplates() {
+  const messages = reminderTemplates.map(([heading, message]) => `<div data-reminder-template>
+<h3>${esc(heading)}</h3>
+<blockquote><p>${esc(message)}</p></blockquote>
+</div>`).join('\n');
+  return `<h2 id="templates">Copy-ready reminder templates</h2>
+<p>Choose the message that fits your situation and replace the bracketed fields before you send it. Confirm any changed payment details through a trusted contact.</p>
+${messages}
+<p>A final reminder should remain factual. It should not claim that court action, account suspension, credit reporting or collection fees are automatic. If legal escalation is genuinely being considered, have the final letter reviewed in the relevant jurisdiction.</p>`;
+}
+
 function tailoredSection(record) {
   if (record.cluster === 'payments') {
     return `<h2 id="templates">Copy-ready reminder templates</h2>
@@ -159,8 +187,12 @@ function renderFaq(record) {
 function articleBody(record) {
   const cluster = clusterCopy[record.cluster];
   const specifics = record.specifics;
-  return `<p>${esc(cluster.opening)}</p>
-<p>This guide answers the search for <strong>${esc(record.keyword)}</strong> with a working sequence, not a thin list. Its purpose is to ${esc(record.promise)}. Start with the <a href="${record.tool[0]}">${esc(record.tool[1])}</a>, then verify every important detail against current documents and the official sources below.</p>
+  const isReminderGuide = record.slug === reminderSlug;
+  const opening = isReminderGuide
+    ? '<p><a href="#templates">Jump to the 12 WhatsApp messages</a> if you need to follow up on an invoice. Use these examples to follow up on an invoice that is due, overdue, partly paid or disputed. If you need to send the invoice again, open the <a href="/tools/invoice-generator/">Invoice Generator</a>.</p>'
+    : `<p>${esc(cluster.opening)}</p>
+<p>This guide answers the search for <strong>${esc(record.keyword)}</strong> with a working sequence, not a thin list. Its purpose is to ${esc(record.promise)}. Start with the <a href="${record.tool[0]}">${esc(record.tool[1])}</a>, then verify every important detail against current documents and the official sources below.</p>`;
+  return `${opening}${isReminderGuide ? `\n${paymentReminderTemplates()}` : ''}
 <p><strong>Official sources reviewed:</strong> <strong>${data.reviewedLabel}</strong>. ${esc(cluster.caution)}</p>
 
 <h2 id="quick-answer">Quick answer: what to prepare</h2>
@@ -184,7 +216,7 @@ function articleBody(record) {
 <li><strong>Run a final stop check.</strong> Ask what fact, if wrong, would make you delay payment, signature, submission or purchase. Verify that fact once more through a trusted channel.</li>
 </ol>
 
-${tailoredSection(record)}
+${isReminderGuide ? '' : tailoredSection(record)}
 
 <h2 id="mistakes">Common mistakes to avoid</h2>
 <ul>
@@ -250,7 +282,7 @@ function renderArticle(record) {
 <div class="reading-progress" id="readingProgress"></div><afro-navbar></afro-navbar>
 <section class="article-hero"><div class="article-hero-inner"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span class="sep">&#8250;</span> <a href="/blog/">Blog</a> <span class="sep">&#8250;</span> ${esc(record.country)}</nav><span class="category-badge category-badge--${cluster.cat}">${cluster.category}</span><h1>${esc(record.title)}</h1><div class="article-meta-hero"><span>By AfroTools Team</span><span class="dot"></span><time datetime="${data.published}">${data.reviewedLabel}</time><span class="dot"></span><span>${readMinutes} min read</span></div></div></section>
 <div class="article-featured-img"><div class="article-featured-img-inner"><img width="600" height="400" src="/assets/img/tools/${record.image}.webp" alt="${esc(record.title)}" loading="eager"></div></div>
-<main class="article-layout"><nav class="article-toc" aria-label="Table of contents"><div class="article-toc-title">In this article</div><ol><li><a href="#quick-answer">Quick answer</a></li><li><a href="#why">Why it matters</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">FAQs</a></li></ol></nav><article class="article-body">${body}</article></main>
+<main class="article-layout"><nav class="article-toc" aria-label="Table of contents"><div class="article-toc-title">In this article</div><ol>${record.slug === reminderSlug ? '<li><a href="#templates">Message templates</a></li>' : ''}<li><a href="#quick-answer">Quick answer</a></li><li><a href="#why">Why it matters</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">FAQs</a></li></ol></nav><article class="article-body">${body}</article></main>
 <afro-footer></afro-footer><script src="/blog/assets/js/blog-reading.js" defer></script>
 </body></html>\n`;
 }
