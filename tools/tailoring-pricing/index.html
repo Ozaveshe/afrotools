@@ -164,7 +164,7 @@ a{text-decoration:none;color:inherit}
   </div>
   <div class="en-form-actions">
     <button type="button" class="en-btn en-btn-full" onclick="calculate()">Calculate Quote</button>
-    <button type="button" class="en-btn" onclick="downloadTailoringTxt()">Download TXT</button><p id="tailoringStatus" role="status" aria-live="polite"></p>
+    <button type="button" class="en-btn" id="tailoringDownload" onclick="downloadTailoringTxt()" disabled>Download TXT</button><p id="tailoringStatus" role="status" aria-live="polite"></p>
   </div>
   <div class="en-results" id="results">
     <div class="en-results-hero">
@@ -214,6 +214,18 @@ a{text-decoration:none;color:inherit}
 <script>
 var SYM={NG:'₦',KE:'KES ',ZA:'R',GH:'GHS ',EG:'EGP ',CI:'XOF ',CM:'XAF ',TZ:'TZS '};
 var LAST_TAILORING_QUOTE=null;
+var tailoringDownload=document.getElementById('tailoringDownload');
+function invalidateTailoringQuote() {
+  if (!LAST_TAILORING_QUOTE) return;
+  LAST_TAILORING_QUOTE=null;
+  tailoringDownload.disabled=true;
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('tailoringStatus').textContent='Inputs changed. Calculate a new quote before downloading.';
+}
+document.querySelectorAll('.en-form-grid .en-input, .en-form-grid .en-select').forEach(function (control) {
+  control.addEventListener('input',invalidateTailoringQuote);
+  control.addEventListener('change',invalidateTailoringQuote);
+});
 function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function readAmount(id){var value=parseFloat(document.getElementById(id).value);return Number.isFinite(value)?value:NaN;}
 function calculate(){
@@ -236,6 +248,7 @@ function calculate(){
     status.textContent='Enter valid non-negative quote inputs. Hours and labour rate must be above zero; scope buffer cannot exceed 100%.';
     document.getElementById('results').classList.remove('on');
     LAST_TAILORING_QUOTE=null;
+    tailoringDownload.disabled=true;
     return;
   }
   var labourCost=hours*labourRate;
@@ -258,6 +271,7 @@ function calculate(){
   document.getElementById('breakdownTable').innerHTML=rows.map(function(row){return '<tr><td>'+row[0]+'</td><td class="en-td-value">'+sym+fmt(row[1])+'</td><td>'+(finalPrice>0?(row[1]/finalPrice*100).toFixed(1):'0.0')+'%</td></tr>';}).join('')+
     '<tr><td><strong>Total quote</strong></td><td class="en-td-highlight">'+sym+fmt(finalPrice)+'</td><td>100%</td></tr>';
   document.getElementById('results').classList.add('on');
+  tailoringDownload.disabled=false;
   status.textContent='Quote calculated from your entered costs and pricing choices.';
   document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
