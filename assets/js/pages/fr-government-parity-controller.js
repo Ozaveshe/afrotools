@@ -699,6 +699,15 @@
   }
 
   submitButton.disabled = true;
+  if (config.mode === 'permit') {
+    if (!Array.isArray(window.AFRICAN_COUNTRIES) || !window.AFRICAN_COUNTRIES.length) {
+      status.textContent = 'La liste des pays est indisponible. Rechargez la page pour réessayer.';
+      return;
+    }
+    countryRegistry = window.AFRICAN_COUNTRIES.map(function (country) {
+      return { id: country.code, title: country.name, displayNames: country.displayNames, currency: country.currency };
+    });
+  }
   Promise.all([
     fetch('/data/government/official-sources.json', { credentials: 'same-origin' }).then(function (response) {
       if (!response.ok) throw new Error('manifest');
@@ -713,18 +722,11 @@
         if (!response.ok) throw new Error('elections');
         return response.json();
       })
-      : Promise.resolve(null),
-    config.mode === 'permit'
-      ? fetch('/data/registry/countries.json', { credentials: 'same-origin' }).then(function (response) {
-        if (!response.ok) throw new Error('countries');
-        return response.json();
-      })
-      : Promise.resolve([])
+      : Promise.resolve(null)
   ]).then(function (values) {
     sourceManifest = values[0];
     sourceStatus = values[1];
     electionData = values[2];
-    countryRegistry = values[3];
     renderFields();
     hydrateElectionFilters();
     hydratePermitCountry();
@@ -736,6 +738,7 @@
     sourceManifest = { tools: [], sources: [] };
     sourceStatus = { sources: [] };
     renderFields();
+    hydratePermitCountry();
     submitButton.disabled = false;
     sourceCard.dataset.sourceState = 'unavailable';
     sourceLink.hidden = true;

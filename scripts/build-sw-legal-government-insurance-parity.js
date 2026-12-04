@@ -1,3 +1,4 @@
+const { publicSwahiliLegalManifest } = require('./lib/swahili-legal-public-manifest');
 'use strict';
 
 const fs = require('fs');
@@ -702,6 +703,7 @@ function main() {
     return { id: owner.id, route: identity.route, name: identity.name, description: identity.description, englishRoute: owner.englishRoute, owner };
   });
   const outputs = [
+    [path.join(ROOT, 'assets/js/data/swahili-legal-property-routes.json'), publicSwahiliLegalManifest(legalRows)],
     [SW_LEGAL_OUTPUT, JSON.stringify({ schemaVersion: 1, owner: 'scripts/build-sw-legal-government-insurance-parity.js', count: legalRows.length, rows: legalRows }, null, 2) + '\n'],
     ...legalRows.map((row) => [fileForRoute(row.swahiliRoute), legalPage(row)]),
     ...govRows.map((row) => [fileForRoute(row.route), governmentPage(row)]),

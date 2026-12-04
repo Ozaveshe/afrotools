@@ -380,7 +380,12 @@
     reader.readAsText(event.target.files[0]);
   });
 
-  fetch(root.getAttribute('data-contract-manifest') || '/data/registry/swahili-legal-property-gaps.json', { cache: 'no-store' })
+  var manifestPath = root.getAttribute('data-contract-manifest');
+  var publicManifest = manifestPath === '/data/registry/swahili-legal-remaining-parity.json'
+    ? '/assets/js/data/swahili-legal-remaining-routes.json'
+    : '/assets/js/data/swahili-legal-property-routes.json';
+
+  fetch(publicManifest, { cache: 'no-store' })
     .then(function (response) {
       if (!response.ok) throw new Error('manifest');
       return response.json();
@@ -397,6 +402,6 @@
     })
     .catch(function () {
       form.querySelectorAll('button,input,select').forEach(function (control) { control.disabled = true; });
-      say('Mkataba wa njia haukupatikana. Mtiririko umefungwa kwa usalama.', true);
+      say('Sehemu za kujaza hazikupatikana. Pakia tena ukurasa ili ujaribu tena.', true);
     });
 }());

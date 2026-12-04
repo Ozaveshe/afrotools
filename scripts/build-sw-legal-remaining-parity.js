@@ -1,3 +1,4 @@
+const { publicSwahiliLegalManifest } = require('./lib/swahili-legal-public-manifest');
 'use strict';
 
 const fs = require('fs');
@@ -214,6 +215,7 @@ function main() {
   const contracts = buildContracts(copy);
   const outputs = [
     [COPY_PATH, `${JSON.stringify(copy, null, 2)}\n`],
+    [path.join(ROOT, 'assets/js/data/swahili-legal-remaining-routes.json'), publicSwahiliLegalManifest(contracts)],
     [CONTRACT_PATH, `${JSON.stringify({ schemaVersion: 1, locale: 'sw', owner: OWNER, count: contracts.length, rows: contracts }, null, 2)}\n`],
     ...contracts.map((contract) => [fileForRoute(contract.swahiliRoute), legalPage(contract)]),
     [HUB_PATH, hubOutput(copy)]
