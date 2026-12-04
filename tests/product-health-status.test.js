@@ -68,7 +68,8 @@ test('status page has a complete embedded snapshot and no live API prerequisite'
   assert.ok(match, 'embedded health snapshot is required');
   const snapshot = JSON.parse(match[1]);
   assert.equal(snapshot.platform.length, 4);
-  assert.equal(snapshot.products.length, 8);
+  assert.equal(snapshot.products.length, 9);
+  assert.equal(snapshot.products.find((row) => row.id === 'policy-rates').status, 'unknown');
   assert.match(page, /remains useful even if live health APIs are unavailable/i);
 });
 

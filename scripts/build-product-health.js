@@ -119,6 +119,11 @@ function buildSnapshot() {
       sourceKind: 'committed_fallback'
     }),
     item({
+      id: 'policy-rates', name: 'Central-bank policy rates', declaredStatus: 'unknown',
+      coverage: 'Verified country coverage is checked separately from exchange rates.',
+      reason: 'This saved snapshot does not establish current policy-rate coverage.', sourceKind: 'public_policy_coverage'
+    }),
+    item({
       id: 'paye-tax', name: 'PAYE and tax', declaredStatus: 'partial',
       lastVerified: payeLastVerified, cadenceDays: 90,
       coverageTotal: 54, coverageVerified: payeCountries.size,

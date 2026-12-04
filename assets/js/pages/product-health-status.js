@@ -113,6 +113,28 @@
     return true;
   }
 
+  function applyPolicyRates(snapshot, payload) {
+    var coverage = payload && payload.coverage;
+    if (!coverage) return false;
+    var total = coverage.candidate_count;
+    var verified = coverage.verified_policy_count;
+    var withheld = coverage.withheld_policy_count;
+    if (!Number.isInteger(total) || total <= 0 ||
+        !Number.isInteger(verified) || verified < 0 ||
+        !Number.isInteger(withheld) || withheld < 0 || verified + withheld !== total) return false;
+    var status = api.STATUS.OPERATIONAL;
+    if (verified === 0) status = api.STATUS.UNAVAILABLE;
+    else if (withheld) status = api.STATUS.PARTIAL;
+    replaceRow(snapshot.products, 'policy-rates', {
+      status: status,
+      last_verified: api.toIso(payload.timestamp),
+      next_expected_check: null,
+      coverage: verified + ' of ' + total + ' countries with verified policy rates.',
+      reason: withheld ? withheld + ' countries are withheld from the public rate feed.' : null
+    });
+    return true;
+  }
+
   function fetchJson(url) {
     return fetch(url, { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -138,11 +160,13 @@
   Promise.allSettled([
     fetchJson('/api/data-freshness'),
     fetchJson('/api/afrostream/health'),
-    fetchJson('/status/release.json')
+    fetchJson('/status/release.json'),
+    fetchJson('/api/rates')
   ]).then(function (results) {
     var liveAvailable = false;
     if (results[0].status === 'fulfilled') liveAvailable = applyFreshness(snapshot, results[0].value) || liveAvailable;
     if (results[1].status === 'fulfilled') liveAvailable = applyAfroStream(snapshot, results[1].value.data) || liveAvailable;
+    if (results[3].status === 'fulfilled') liveAvailable = applyPolicyRates(snapshot, results[3].value) || liveAvailable;
     var release = results[2].status === 'fulfilled' ? api.safeReleaseMetadata(results[2].value) : null;
     if (release && release.production && release.commit && release.built_at) {
       replaceRow(snapshot.platform, 'website', {
