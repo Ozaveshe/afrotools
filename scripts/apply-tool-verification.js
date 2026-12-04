@@ -724,8 +724,12 @@ function applyPanelToFile(file, entry) {
     const description = lang === 'fr'
       ? 'AfroTools applique la réduction générale de 8 200 E. La réduction supplémentaire après 60 ans, les périodes de paie incomplètes, la retraite et le licenciement économique ne sont pas calculés ici.'
       : 'AfroTools applies the E8,200 general rebate. The additional over-60 rebate, partial payroll periods, retirement and redundancy are not calculated here.';
+    const contributionPeriod = lang === 'fr'
+      ? 'Cette estimation utilise le plafond ENPF de l’année civile 2026 : 215 E par mois pour le salarié et 215 E pour l’employeur. À partir du 1er janvier 2027, le plafond passe à 230 E par part. Pour janvier 2027 ou après, utilisez les règles de paie applicables.'
+      : 'This estimate uses the calendar-year 2026 ENPF ceiling: E215 per month for the employee and E215 for the employer. From 1 January 2027, the ceiling rises to E230 per share. For January 2027 or later, use the applicable payroll rules instead of this estimate.';
+    const contributionLink = lang === 'fr' ? 'Consulter l’avis de l’ENPF' : 'Read the ENPF contribution notice';
     const linkLabel = lang === 'fr' ? 'Ouvrir le classeur de paie officiel de l’ERS' : 'Open the official ERS payroll workbook';
-    const scope = `${scopeStart}\n<section id="eswatini-estimate-scope" class="container" aria-labelledby="eswatini-scope-title" style="padding:20px;line-height:1.65"><h2 id="eswatini-scope-title" style="font-size:1.1rem">${title}</h2><p>${description}</p><p><a href="https://ers.org.sz/IncomeForms" target="_blank" rel="noopener">${linkLabel}</a></p></section>\n${scopeEnd}\n`;
+    const scope = `${scopeStart}\n<section id="eswatini-estimate-scope" class="container" aria-labelledby="eswatini-scope-title" style="padding:20px;line-height:1.65"><h2 id="eswatini-scope-title" style="font-size:1.1rem">${title}</h2><p>${description}</p><p>${contributionPeriod} <a href="https://enpf.co.sz/wp-content/uploads/2026/11/Maximum-Statutory-COntribution-Increase.png" target="_blank" rel="noopener">${contributionLink}</a></p><p><a href="https://ers.org.sz/IncomeForms" target="_blank" rel="noopener">${linkLabel}</a></p></section>\n${scopeEnd}\n`;
     const anchor = lang === 'fr' ? '<main class="container"' : '<div class="tool-main" id="main-content">';
     if (!html.includes(anchor)) throw new Error(`Missing Eswatini calculator scope anchor: ${rel(file)}`);
     html = html.replace(anchor, scope + anchor);
