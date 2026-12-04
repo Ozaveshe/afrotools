@@ -30,7 +30,7 @@ test('a newer Chad national feed remains separate from all eight monthly city su
 });
 
 // Exercise the actual shipped controller, with deterministic DOM primitives and no provider/network calls.
-async function visitor(locale='en',failLoads=false,asOf=now,search='',beforeLoad=null){
+async function visitor(locale='en',failLoads=false,asOf=now,search='',beforeLoad=null,scheduledFeed=null){
  class Element{constructor(tag='div'){this.tag=tag;this.dataset={};this.children=[];this.options=[];this.listeners={};this._value='';this.hidden=false;this.disabled=false;this.textContent='';}
   get value(){return this._value;}set value(v){this._value=String(v);}addEventListener(name,fn){(this.listeners[name]??=[]).push(fn);}fire(name,event={}){for(const fn of this.listeners[name]||[])fn.call(this,{preventDefault(){},...event});}replaceChildren(){this.children=[];this.options=[];if(this.tag==='select')this._value='';}appendChild(child){this.children.push(child);}add(option,at){if(at===undefined)this.options.push(option);else this.options.splice(at,0,option);if(!this._value)this._value=option.value;}focus(){}click(){this.fire('click');}}
  const nodes=new Map(),root=new Element();root.dataset.fuelMarketLocale=locale;root.querySelector=selector=>{const id=selector.slice(1);if(!nodes.has(id)){const e=new Element(['fuel-country','fuel-market'].includes(id)?'select':'div');e.id=id;nodes.set(id,e);}return nodes.get(id);};
@@ -38,7 +38,7 @@ async function visitor(locale='en',failLoads=false,asOf=now,search='',beforeLoad
  let start,blob;const calls=[];const document={addEventListener(name,fn){if(name==='DOMContentLoaded')start=fn;},querySelector(){return root;},createElement:tag=>new Element(tag)};
  const window={location:{search},AfroTools:{FuelTrackerEngine:engine,FuelMarketCopy:copy,FuelMarketObservations:observations}};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[asOf]));}}
- const fetch=async url=>{calls.push(url);if(failLoads)throw Error('offline');return{ok:true,json:async()=>url==='/data/fuel/markets.json'?data:{countries:[]}};};
+ const fetch=async url=>{calls.push(url);if(failLoads)throw Error('offline');return{ok:true,json:async()=>url==='/data/fuel/markets.json'?data:url==='/api/fuel-prices'&&scheduledFeed?scheduledFeed:{countries:[]}};};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets/js/pages/fuel-tracker-vip.js'),'utf8'),{document,window,fetch,Date:Clock,Intl,URLSearchParams,Option:class{constructor(text,value){this.text=text;this.value=value;}},navigator:{geolocation:{getCurrentPosition(resolve){resolve({coords:{latitude:-26.2096,longitude:28.0462}});}}},AbortController,setTimeout,clearTimeout,Blob,URL:{createObjectURL(value){blob=value;return'blob:test';},revokeObjectURL(){}}});
  start();if(beforeLoad)beforeLoad({get,root});await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));
  return {get,root,calls,report:()=>window.AfroTools.fuelFillReport(),download:async()=>{get('fuel-fill-txt').fire('click');return blob.text();}};
@@ -80,4 +80,20 @@ test('unknown, malformed and ambiguous market identifiers fall back without loca
 });
 test('a manual price entered before loading is never replaced by the linked market',async()=>{
  const v=await visitor('en',false,now,'?market=za-gauteng-9c-petrol95-2026-11',({get,root})=>{get('fuel-price').value='31';get('fuel-currency').value='ZAR';get('fuel-fill-form').fire('input',{target:get('fuel-price')});root.fire('input');});assert.equal(v.get('fuel-price').value,'31');v.get('fuel-fill-form').fire('submit');assert.equal(v.report().calculation.totalCost,620);assert.equal(v.report().priceBasis,'manual');assert.equal(v.report().market,null);
+});
+
+test('late feed preserves a selected outlet and manual fill until the visitor changes fuel',async()=>{
+ let release;
+ const delayed=new Promise(resolve=>{release=resolve;});
+ const v=await visitor('en',false,nationalReview,'?country=NG',null,delayed);
+ const market=v.get('fuel-market'),price=v.get('fuel-price'),form=v.get('fuel-fill-form');
+ v.root.fire('input');
+ market.value='ng-abuja-nnpc-observed';market.fire('change');
+ price.value='1234';form.fire('input',{target:price});form.fire('submit');
+ const before=v.report();assert.equal(before.priceBasis,'manual');assert.equal(before.calculation.totalCost,24680);
+ release({countries:[{code:'NG',name:'Nigeria',currency:'NGN',last_updated:'2026-11-25',petrol:{price:1300,unit:'liter',observed_at:'2026-11-25',source_url:'https://www.globalpetrolprices.com/Nigeria/gasoline_prices/'}}]});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(market.value,'ng-abuja-nnpc-observed');assert.equal(price.value,'1234');assert.deepEqual(v.report(),before);
+ const fuel=v.get('fuel-type');fuel.value='diesel';fuel.fire('change');
+ assert.equal(market.value,'ng-national');assert.match(v.get('fuel-coverage-notice').textContent,/Abuja/);
 });
