@@ -5,7 +5,7 @@ Generated: 2026-12-04
 - Canonical claims: 21
 - Feature data flows: 10
 - Public HTML/shared script files scanned: 13084
-- Approved claim hits: 46700
+- Approved claim hits: 46703
 - Validation errors: 0
 
 | Claim key | Meaning | Owner | Last verified | Review after | Detected hits |

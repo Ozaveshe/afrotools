@@ -242,13 +242,24 @@ const privateConsentRoots = [
   "/tools/remittance-compare", "/tools/remittance-v2", "/crypto/remittance",
   "/fr/crypto/remittance", "/sw/zana/ulinganisho-nukuu-za-kutuma-fedha"
 ];
+const markedConsentRoutes = [
+  "/tools/side-hustle-to-fulltime/", "/tools/diaspora-investment/",
+  "/tools/%64iaspora-investment/", "/tools/Side-Hustle-To-Fulltime/"
+];
+for (const route of markedConsentRoutes.slice(0, 2)) {
+  const html = fs.readFileSync(path.join(ROOT, route.slice(1), "index.html"), "utf8");
+  assert.match(html, /<html\b[^>]*\bdata-afro-analytics-opt-in\b/, route);
+}
 const ordinaryConsentRoutes = [
   "/", "/tools/salary-calculator/", "/tools/currency-converter-extra/",
   "/fr/tools/convertisseur-devises/extra/", "/ha/kayan-aiki/canja-kudi-extra/"
 ];
-function consentRouteContext(route, status) {
+function consentRouteContext(route, status, marked) {
   const context = createSandbox(status);
   context.window.location.pathname = route;
+  context.sandbox.document.documentElement = {
+    hasAttribute(name) { return Boolean(marked) && name === "data-afro-analytics-opt-in"; }
+  };
   vm.runInNewContext(lazySource, context.sandbox, { filename: "lazy-analytics.js" });
   return context;
 }
@@ -259,11 +270,12 @@ let currencyInitialCases = 0;
 const consentRouteCases = [
   ...currencyConsentRoots.flatMap(root => [root, root + "/", root + "/index.html", root + "/index.html/"].map(route => ({route, optIn:true}))),
   ...privateConsentRoots.map(root => ({route:root + "/", optIn:true})),
+  ...markedConsentRoutes.map(route => ({route, optIn:true, marked:true})),
   ...ordinaryConsentRoutes.map(route => ({route, optIn:false}))
 ];
-for (const {route, optIn} of consentRouteCases) {
+for (const {route, optIn, marked} of consentRouteCases) {
   for (const status of [null, "declined", "rejected", "accepted", "unexpected"]) {
-    const context = consentRouteContext(route, status);
+    const context = consentRouteContext(route, status, marked);
     const allowed = !optIn || status === "accepted";
     assert.strictEqual(googleTagCount(context), allowed ? 1 : 0, `${route}: Google tag follows consent ${status}`);
     assert.strictEqual(commandRows(context, "config", "G-D859CGF391").length, allowed ? 1 : 0, `${route}: no configuration before opt-in`);
@@ -276,10 +288,14 @@ for (const {route, optIn} of consentRouteCases) {
   }
 }
 let currencyTransitionCases = 0;
-for (const root of [...currencyConsentRoots, ...privateConsentRoots]) {
+const transitionRoutes = [
+  ...[...currencyConsentRoots, ...privateConsentRoots].map(root => ({route:root + "/"})),
+  ...markedConsentRoutes.map(route => ({route, marked:true}))
+];
+for (const {route: root, marked} of transitionRoutes) {
   for (const withdrawal of ["declined", "rejected", null, "unexpected"]) {
     for (const channel of ["event", "storage"]) {
-      const context = consentRouteContext(root + "/", null);
+      const context = consentRouteContext(root, null, marked);
       context.setConsent("accepted");
       context.listeners["afrotools:cookie-consent"]({detail:{status:"accepted"}});
       assert.strictEqual(googleTagCount(context), 1, `${root}: acceptance loads one tag`);
@@ -301,4 +317,4 @@ for (const root of [...currencyConsentRoots, ...privateConsentRoots]) {
     }
   }
 }
-console.log(`Currency consent regression: ${currencyInitialCases} initial states and ${currencyTransitionCases} withdrawal/reacceptance cases passed.`);
+console.log(`Analytics consent regression: ${currencyInitialCases} initial states and ${currencyTransitionCases} withdrawal/reacceptance cases passed.`);
