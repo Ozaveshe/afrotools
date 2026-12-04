@@ -596,32 +596,64 @@
     return Uint8Array.from(Buffer.from(value, 'utf8'));
   }
 
-  function createPdf(title, lines) {
-    var content = ['BT', '/F1 11 Tf', '48 790 Td', '(' + pdfEscape(title) + ') Tj'];
-    (lines || []).forEach(function (line) {
-      content.push('0 -16 Td', '(' + pdfEscape(line) + ') Tj');
+  function wrapPdfLine(value) {
+    var limit = 75;
+    var lines = [];
+    ascii(value).split('\n').forEach(function (paragraph) {
+      while (paragraph.length > limit) {
+        var boundary = paragraph.lastIndexOf(' ', limit);
+        if (boundary < 1) boundary = limit;
+        lines.push(paragraph.slice(0, boundary));
+        paragraph = paragraph.slice(boundary).trimStart();
+      }
+      lines.push(paragraph);
     });
-    content.push('ET');
-    var stream = content.join('\n');
+    return lines;
+  }
+
+  function createPdf(title, lines) {
+    var body = wrapPdfLine(title);
+    (lines || []).forEach(function (line) {
+      body = body.concat(wrapPdfLine(line));
+    });
+
     var objects = [
       '<< /Type /Catalog /Pages 2 0 R >>',
-      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-      '<< /Length ' + toBytes(stream).length + ' >>\nstream\n' + stream + '\nendstream'
+      '',
+      '',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>'
     ];
+    var pageRefs = [];
+    var linesPerPage = 45;
+    for (var start = 0; start < body.length; start += linesPerPage) {
+      var content = ['BT', '/F1 11 Tf', '48 790 Td'];
+      body.slice(start, start + linesPerPage).forEach(function (line, index) {
+        if (index) content.push('0 -16 Td');
+        content.push('(' + pdfEscape(line) + ') Tj');
+      });
+      content.push('ET');
+      var stream = content.join('\n');
+      var pageId = start === 0 ? 3 : objects.length + 1;
+      var streamId = start === 0 ? 5 : pageId + 1;
+      pageRefs.push(pageId + ' 0 R');
+      objects[pageId - 1] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents ' + streamId + ' 0 R >>';
+      objects[streamId - 1] = '<< /Length ' + toBytes(stream).length + ' >>\nstream\n' + stream + '\nendstream';
+    }
+    objects[1] = '<< /Type /Pages /Kids [' + pageRefs.join(' ') + '] /Count ' + pageRefs.length + ' >>';
+
     var pdf = '%PDF-1.4\n';
-    var offsets = [0];
+    var offsets = [];
     objects.forEach(function (object, index) {
       offsets.push(toBytes(pdf).length);
       pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
     });
     var xref = toBytes(pdf).length;
-    pdf += 'xref\n0 6\n0000000000 65535 f \n';
-    offsets.slice(1).forEach(function (offset) {
+    var size = objects.length + 1;
+    pdf += 'xref\n0 ' + size + '\n0000000000 65535 f \n';
+    offsets.forEach(function (offset) {
       pdf += String(offset).padStart(10, '0') + ' 00000 n \n';
     });
-    pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    pdf += 'trailer\n<< /Size ' + size + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
     return toBytes(pdf);
   }
 
