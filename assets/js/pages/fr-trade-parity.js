@@ -1182,6 +1182,10 @@
     }
   });
 
+  if (window.CooEngine) {
+    form.querySelectorAll("[data-coo-startup]").forEach(function (control) { control.disabled = false; });
+  }
+
   if (tool === "landed-cost") {
     function onLandedInputChange() {
       if (!lastReport || landedResultIsCurrent(lastReport, lastReportInputs)) return;

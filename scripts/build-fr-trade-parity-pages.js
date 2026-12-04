@@ -532,9 +532,10 @@ ${page.sw ? `<link rel="alternate" hreflang="sw" href="https://afrotools.com${pa
         <h2 id="workflow-title">Préparer le résultat</h2>
         <p class="fr-trade-intro">${page.intro}</p>
         <form class="fr-trade-form" data-trade-form>
-          <div class="fr-trade-fields">${page.fields.join("\n")}</div>
+          ${page.slug === "generateur-certificat-origine" ? '<noscript><p>Activez JavaScript pour préparer votre brouillon dans ce navigateur.</p></noscript>' : ""}
+          <div class="fr-trade-fields">${page.fields.join("\n").replace(/<(?:input|select|textarea)\b/g, tag => page.slug === "generateur-certificat-origine" ? tag + " disabled data-coo-startup" : tag)}</div>
           <div class="fr-trade-actions">
-            <button class="fr-trade-button fr-trade-button--primary" type="submit">Calculer et vérifier</button>
+            <button class="fr-trade-button fr-trade-button--primary" type="submit"${page.slug === "generateur-certificat-origine" ? " disabled data-coo-startup" : ""}>Calculer et vérifier</button>
             <button class="fr-trade-button fr-trade-button--secondary" type="reset">Réinitialiser</button>
           </div>
           <p class="fr-trade-status" data-trade-status tabindex="-1" role="status" aria-live="polite">Renseignez les champs puis lancez le calcul.</p>
