@@ -1268,6 +1268,15 @@ const equatorialGuineaExact = [
 ];
 
 const lesothoExact = [
+  // Preserve the source phrases used as keys by the runtime translation map.
+  ["\"Monthly Take-Mwanzo Pay\"", "\"Monthly Take-Home Pay\""],
+  ["\"Annual Take-Mwanzo Pay\"", "\"Annual Take-Home Pay\""],
+  ["\"Required Ghafi ya Mwezi\"", "\"Required Monthly Gross\""],
+  ["\"Required Ghafi ya Mwaka\"", "\"Required Annual Gross\""],
+  ["\"Desired Monthly Take-Mwanzo\"", "\"Desired Monthly Take-Home\""],
+  ["\"Desired halisi amount\"", "\"Desired take-home amount\""],
+  ['monthlyGhafi: gross / 12', 'monthlyGross: gross / 12'],
+  ['monthlyKodi: annualTax / 12', 'monthlyTax: annualTax / 12'],
   ['Tax Before Credit (M74,040 @ 20% + above @ 30%)', 'Kodi Kabla ya Punguzo (M74,040 @ 20% + juu ya hapo @ 30%)'],
   ['Less: Tax Credit (M12,240)', 'Punguza: Punguzo la Kodi (M12,240)'],
   ['Two-band progressive tax calculated annually on gross salary. Tax credit of M12,240 applied after tax calculation. No mandatory pension contributions.', 'Kodi ya hatua ya mabanda mawili hukokotolewa kwa mwaka kwenye mshahara ghafi. Punguzo la kodi la M12,240 hutumika baada ya hesabu ya kodi. Hakuna michango ya lazima ya pensheni.'],
