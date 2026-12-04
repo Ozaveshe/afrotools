@@ -1,3 +1,4 @@
+const { readFile } = require('node:fs/promises');
 const { test, expect } = require('@playwright/test');
 
 const routes = [
@@ -64,14 +65,20 @@ test('AfroRates CSV and PDF exports stay local and use only reviewed rows', asyn
   await page.locator('#ar-csv').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('afrorates-reviewed-policy-rates.csv');
+  const csv = await readFile(await download.path(), 'utf8');
+  const reviewedRows = csv.trimEnd().split('\n').length - 1;
+  expect(reviewedRows).toBeGreaterThan(0);
   await expect(page.locator('#ar-action-status')).toContainText('downloaded locally');
 
-  await page.evaluate(() => {
-    window.__pdfPayload = null;
-    window.AfroTools.pdf = { generate: async (payload) => { window.__pdfPayload = payload; } };
-  });
-  await page.locator('#ar-pdf').click();
-  await expect.poll(() => page.evaluate(() => window.__pdfPayload && window.__pdfPayload.sections[0].rows.length)).toBe(13);
+  const [pdf] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#ar-pdf').click(),
+  ]);
+  expect(pdf.suggestedFilename()).toMatch(/^afrotools-afrorates-report-\d{4}-\d{2}-\d{2}\.pdf$/);
+  const bytes = await readFile(await pdf.path(), 'latin1');
+  expect(bytes.startsWith('%PDF-')).toBe(true);
+  expect(bytes.match(/\/Subtype\s*\/Link\b/g)).toHaveLength(reviewedRows);
+  expect(bytes).toContain('Committed snapshot fallback');
   await expect(page.locator('#ar-action-status')).toContainText('generated locally');
 });
 

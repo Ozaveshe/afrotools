@@ -19,7 +19,7 @@
       searchEmpty: 'No verified rows match this search.',
       csvDone: 'Reviewed CSV downloaded locally.', pdfDone: 'Reviewed PDF generated locally.',
       pdfMissing: 'The PDF helper is unavailable. Nothing was uploaded; use print to save a PDF.',
-      source: 'Official source', checked: 'Checked', annual: 'World Bank annual CPI', unavailable: 'Unavailable'
+      source: 'Official source', decision: 'Decision', checked: 'Checked', annual: 'World Bank annual CPI', unavailable: 'Unavailable'
     },
     fr: {
       checking: 'Vérification de l’API et des preuves du fichier publié.',
@@ -33,7 +33,7 @@
       searchEmpty: 'Aucune ligne vérifiée ne correspond à cette recherche.',
       csvDone: 'CSV vérifié téléchargé localement.', pdfDone: 'PDF vérifié créé localement.',
       pdfMissing: 'Le module PDF est indisponible. Aucune donnée n’a été envoyée ; utilisez l’impression pour enregistrer en PDF.',
-      source: 'Source officielle', checked: 'Vérifié', annual: 'IPC annuel Banque mondiale', unavailable: 'Indisponible'
+      source: 'Source officielle', decision: 'Décision', checked: 'Vérifié', annual: 'IPC annuel Banque mondiale', unavailable: 'Indisponible'
     },
     sw: {
       checking: 'Inakagua API na ushahidi wa faili iliyochapishwa.',
@@ -47,7 +47,7 @@
       searchEmpty: 'Hakuna safu iliyohakikiwa inayolingana na utafutaji.',
       csvDone: 'CSV iliyohakikiwa imepakuliwa kwenye kifaa.', pdfDone: 'PDF iliyohakikiwa imetengenezwa kwenye kifaa.',
       pdfMissing: 'Kifaa cha PDF hakipatikani. Hakuna data iliyotumwa; tumia print kuhifadhi PDF.',
-      source: 'Chanzo rasmi', checked: 'Imehakikiwa', annual: 'Mfumuko wa mwaka wa Benki ya Dunia', unavailable: 'Haipatikani'
+      source: 'Chanzo rasmi', decision: 'Uamuzi', checked: 'Imehakikiwa', annual: 'Mfumuko wa mwaka wa Benki ya Dunia', unavailable: 'Haipatikani'
     }
   }[language] || null;
 
@@ -205,20 +205,90 @@
     actionStatus.textContent = text.csvDone;
   });
 
+  function policyPdfReport() {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var margin = 16;
+    var width = 178;
+    var rowY = 0;
+
+    function startPage() {
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 40, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      var title = doc.splitTextToSize(root.dataset.pdfTitle, width);
+      doc.text(title, margin, 12);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      var provenance = state.source === 'api' ? text.ready : text.fallback;
+      doc.text(provenance + '  |  ' + (state.timestamp || text.unavailable), margin, 24);
+      var withheld = Math.max(0, state.candidates - state.rows.length);
+      doc.text(state.rows.length + ' ' + text.rows + '  |  ' + withheld + ' ' + text.withheld, margin, 31);
+      rowY = 50;
+    }
+
+    startPage();
+    state.rows.forEach(function (row) {
+      var sourceUrl = row.policy_rate_source_url;
+      var checkedDate = String(row.policy_rate_verified_at).slice(0, 10);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      var dates = row.policy_rate_name + '  |  ' + text.decision + ' ' + row.policy_rate_source_date + '  |  ' + text.checked + ' ' + checkedDate;
+      var dateLines = doc.splitTextToSize(dates, width);
+      var sourceLines = doc.splitTextToSize(text.source + ': ' + sourceUrl, width);
+      var height = 11 + (dateLines.length + sourceLines.length) * 4;
+      if (rowY + height > 268) {
+        doc.addPage();
+        startPage();
+      }
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(row.name + ' (' + row.code + ')', margin, rowY);
+      doc.text(row.policy_rate.toFixed(2) + '%', margin + width, rowY, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(dateLines, margin, rowY + 5);
+      var sourceY = rowY + 5 + dateLines.length * 4;
+      doc.setTextColor(0, 85, 170);
+      doc.text(sourceLines, margin, sourceY);
+      doc.link(margin, sourceY - 3, width, sourceLines.length * 4, { url: sourceUrl });
+      doc.setDrawColor(220, 226, 233);
+      doc.line(margin, rowY + height - 1, margin + width, rowY + height - 1);
+      rowY += height + 3;
+    });
+
+    var pages = doc.getNumberOfPages();
+    for (var page = 1; page <= pages; page++) {
+      doc.setPage(page);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text(doc.splitTextToSize(root.dataset.pdfDisclaimer, width - 14), margin, 279);
+      doc.text(page + '/' + pages, margin + width, 285, { align: 'right' });
+    }
+    return doc;
+  }
+
   pdf.addEventListener('click', async function () {
-    if (!window.AfroTools || !window.AfroTools.pdf) {
+    var helper = window.AfroTools && window.AfroTools.pdf;
+    if (!helper || typeof helper.loadJsPDF !== 'function') {
       actionStatus.textContent = text.pdfMissing;
       return;
     }
-    await window.AfroTools.pdf.generate({
-      toolId: 'afrorates', category: 'financial', title: root.dataset.pdfTitle,
-      subtitle: root.dataset.pdfSubtitle, noGate: true, skipGate: true,
-      heroStats: [[root.dataset.summaryVerified, String(state.rows.length)], [root.dataset.summaryWithheld, String(Math.max(0, state.candidates - state.rows.length))], [root.dataset.summarySnapshot, String(state.timestamp).slice(0, 10) || text.unavailable]],
-      sections: [{ title: root.dataset.tableTitle, rows: state.rows.map(function (row) { return [row.name + ' · ' + row.policy_rate_name, row.policy_rate.toFixed(2) + '% · ' + row.policy_rate_source_date]; }) }],
-      source: root.dataset.pdfSource,
-      disclaimer: root.dataset.pdfDisclaimer
-    });
-    actionStatus.textContent = text.pdfDone;
+    pdf.disabled = true;
+    try {
+      await helper.loadJsPDF();
+      var report = policyPdfReport();
+      report.save('afrotools-afrorates-report-' + new Date().toISOString().slice(0, 10) + '.pdf');
+      actionStatus.textContent = text.pdfDone;
+    } catch (error) {
+      actionStatus.textContent = text.pdfMissing;
+    } finally {
+      pdf.disabled = !state.rows.length;
+    }
   });
 
   search.addEventListener('input', renderRows);

@@ -672,11 +672,17 @@
     });
     global.addEventListener('click', function (event) {
       var control = event.target.closest('button,a,input[type="button"],input[type="submit"]');
-      if (config.englishId === 'afrorates' && control && control.id === 'ar-csv') return;
+      var isAfroRates = config.englishId === 'afrorates';
+      if (isAfroRates && control && (control.id === 'ar-csv' || control.id === 'ar-pdf')) return;
       var format = controlFormat(control);
       if (!isExportControl(control, format, config)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (isAfroRates && format === 'pdf') {
+        var nativePdf = document.getElementById('ar-pdf');
+        if (nativePdf) nativePdf.click();
+        return;
+      }
       runExport(format, config, status).catch(function (error) {
         status.textContent = error && error.message ? error.message : 'L’export a échoué.';
         global.dispatchEvent(new CustomEvent(COMPLETE_EVENT, {
