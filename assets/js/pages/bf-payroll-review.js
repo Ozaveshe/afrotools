@@ -2,6 +2,8 @@
   'use strict';
   const form = document.getElementById('bf-sheet');
   if (!form) return;
+  const controls = document.getElementById('bf-ready-controls');
+  const startup = document.getElementById('bf-startup');
   const labels = JSON.parse(document.getElementById('bf-sheet-labels').textContent);
   const output = document.getElementById('bf-output');
   const status = document.getElementById('bf-status');
@@ -128,4 +130,6 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   resetOutput();
+  if (controls) controls.disabled = false;
+  if (startup) startup.hidden = true;
 })();
