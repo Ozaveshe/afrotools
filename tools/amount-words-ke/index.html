@@ -76,6 +76,16 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .faq-item summary{font-weight:700;font-size:.88rem;cursor:pointer;color:var(--afro-dark)}
 .faq-item p{margin-top:8px;font-size:.84rem;color:#475569;line-height:1.7}
 @media(max-width:768px){.tool-main-inner{grid-template-columns:1fr}.doc-grid,.review-grid{grid-template-columns:1fr}}
+  [data-amount-print-sheet] { display: none; }
+  @media print {
+    body[data-amount-printing] > :not([data-amount-print-sheet]) { display: none !important; }
+    body[data-amount-printing] { margin: 0 !important; color: #111 !important; background: #fff !important; }
+    body[data-amount-printing] [data-amount-print-sheet] { display: block; padding: 18mm; font: 12pt/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
+    [data-amount-print-sheet] h1 { color: #111; margin: 0 0 16pt; font-size: 20pt; }
+    [data-amount-print-sheet] dt { font-weight: bold; margin-top: 12pt; }
+    [data-amount-print-sheet] dd { margin: 0; white-space: pre-wrap; }
+    [data-amount-print-sheet] footer { margin-top: 24pt; font-size: 10pt; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -163,6 +173,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/tools/montant-lettres-ke/">
 <link rel="alternate" hreflang="sw" href="https://afrotools.com/sw/zana/kiasi-kwa-maneno-kenya/">
 <link rel="alternate" hreflang="x-default" href="https://afrotools.com/tools/amount-words-ke/">
+  <script src="/assets/js/pages/kenya-amount-words-print.js" defer></script>
 </head>
 <body class="top-level-page-ui-refresh">
 <afro-navbar></afro-navbar>
