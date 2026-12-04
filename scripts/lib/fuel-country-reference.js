@@ -1,6 +1,7 @@
 'use strict';
 
 const {status} = require('../../assets/js/lib/fuel-market-observations');
+const frenchReferenceNotes = new Map(Object.entries(require('./fuel-reference-notes-fr.json')));
 
 function productDate(row, type) {
   return row[type]?.observed_at || row[type]?.snapshot_date || null;
@@ -58,9 +59,13 @@ function sourceLine(row, type, lang, formatDate, escapeHtml) {
     : ref.date_basis === 'observation' ? (french ? 'observé le ' : 'observed ') : (french ? 'relevé du ' : 'snapshot ');
   const end = ref.valid_to ? (french ? ' · fin de période : ' : ' · period ends ') + formatDate(ref.valid_to) : '';
   const history = ref.historical ? (french ? 'Historique · ' : 'Historical · ') : '';
-  const conditions = typeof ref.notes === 'string' && ref.notes.trim()
-    ? ' · ' + escapeHtml(french ? 'Conditions de la référence (notes en anglais) : ' : 'Reference conditions (source notes): ')
-      + '<span lang="en" data-fuel-reference-notes="true" translate="no">' + escapeHtml(ref.notes.trim()) + '</span>'
+  const originalNote = typeof ref.notes === 'string' ? ref.notes.trim() : '';
+  const frenchNote = french ? frenchReferenceNotes.get(originalNote) : undefined;
+  const noteLabel = frenchNote ? 'Conditions de la référence : '
+    : french ? 'Conditions de la référence (notes en anglais) : ' : 'Reference conditions (source notes): ';
+  const conditions = originalNote
+    ? ' · ' + escapeHtml(noteLabel) + '<span lang="' + (frenchNote ? 'fr' : 'en')
+      + '" data-fuel-reference-notes="true" translate="no">' + escapeHtml(frenchNote || originalNote) + '</span>'
     : '';
   return escapeHtml(history + label + ' · ' + dateLabel + date + end) + ' · <a href="' + escapeHtml(ref.source_url) + '">' + escapeHtml(ref.source_name) + '</a>' + conditions;
 }

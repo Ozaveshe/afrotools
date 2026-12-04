@@ -30,3 +30,24 @@ test('the actual fuel renderer emits a protected escaped source annotation',()=>
  const row={diesel:{observed_at:'2026-06-11'},references:{diesel:{source_name:'Synthetic',source_url:'https://example.org',notes:'Enter a current quote; subsequent monthly changes. <b>Confirm</b>'}}};
  const html=sourceLine(row,'diesel','fr',x=>x,escape);assert.match(html,/data-fuel-reference-notes="true" translate="no"/);assert.equal(localizeVisibleLanguage(html),html);assert.match(html,/&lt;b&gt;Confirm&lt;\/b&gt;/);
 });
+
+test('all reviewed French source notes render in French without changing the English notes', () => {
+ const reviewed = require('../scripts/lib/fuel-reference-notes-fr.json');
+ const markets = require('../data/fuel/markets.json').markets;
+ const originalNotes = new Set(markets.flatMap(market => market.fuels.map(fuel => fuel.notes)));
+ const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+ const observation = {observed_at: '2026-10-28'};
+ for (const [original, translated] of Object.entries(reviewed)) {
+  assert.ok(originalNotes.has(original), 'Reviewed note no longer matches a source record');
+  const ref = {notes: original, price_kind: 'regulated-retail', source_name: 'Regulator', source_url: 'https://example.org/reference'};
+  const row = {petrol: observation, references: {petrol: ref}};
+  const french = sourceLine(row, 'petrol', 'fr', String, escape);
+  const english = sourceLine(row, 'petrol', 'en', String, escape);
+  assert.ok(french.includes('Conditions de la référence : <span lang="fr"'));
+  assert.ok(french.includes(escape(translated)));
+  assert.ok(!french.includes(escape(original)));
+  assert.ok(english.includes(escape(original)));
+  assert.ok(french.includes('href="https://example.org/reference"'));
+  assert.equal(localizeVisibleLanguage(french), french);
+ }
+});
