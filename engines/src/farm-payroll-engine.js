@@ -34,8 +34,10 @@
         });
         y = ngContributions.employeeKobo / 100;
       }
+      var pensionBasis = h.pension && h.pension.monthlyWageCeiling != null
+        ? Math.min(p, h.pension.monthlyWageCeiling) : p;
       if (h.pension && h.pension.rate_pct) {
-        var u = p * h.pension.rate_pct / 100;
+        var u = pensionBasis * h.pension.rate_pct / 100;
         m.push({
           name: h.pension.name,
           rate: h.pension.rate_pct,
@@ -75,7 +77,7 @@
         _ = ngContributions.employerKobo / 100;
       }
       if (h.pension && h.pension.employerRate_pct) {
-        var v = p * h.pension.employerRate_pct / 100;
+        var v = pensionBasis * h.pension.employerRate_pct / 100;
         w.push({
           name: "Employer " + h.pension.name,
           amount: v
