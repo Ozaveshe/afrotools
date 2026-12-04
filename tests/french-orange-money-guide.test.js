@@ -20,7 +20,7 @@ test("Orange Money guide targets the observed withdrawal intent with a usable sn
 test("Orange Money guide cites each official country tariff owner", () => {
   [
     "https://orangemoney.orange.cm/fr/tarification-orange-money.html",
-    "https://www.orange.sn/assistance/tutoriels/lancement-du-nouveau-modele-orange-money-0",
+    "https://www.orange.sn/assistance/tutoriels/hausse-des-plafonds-de-transactions-orange-money-et-evolution-des-frais-de",
     "https://www.orangemali.com/fr/gestion-de-compte/le-retrait-dargent.html",
     "https://www.orange.ci/fr/tarifs-orange-money.html",
   ].forEach((url) => assert.match(html, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))));
@@ -39,10 +39,16 @@ test("Orange Money structured data matches the refreshed article", () => {
     .map((match) => JSON.parse(match[1]));
   const article = schemas.find((schema) => schema["@type"] === "BlogPosting");
   const faq = schemas.find((schema) => schema["@type"] === "FAQPage");
-  assert.equal(article.dateModified, "2026-09-16"); // Workflow handoff edit; tariff verification dates are unchanged.
+  assert.equal(article.dateModified, "2026-12-04");
   assert.match(article.headline, /Frais de retrait Orange Money 2026/);
   assert.equal(faq.mainEntity.length, 5);
   assert.match(faq.mainEntity[0].name, /Cameroun/);
+  const senegal = faq.mainEntity.find((question) => question.name.includes("au Sénégal"));
+  assert.match(senegal.acceptedAnswer.text, /2 novembre 2026.*1 %.*10 000 FCFA/);
+  assert.ok(html.includes(senegal.acceptedAnswer.text));
+  assert.match(html, /<td>600 000 FCFA<\/td><td>6 000 FCFA<\/td><td>6 000 FCFA<\/td>/);
+  assert.match(html, /<td>1 200 000 FCFA<\/td><td>12 000 FCFA<\/td><td>10 000 FCFA si le retrait est autorisé<\/td>/);
+  assert.doesNotMatch(html, /plafonn(?:é|és) à 5 000 FCFA/);
 });
 
 test("Cameroon million-franc intent explains the published per-withdrawal limit", () => {

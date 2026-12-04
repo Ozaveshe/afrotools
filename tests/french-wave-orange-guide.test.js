@@ -20,11 +20,11 @@ test("Wave and Orange guide has a query-aligned French snippet", () => {
 test("Wave and Orange guide cites first-party tariff and regulatory sources", () => {
   [
     "https://www.wave.com/fr/",
-    "https://www.orange.sn/assistance/tutoriels/lancement-du-nouveau-modele-orange-money-0",
-    "https://www.orange.sn/assistance/search",
+    "https://www.orange.sn/assistance/tutoriels/hausse-des-plafonds-de-transactions-orange-money-et-evolution-des-frais-de",
+    "https://www.orange.sn/assistance/tutoriels/informations-sur-lapplication-de-la-loi-sur-la-collecte-de-taxes-sur-le",
     "https://www.bceao.int/sites/default/files/2026-03/",
   ].forEach((url) => assert.ok(html.includes(url), `missing source ${url}`));
-  assert.match(html, /Vérification tarifaire : 16 août 2026/);
+  assert.match(html, /Tarif de retrait Orange vérifié le 4 décembre 2026/);
   assert.match(html, /coût total affiché/i);
 });
 
@@ -42,9 +42,13 @@ test("Wave and Orange structured data matches the visible correction", () => {
     .map((match) => JSON.parse(match[1]));
   const article = schemas.find((schema) => schema["@type"] === "BlogPosting");
   const faq = schemas.find((schema) => schema["@type"] === "FAQPage");
-  assert.equal(article.dateModified, "2026-08-16");
+  assert.equal(article.dateModified, "2026-12-04");
   assert.match(article.headline, /quels frais/i);
   assert.equal(article.citation.length, 4);
   assert.equal(faq.mainEntity.length, 4);
   assert.match(faq.mainEntity[0].acceptedAnswer.text, /retraits comme gratuits/i);
+  const orange = faq.mainEntity[1].acceptedAnswer.text;
+  assert.match(orange, /1 % plafonné à 10 000 F CFA/);
+  assert.match(html, /À partir de 1 000 000|à partir de 1 000 000/);
+  assert.doesNotMatch(html, /plafond de 5 000 F CFA|plafonné à 5 000 F CFA/);
 });
