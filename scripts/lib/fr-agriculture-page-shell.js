@@ -86,7 +86,7 @@ function renderFrenchAgriculturePage(options) {
     '@type': useWebPageSchema ? 'WebPage' : 'WebApplication',
     name: heading,
     url: canonical,
-    applicationCategory: useWebPageSchema ? undefined : 'UtilityApplication',
+    applicationCategory: useWebPageSchema ? undefined : 'UtilitiesApplication',
     operatingSystem: useWebPageSchema ? undefined : 'All',
     inLanguage: 'fr',
     isAccessibleForFree: true,
