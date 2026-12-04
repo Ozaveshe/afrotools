@@ -1424,6 +1424,15 @@ const senegalExact = [
 ];
 
 const zimbabweExact = [
+  // Preserve the source phrases used as keys by the runtime translation map.
+  ["\"Monthly Take-Mwanzo Pay\"", "\"Monthly Take-Home Pay\""],
+  ["\"Annual Take-Mwanzo Pay\"", "\"Annual Take-Home Pay\""],
+  ["\"Required Ghafi ya Mwezi\"", "\"Required Monthly Gross\""],
+  ["\"Required Ghafi ya Mwaka\"", "\"Required Annual Gross\""],
+  ["\"Desired Monthly Take-Mwanzo\"", "\"Desired Monthly Take-Home\""],
+  ["\"Desired halisi amount\"", "\"Desired take-home amount\""],
+  ['monthlyGhafi: monthly(gross)', 'monthlyGross: monthly(gross)'],
+  ['monthlyKodi: monthly(annualPAYE)', 'monthlyTax: monthly(annualPAYE)'],
   ['<tr><td><span class="src">NSSA</span>Social Security</td><td style="color:#6b7280;font-size:8pt">4.5% employee + 4.5% employer on pensionable earnings, capped at the USD 700/month ceiling used by this calculator.</td></tr>', '<tr><td><span class="src">NSSA</span>Hifadhi ya Jamii</td><td style="color:#6b7280;font-size:8pt">4.5% ya mfanyakazi + 4.5% ya mwajiri kwenye mapato ya pensheni, yakiwa na kikomo cha USD 700/mwezi kinachotumiwa na kikokotoo hiki.</td></tr>'],
   ['<span class="badge b-blue">NSSA · AIDS Levy</span>', '<span class="badge b-blue">NSSA · Tozo ya AIDS</span>'],
   ['<p class="f-note">NSSA is modeled at 4.5% for the employee and 4.5% for the employer on pensionable earnings, capped at USD 700/month. A 3% AIDS levy is added after income tax is calculated.</p>', '<p class="f-note">NSSA inaonyeshwa kwa 4.5% kwa mfanyakazi na 4.5% kwa mwajiri kwenye mapato ya pensheni, ikiwa na kikomo cha USD 700 kwa mwezi. Tozo ya AIDS ya 3% huongezwa baada ya kodi ya mapato kuhesabiwa.</p>'],
