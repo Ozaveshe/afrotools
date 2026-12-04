@@ -11,6 +11,7 @@
 // Static import keeps reviewed source records in the deployed function bundle.
 const manualPolicyOverrides = require('../../data/rates/manual-policy-overrides.json');
 const { getData, setData, updateMeta } = require('./_shared/data-store');
+const { selectVerified } = require('../../assets/js/engines/afrorates-verified');
 const { storageDiagnostic } = require('./_shared/storage-diagnostics');
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -760,18 +761,27 @@ exports.handler = async function (event) {
   data.timestamp = verifiedCodes.length > 0 ? nowIso : data.timestamp;
   data.inflation_enriched_at = worldBankSuccess ? nowIso : data.inflation_enriched_at || null;
   data._enriched = worldBankSuccess ? 'worldbank' : 'none';
+  const previousVerification = data._verification || {};
+  const previousCodes = Array.isArray(previousVerification.verified_codes)
+    ? previousVerification.verified_codes : [];
+  const eligibleCodes = selectVerified({
+    ...data,
+    _verification: { verified_codes: [...previousCodes, ...verifiedCodes] }
+  }, { now }).map(row => row.code).sort();
   data._verification = {
-    policy_rate_verified_at: verifiedCodes.length > 0 ? nowIso : null,
-    verified_count: verifiedCodes.length,
-    verified_codes: verifiedCodes,
+    policy_rate_verified_at: verifiedCodes.length > 0 ? nowIso : previousVerification.policy_rate_verified_at || null,
+    verified_count: eligibleCodes.length,
+    verified_codes: eligibleCodes,
+    refreshed_count: verifiedCodes.length,
+    refreshed_codes: verifiedCodes,
     manual_official_count: manualCodes.length,
     manual_official_codes: manualCodes,
     manual_override_generated_at: manualOverrides.generated_at,
     official_source_failures: officialResult.errors,
-    partial: verifiedCodes.length < data.countries.length
+    partial: eligibleCodes.length < data.countries.length
   };
   data._note = (verifiedCodes.length > 0)
-    ? 'Policy rates were refreshed from official pages and dated statements reviewed manually. Remaining countries retain reference values and are withheld from the verified policy-rate API.'
+    ? 'Policy rates were refreshed from official pages and dated statements reviewed manually. Previously verified rows remain eligible only while their original evidence passes the existing checks.'
     : 'Policy rate data remains on the maintained reference snapshot. Manual refresh recommended.';
 
   var written = await setData('rates-latest', data);
@@ -804,9 +814,10 @@ exports.handler = async function (event) {
     status: status,
     countries_count: data.countries.length,
     wb_enriched: worldBankSuccess,
-    verified_count: verifiedCodes.length,
+    verified_count: eligibleCodes.length,
+    refreshed_count: verifiedCodes.length,
     manual_official_count: manualCodes.length,
-    verification_partial: verifiedCodes.length < data.countries.length,
+    verification_partial: eligibleCodes.length < data.countries.length,
     official_source_failures: officialResult.errors.slice(0, 5)
   });
 
