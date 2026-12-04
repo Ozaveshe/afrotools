@@ -156,4 +156,10 @@
     this.setAttribute('aria-pressed', String(!dark));
     this.textContent = dark ? 'Mandhari nyeusi' : 'Mandhari nyepesi';
   });
+
+  var schoolStartup = form.querySelector('[data-school-startup]');
+  if (schoolStartup) {
+    schoolStartup.disabled = false;
+    form.querySelector('[data-school-startup-message]').hidden = true;
+  }
 }());

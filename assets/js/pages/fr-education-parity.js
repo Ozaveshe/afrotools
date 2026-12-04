@@ -558,5 +558,11 @@
     });
   }
 
+
+  const schoolStartup = form.querySelector("[data-school-startup]");
+  if (schoolStartup) {
+    schoolStartup.disabled = false;
+    form.querySelector("[data-school-startup-message]").hidden = true;
+  }
   body.dataset.educationParityReady = "true";
 })();
