@@ -40,7 +40,8 @@
       <div><label for="essentials">Monthly household essentials</label><input id="essentials" type="number" min="0" max="999999999999" step=".01" inputmode="decimal" required></div>
       <div><label for="savings">Available transition savings</label><input id="savings" type="number" min="0" max="999999999999" step=".01" inputmode="decimal" required></div>
     </div>
-    <button type="submit">Calculate transition budget</button>
+    <button type="submit" disabled>Calculate transition budget</button>
+    <p id="budget-startup" role="status">Enable JavaScript and reload if the calculator stays unavailable.</p>
   </form>
   <section id="result" hidden tabindex="-1" aria-labelledby="result-heading">
     <h2 id="result-heading">Your transition budget</h2>
@@ -64,7 +65,7 @@
     const currency = field('currency').value;
     const amount = value => (value / 100).toLocaleString('en', { maximumFractionDigits: 2 }) + ' ' + (currency || 'units');
     field('net').textContent = amount(net);
-    field('balance-label').textContent = balance > 0 ? 'Monthly surplus' : 'Monthly shortfall';
+    field('balance-label').textContent = balance === 0 ? 'Monthly balance' : balance > 0 ? 'Monthly surplus' : 'Monthly shortfall';
     field('balance').textContent = amount(Math.abs(balance));
     if (balance >= 0) {
       field('runway').textContent = 'No monthly draw on savings at these amounts.';
@@ -76,6 +77,8 @@
     result.hidden = false;
     result.focus();
   });
+  form.querySelector('button[type=submit]').disabled = false;
+  field('budget-startup').hidden = true;
 })();
 </script>
 </body>
