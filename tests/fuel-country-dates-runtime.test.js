@@ -61,7 +61,11 @@ test('an older reference keeps its date, and the regular build regenerates Engli
   option.getAttribute=n=>n==='data-observed-date'?'2026-11-23':original(n);
   p.events.input();assert.match(p.output.textContent,/2026-11-23/);assert.doesNotMatch(p.output.textContent,/2026-11-30/);
   const pkg=require('../package.json');
-  assert.ok(pkg.scripts['build:surfaces'].startsWith('node scripts/generate-fuel-tracker-country-pages.js && '));
+  const commands=pkg.scripts['build:surfaces'].split(' && ');
+  const fuel='node scripts/generate-fuel-tracker-country-pages.js';
+  assert.deepEqual(commands.slice(0,3),['npm run afroatlas:build','npm run afrokitchen:references:build','node scripts/build-reviewed-solar-inputs.js']);
+  assert.equal(commands.filter(command=>command===fuel).length,1);
+  assert.ok(commands.indexOf(fuel)>=3 && commands.indexOf(fuel)<commands.indexOf('npm run fr:surface:build'));
 });
 
 for (const [slug,currency] of [['nigeria','NGN'],['congo','XAF']]) {
