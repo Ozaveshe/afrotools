@@ -737,6 +737,24 @@ function renderCountryPage(country) {
     ]),
     faqSchema()
   ];
+  const currency = escapeHtml(priceData.countries[country.code].currency_code);
+  const comparison = Object.hasOwn(importData.countryRulePacks, country.code)
+    ? `<article class="fr-cars-card"><h2>Comparer un import</h2><p>Saisissez le prix réel du vendeur, le fret et les frais connus dans le calculateur. Les taux et la valeur douanière doivent être confirmés pour votre véhicule.</p><a href="/fr/tools/cout-importation-voiture/">Ouvrir le devis d'import modifiable</a></article>`
+    : `<article class="fr-cars-card">
+          <h2>Comparer deux devis tout compris</h2>
+          <p>Demandez deux devis écrits en ${currency}, taxes, livraison et immatriculation comprises. Saisissez les totaux dans la même devise : la comparaison reste dans votre navigateur.</p>
+          <form data-car-quote-compare data-currency="${currency}" lang="fr">
+            <fieldset data-quote-startup disabled>
+              <legend>Totaux indiqués sur les devis</legend>
+              <p><label>Premier devis (${currency}) <input name="first" type="number" inputmode="decimal" min="0.01" step="0.01" required></label></p>
+              <p><label>Deuxième devis (${currency}) <input name="second" type="number" inputmode="decimal" min="0.01" step="0.01" required></label></p>
+              <button class="fr-cars-button" type="submit" disabled>Comparer les devis</button>
+            </fieldset>
+            <output aria-live="polite"></output>
+          </form>
+          <p data-quote-startup-note>Si le formulaire reste désactivé, rechargez la page ou activez JavaScript.</p>
+          <script src="/assets/js/pages/car-guide-quote-compare.js" defer></script>
+        </article>`;
   const body = `<main>
     <section class="fr-cars-hero"><div class="fr-cars-shell">
       <span class="fr-kicker">Marché automobile</span>
@@ -751,7 +769,7 @@ function renderCountryPage(country) {
       <p class="fr-cars-note">Un prix demandé dépend de la version, de l'état, du kilométrage et du vendeur. La douane utilise sa propre évaluation ; vérifiez les règles en vigueur avant de payer.</p>
       ${rows ? `<div class="fr-cars-table-wrap"><table class="fr-cars-table"><thead><tr><th>Voiture</th><th>Médiane demandée</th><th>Quartiles observés</th><th>Relevé</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>Les modèles de l'annuaire sont disponibles pour préparer un budget source, sans prix local observé pour ${escapeHtml(country.frName)}.</p>`}
       <div class="fr-cars-grid">
-        <article class="fr-cars-card"><h2>Comparer un import</h2><p>Saisissez le prix réel du vendeur, le fret et les frais connus dans le calculateur. Les taux et la valeur douanière doivent être confirmés pour votre véhicule.</p><a href="/fr/tools/cout-importation-voiture/">Ouvrir le devis d'import modifiable</a></article>
+        ${comparison}
         <article class="fr-cars-card"><h2>Autres voitures</h2><p>Recherchez un modèle ou une année dans l'annuaire sans supposer qu'un prix local est déjà vérifié.</p><a href="/cars/">Chercher dans l'annuaire complet (anglais)</a></article>
       </div>
     </section>
