@@ -200,7 +200,7 @@ function generatedPage(row, presentation) {
   const imageAlt = imageReview?.placement_alt || "";
   row = { ...row, artwork: { ...row.artwork, path: image.slice(1) } };
   const title = `${presentation.title} | AfroTools`;
-  const schema = { "@context":"https://schema.org", "@type":"WebApplication", name:presentation.title, description:presentation.description, url:absolute(row.swahili.route), inLanguage:"sw", applicationCategory:"UtilityApplication", operatingSystem:"Web", isBasedOn:absolute(row.english.route), offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}, image:`https://afrotools.com/${row.artwork.path}` };
+  const schema = { "@context":"https://schema.org", "@type":"WebApplication", name:presentation.title, description:presentation.description, url:absolute(row.swahili.route), inLanguage:"sw", applicationCategory:"UtilitiesApplication", operatingSystem:"Web", isBasedOn:absolute(row.english.route), offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}, image:`https://afrotools.com/${row.artwork.path}` };
   const protectStartup = row.english.id === "amount-words-ke";
   const contract = { ...presentation, englishRoute:row.english.route, swahiliRoute:row.swahili.route, countryCodes:row.countryCodes, culturalScope:culturalScopeSw(row.english.id) };
   return `<!doctype html>

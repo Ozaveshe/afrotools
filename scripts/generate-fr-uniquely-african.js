@@ -239,7 +239,7 @@ function pageHtml(row, presentation) {
     description: presentation.description,
     url: frUrl,
     inLanguage: "fr",
-    applicationCategory: "UtilityApplication",
+    applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     isBasedOn: enUrl,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
