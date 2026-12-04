@@ -138,11 +138,12 @@
       <div class="lobola-native-heading"><div><span>Orientation PAYE</span><h2>Trouver l'administration fiscale et le calculateur du pays</h2></div></div>
       <form class="lobola-native-form" data-authority-form>
         <div class="lobola-native-grid">
-          <label for="fr-authority-query">Sigle ou nom de l'administration<input id="fr-authority-query" name="query" autocomplete="off" placeholder="Ex. URA, MRA ou Zambia Revenue Authority" required></label>
-          <label for="fr-authority-country">Pays (utile si le sigle est ambigu)<select id="fr-authority-country" name="country"><option value="">Choisir seulement si nécessaire</option></select></label>
+          <label for="fr-authority-query">Sigle ou nom de l'administration<input id="fr-authority-query" name="query" disabled autocomplete="off" placeholder="Ex. URA, MRA ou Zambia Revenue Authority" required></label>
+          <label for="fr-authority-country">Pays (utile si le sigle est ambigu)<select id="fr-authority-country" name="country" disabled><option value="">Choisir seulement si nécessaire</option></select></label>
         </div>
-        <div class="lobola-native-actions"><button type="submit">Trouver l'administration</button><span data-authority-status aria-live="polite">Chargement des administrations prises en charge...</span></div>
+        <div class="lobola-native-actions"><button type="submit" disabled>Trouver l'administration</button><span data-authority-status aria-live="polite">Chargement des administrations prises en charge...</span></div>
       </form>
+      <noscript><p>Activez JavaScript pour rechercher une administration PAYE sur cet appareil.</p></noscript>
       <div data-authority-results aria-live="polite"></div>
       <p class="privacy-note"><strong>Confidentialité:</strong> la recherche reste dans votre navigateur. Cet outil oriente vers le calculateur canonique; il ne calcule ni ne depose la PAYE.</p>
     </section>
@@ -294,10 +295,22 @@
   retry.addEventListener('click', loadAuthorities);
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]; }); }
   function setStatus(message) { status.textContent = message; }
+  var frenchCalculators = {
+    '/uganda/ug-paye': '/fr/uganda/ug-paye',
+    '/zambia/zm-paye': '/fr/zambia/zm-paye',
+    '/malawi/mw-paye': '/fr/malawi/mw-paye',
+    '/mauritius/mu-paye': '/fr/mauritius/mu-paye',
+    '/eswatini/sz-paye': '/fr/eswatini/sz-paye',
+    '/lesotho/ls-paye': '/fr/lesotho/ls-paye',
+    '/liberia/lr-paye': '/fr/liberia/lr-paye'
+  };
   function card(item) {
+    var frenchCalculator = frenchCalculators[item.calculator_url.replace(/\/$/, '')];
+    var calculator = frenchCalculator || item.calculator_url;
+    var label = frenchCalculator ? 'Ouvrir le calculateur PAYE en français' : 'Ouvrir le calculateur PAYE en anglais';
     return '<article class="lobola-native-output"><strong>' + esc(item.acronym) + ' - ' + esc(item.authority_name) + '</strong><br>'
       + 'Pays : ' + esc(item.country_name) + '<br>Devise : ' + esc(item.currency) + '<br>Annee fiscale / statut : ' + esc(item.tax_year)
-      + '<div class="lobola-native-actions" style="margin-top:12px"><a class="primary-action" href="' + esc(item.calculator_url) + '">Ouvrir ' + esc(item.calculator_name) + '</a>'
+      + '<div class="lobola-native-actions" style="margin-top:12px"><a class="primary-action" href="' + esc(calculator) + '" hreflang="' + (frenchCalculator ? 'fr' : 'en') + '">' + label + '</a>'
       + '<a href="' + esc(item.official_source_url) + '" target="_blank" rel="noopener noreferrer">Consulter la source officielle</a></div></article>';
   }
   function renderResolved(item) {
@@ -350,6 +363,7 @@
       authorities = payload.authorities;
       country.innerHTML = '<option value="">Choisir seulement si necessaire</option>' + authorities.slice().sort(function (a, b) { return a.country_name.localeCompare(b.country_name, 'fr'); }).map(function (item) { return '<option value="' + esc(item.country_code) + '">' + esc(item.country_name) + '</option>'; }).join('');
       dataState = 'ready';
+      query.disabled = false;
       submit.disabled = false;
       country.disabled = false;
       setStatus('Pret. Saisissez un sigle comme URA, ZRA ou MRA.');
