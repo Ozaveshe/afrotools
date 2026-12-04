@@ -11,7 +11,7 @@
 
 | Locale | Indexable pages | Native | Localized shell | Pages with errors | Pages with review signals |
 |---|---:|---:|---:|---:|---:|
-| en | 4028 | 4028 | 0 | 0 | 392 |
+| en | 4034 | 4034 | 0 | 0 | 392 |
 | fr | 2166 | 724 | 1442 | 0 | 123 |
 | sw | 1585 | 763 | 822 | 0 | 87 |
 | yo | 24 | 11 | 13 | 0 | 2 |

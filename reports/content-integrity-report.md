@@ -1,8 +1,8 @@
 # Content Integrity Report
 
-Generated: 2026-12-02T07:25:07.985Z
+Generated: 2026-12-04T18:58:57.072Z
 
-- HTML pages scanned: 11950
+- HTML pages scanned: 11956
 - Generated pages with provenance: 1872
 - Stable content IDs: 2422
 - Generated source owners: 108
