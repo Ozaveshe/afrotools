@@ -4,8 +4,8 @@ Generated: 2026-12-04
 
 - Canonical claims: 21
 - Feature data flows: 10
-- Public HTML/shared script files scanned: 13077
-- Approved claim hits: 46704
+- Public HTML/shared script files scanned: 13078
+- Approved claim hits: 46679
 - Validation errors: 0
 
 | Claim key | Meaning | Owner | Last verified | Review after | Detected hits |

@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const {countryPageRows, productDate, sourceLine, regionalComparison, datedProperties} = require('./lib/fuel-country-reference');
 const ROOT = path.resolve(__dirname, '..');
 const SNAPSHOT_PATH = path.join(ROOT, 'data', 'fuel', 'latest.json');
 const OUT_DIR = path.join(ROOT, 'tools', 'fuel-tracker');
@@ -185,8 +186,7 @@ function priceProperties(row, fuel) {
     });
   }
 
-  properties.push({ '@type': 'PropertyValue', name: 'Product observation date', value: item.observed_at || 'Observation date unavailable' });
-  return properties;
+  return properties.concat(datedProperties(row, fuel, false));
 }
 
 function monthlyGeneratorEstimate(row) {
@@ -205,20 +205,12 @@ function monthlyGeneratorEstimate(row) {
   };
 }
 
-function regionalAverage(rows, region, fuel) {
-  const values = rows
-    .filter((row) => row.region === region && row[fuel] && typeof row[fuel].usd === 'number')
-    .map((row) => row[fuel].usd);
-  if (!values.length) return null;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
 function relationToRegion(row, rows, fuel) {
-  const avg = regionalAverage(rows, row.region, fuel);
-  if (!avg || !row[fuel] || typeof row[fuel].usd !== 'number') return 'within the regional comparison set';
-  const delta = ((row[fuel].usd - avg) / avg) * 100;
-  if (Math.abs(delta) < 5) return `close to the ${REGION_LABELS[row.region] || 'regional'} average`;
-  return `${Math.abs(delta).toFixed(0)}% ${delta > 0 ? 'above' : 'below'} the ${REGION_LABELS[row.region] || 'regional'} average`;
+  const comparison = regionalComparison(row, rows, fuel);
+  if (!comparison) return 'unavailable for a same-date regional comparison';
+  const {date, count, delta} = comparison;
+  const relation = Math.abs(delta) < 5 ? 'close to' : Math.abs(delta).toFixed(0) + '% ' + (delta > 0 ? 'above' : 'below');
+  return relation + ' the mean USD price in ' + count + ' other regional markets on ' + formatDate(date);
 }
 
 function relatedCountries(row, rows) {
@@ -243,23 +235,23 @@ function faqItems(row, rows, estimate) {
   return [
     {
       q: `What is the petrol price in ${row.name}?`,
-      a: `The AfroFuel snapshot dated ${date} records petrol in ${row.name} at ${priceLocal(row, 'petrol')}, with a USD comparison of ${priceUsd(row, 'petrol')}. Prices can vary between ${cities[0]}, ${cities[1]}, highways, depots, and individual stations.`,
+      a: `${productDate(row, "petrol") ? "The AfroFuel reference dated " + formatDate(productDate(row, "petrol")) : "The undated AfroFuel snapshot"} records petrol in ${row.name} at ${priceLocal(row, 'petrol')}${row.petrol.usd == null ? '' : ', with a USD comparison of ' + priceUsd(row, 'petrol')}. Prices can vary between ${cities[0]}, ${cities[1]}, highways, depots, and individual stations.`,
     },
     {
       q: `What is the diesel price in ${row.name}?`,
-      a: `Diesel is shown at ${priceLocal(row, 'diesel')} in the AfroFuel snapshot dated ${date}. Use the USD comparison of ${priceUsd(row, 'diesel')} only for cross-country comparison, not as a pump quote.`,
+      a: `Diesel is shown at ${priceLocal(row, 'diesel')} in ${productDate(row, "diesel") ? "the AfroFuel reference dated " + formatDate(productDate(row, "diesel")) : "the undated AfroFuel snapshot"}.${row.diesel.usd == null ? '' : ' Use the USD comparison of ' + priceUsd(row, 'diesel') + ' only for cross-country comparison, not as a pump quote.'}`,
     },
     {
       q: `How much is LPG in ${row.name}?`,
-      a: `LPG is listed at ${priceLocal(row, 'lpg')} in the snapshot. ${observationLabel(row.lpg)}. AfroFuel displays LPG per kilogram so households and small businesses can compare cylinder refill costs more easily.`,
+      a: `LPG is listed at ${priceLocal(row, 'lpg')} in the snapshot. ${productDate(row, 'lpg') ? 'LPG snapshot date: ' + formatDate(productDate(row, 'lpg')) : 'Observation date unavailable'}. AfroFuel displays LPG per kilogram so households and small businesses can compare cylinder refill costs more easily.`,
     },
     {
       q: `How much does a 5 KVA generator cost to run in ${row.name}?`,
-      a: `Using a simple 5 KVA estimate of 1.5 litres per hour for 8 hours per day and 26 days per month, monthly petrol spend is about ${estimate.local}, or ${estimate.usd} for comparison.`,
+      a: `Using a simple 5 KVA estimate of 1.5 litres per hour for 8 hours per day and 26 days per month, monthly petrol spend is about ${estimate.local}${row.petrol.usd == null ? '' : ', or ' + estimate.usd + ' for comparison'}.`,
     },
     {
       q: `When were these ${row.name} fuel prices updated?`,
-      a: `This country page uses an AfroFuel snapshot dated ${date}. Treat it as a planning estimate and verify the local pump, depot, or supplier price before buying fuel or quoting transport.`,
+      a: `${['petrol','diesel','lpg'].some(type => productDate(row,type)) ? 'The latest dated product on this page is from ' : 'The dataset row is dated '}${date}. Each fuel shows its own date; an undated LPG price is not a price observed on that date. Treat it as a planning estimate and verify the local pump, depot, or supplier price before buying fuel or quoting transport.`,
     },
     {
       q: `Can I compare ${row.name} with another African country?`,
@@ -323,7 +315,7 @@ function htmlPage(row, rows) {
     ? `/tools/fuel-tracker/?market=${fuelMarket}#fuel-finder`
     : `/tools/fuel-tracker/?country=${encodeURIComponent(row.code)}#fuel-finder`;
   const compareHref = '#related-countries';
-  const generatorHref = '/tools/backup-power-costs/';
+  const generatorHref = '#generator-estimate';
   const ogImage = ogImageFor(slug);
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -484,6 +476,10 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
     .fuel-price-row { grid-template-columns: 1fr; }
     .fuel-btn { width: 100%; }
   }
+  #fuel-generator-planner { margin-top: 1rem; padding: 1rem; border: 1px solid #a2b2a6; border-radius: 8px; min-width: 0; }
+  #fuel-generator-planner label { display: inline-grid; gap: .25rem; margin: .4rem .75rem .4rem 0; }
+  #fuel-generator-planner input, #fuel-generator-planner select { font: inherit; padding: .4rem; width: 9rem; max-width: 100%; }
+  #fg-result { display: block; margin-top: .6rem; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -500,22 +496,22 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
         <div class="fuel-country-kicker"><span aria-hidden="true">${flag}</span><span>${escapeHtml(region)} fuel prices</span></div>
         <h1>Fuel prices in ${escapeHtml(row.name)}</h1>${regionalPetrolCard(regionalReference)}
         <p class="fuel-lede">${regionalReference ? 'Historical national snapshot below. ' : ''}Check the dated petrol, diesel, and LPG snapshot for ${escapeHtml(row.name)} in ${escapeHtml(row.currency)}. Use this page to plan generator spend, compare ${escapeHtml(row.name)} with other African countries, and sanity-check transport or household fuel budgets.</p>
-        <p class="fuel-trust">Dataset row dated ${escapeHtml(date)} &middot; Not a current station quote &middot; Verify locally before purchase.</p>
-        <p class="fuel-date">Third-party snapshot, not an officially verified price. Each price below shows its observation date when available. <a href="/data/fuel/latest.json">View the source dataset</a>.</p>
+        <p class="fuel-trust">${['petrol','diesel','lpg'].some(type => productDate(row,type)) ? 'Latest dated product: ' : 'Dataset row date: '}${escapeHtml(date)} &middot; Not a current station quote &middot; Verify locally before purchase.</p>
+        <p class="fuel-date">Each fuel has its own source and date below; an undated price does not inherit the date of another fuel. <a href="/data/fuel/latest.json">View the source dataset</a>.</p>
       </div>
       <aside class="fuel-price-card" aria-label="${escapeHtml(row.name)} fuel price summary">
         <div class="fuel-card-top">
           <div>
             <strong>${regionalReference ? 'Historical national snapshot: ' : ''}${escapeHtml(row.name)}</strong>
-            <div class="fuel-date">Dataset row date: ${escapeHtml(date)}</div>
+            <div class="fuel-date">${['petrol','diesel','lpg'].some(type => productDate(row,type)) ? 'Latest dated product: ' : 'Dataset row date: '}${escapeHtml(date)}</div>
           </div>
           <div class="fuel-flag" aria-hidden="true">${flag}</div>
         </div>
         <div class="fuel-price-list">
           ${['petrol', 'diesel', 'lpg'].map(fuel => {
-            const dateLabel = observationLabel(row[fuel]);
+            const dateLabel = sourceLine(row, fuel, 'en', formatDate, escapeHtml);
             const label = { petrol: 'Petrol', diesel: 'Diesel', lpg: 'LPG' }[fuel];
-            return `<div class="fuel-price-row"><span>${label}</span><div><strong class="fuel-local">${escapeHtml(priceLocal(row, fuel))}</strong><span class="fuel-usd">${escapeHtml(dateLabel)}</span><span class="fuel-usd">${escapeHtml(priceUsd(row, fuel))} comparison</span></div></div>`;
+            return `<div class="fuel-price-row"><span>${label}</span><div><strong class="fuel-local">${escapeHtml(priceLocal(row, fuel))}</strong><span class="fuel-usd">${dateLabel}</span><span class="fuel-usd">${escapeHtml(priceUsd(row, fuel))} comparison</span></div></div>`;
           }).join('')}
         </div>
         <div class="fuel-actions">
@@ -531,21 +527,32 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
     <h2 id="generator-estimate">${regionalReference ? 'Historical national generator estimate' : 'Generator cost estimate in ' + escapeHtml(row.name)}</h2>${regionalReference ? `<p>This uses the national snapshot dated ${escapeHtml(date)} at ${escapeHtml(priceLocal(row, 'petrol'))}, not the Gauteng regional price above. <a href="/tools/fuel-tracker/?market=${encodeURIComponent(regionalReference.market.market_id)}#fuel-finder">Calculate a Gauteng fill with an editable price</a>.</p>` : ''}
     <p>A ${escapeHtml(estimate.generatorSize)} petrol generator running ${estimate.hoursPerDay} hours per day for ${estimate.daysPerMonth} days per month uses about ${formatNumber(estimate.litresPerMonth)} litres monthly in this simple planning model.</p>
     <div class="fuel-panels">
-      <div class="fuel-panel"><strong>${regionalReference ? 'Historical monthly estimate' : 'Monthly estimate'}</strong><span>${escapeHtml(estimate.local)}</span><p>${escapeHtml(estimate.usd)} for comparison.</p></div>
+      <div class="fuel-panel"><strong>${regionalReference ? 'Historical monthly estimate' : 'Monthly estimate'}</strong><span>${escapeHtml(estimate.local)}</span><p>${row.petrol.usd == null ? 'No matched USD comparison.' : escapeHtml(estimate.usd) + ' for comparison.'}</p></div>
       <div class="fuel-panel"><strong>Fuel used</strong><span>${formatNumber(estimate.litresPerMonth)} litres/month</span><p>Assumes 1.5 litres per hour.</p></div>
       <div class="fuel-panel"><strong>${regionalReference ? 'Historical national price basis' : 'Price basis'}</strong><span>${escapeHtml(priceLocal(row, 'petrol'))}</span><p>Use local pump prices for final decisions.</p></div>
     </div>
+    <fieldset id="fuel-generator-planner" hidden data-currency="${escapeHtml(row.currency)}">
+      <legend>Adjust the monthly fuel budget</legend>
+      <label>Fuel <select id="fg-product">${['petrol','diesel'].map(fuel => `<option value="${fuel}" data-price="${Number.isFinite(row[fuel]?.price) && row[fuel].price > 0 ? row[fuel].price : ''}">${fuel === 'petrol' ? 'Petrol' : 'Diesel'}</option>`).join('')}</select></label>
+      <label>Fuel use (litres per hour) <input id="fg-use" type="number" step="any" min="0.001" value="1.5" required></label>
+      <label>Hours per day <input id="fg-hours" type="number" min="0.01" max="24" step="any" value="8" required></label>
+      <label>Days per month <input id="fg-days" type="number" min="1" max="31" step="1" value="26" required></label>
+      <label>Local quote (${escapeHtml(row.currency)}/L, optional) <input id="fg-price" type="number" min="0.001" step="any"></label>
+      ${['petrol','diesel'].map(fuel => `<p data-fg-source="${fuel}" hidden>${fuel === 'petrol' ? 'Petrol' : 'Diesel'} reference: ${escapeHtml(priceLocal(row, fuel))}. ${sourceLine(row, fuel, 'en', formatDate, escapeHtml)}</p>`).join('')}
+      <output id="fg-result" role="status"></output>
+    </fieldset>
+    <p><a href="/tools/backup-power-costs/">Compare generator, battery and solar costs</a></p>
   </section>
   <section class="fuel-section" aria-labelledby="country-context">
     <h2 id="country-context">How to use these ${escapeHtml(row.name)} fuel prices</h2>
     <p>AfroFuel shows ${escapeHtml(row.name)} prices in local currency first because households, drivers, shops, and procurement teams usually pay locally. The USD values are secondary comparison figures for checking ${escapeHtml(row.name)} against the wider African table.</p>
     <p>In this snapshot, ${escapeHtml(row.name)} petrol is ${escapeHtml(petrolRelation)}. Prices may still differ between ${escapeHtml(cities[0])}, ${escapeHtml(cities[1])}, rural stations, bulk suppliers, and border corridors.</p>
-    <div class="fuel-note">This snapshot is dated ${escapeHtml(date)} and does not establish today’s pump price. Prices may vary by city, station, supplier, and timing. Use this as a planning estimate and verify locally before buying fuel or quoting transport.</div>
+    <div class="fuel-note">${['petrol','diesel','lpg'].some(type => productDate(row,type)) ? 'The latest dated product is from ' : 'The dataset row is dated '}${escapeHtml(date)}. Other fuels may be older or undated; this does not establish today’s pump price. Prices may vary by city, station, supplier, and timing. Use this as a planning estimate and verify locally before buying fuel or quoting transport.</div>
   </section>
   <section class="fuel-section" aria-labelledby="related-tools">
     <h2 id="related-tools">Plan fuel, transport, and backup power</h2>
     <div class="fuel-links">
-      <a class="fuel-link-card" href="/tools/backup-power-costs/">Generator fuel calculator<span>Enter your local price and measured fuel use.</span></a>
+      <a class="fuel-link-card" href="${generatorHref}">Generator fuel calculator<span>Enter your local price and measured fuel use.</span></a>
       <a class="fuel-link-card" href="/tools/route-fares/">Route fares<span>Check transport costs affected by fuel.</span></a>
       <a class="fuel-link-card" href="${fuelFinderHref}">Find a supported fuel reference<span>Check market coverage and dates, or enter your own price.</span></a>
       <a class="fuel-link-card" href="/tools/solar-roi/">Solar ROI calculator<span>Compare solar payback against generator fuel spend.</span></a>
@@ -598,6 +605,7 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
   } catch (err) {}
 })();
 </script>
+<script src="/assets/js/pages/fuel-country-generator-budget.js" defer></script>
 <script src="/assets/js/components/navbar.min.js?v=17467034" defer></script>
 <script src="/assets/js/components/footer.min.js?v=5d66142b" defer></script>
 </body>
@@ -607,7 +615,7 @@ ${regionalReference ? '  .fuel-country-grid--with-reference { grid-template-colu
 
 function main() {
   const snapshot = readJson(SNAPSHOT_PATH);
-  const rows = (snapshot.countries || [])
+  const rows = countryPageRows(snapshot, readJson(path.join(ROOT, 'data/fuel/markets.json')), new Date().toISOString())
     .filter((row) => row && row.code && row.name && row.petrol && row.diesel && row.lpg)
     .sort((a, b) => a.name.localeCompare(b.name));
   const slugs = new Map();

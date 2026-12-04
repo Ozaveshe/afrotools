@@ -4,6 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const {countryPageRows} = require('../scripts/lib/fuel-country-reference');
+const markets = require('../data/fuel/markets.json');
 const { sourceDisclosure } = require("../scripts/build-french-fuel-country-pages");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -26,6 +28,22 @@ function schemas(html) {
   return [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => JSON.parse(match[1]));
 }
+
+test('Congo row date is not attributed to undated products in visible or structured FAQ',()=>{
+ const snapshot=require('../data/fuel/latest.json');const original=structuredClone(snapshot.countries.find(item=>item.code==='CG'));
+ original.last_updated='2026-03-01';delete original.references;
+ for(const fuel of ['petrol','diesel','lpg']){delete original[fuel].observed_at;delete original[fuel].snapshot_date;}
+ const row=countryPageRows({countries:[original]},{markets:[]})[0];
+ const registry=require('../data/registry/countries.json'),country={...registry.find(item=>item.id==='CG'),registryByCode:new Map(registry.map(item=>[item.id,item]))};
+ const {localizePage}=require('../scripts/build-french-fuel-country-pages');
+ const html=localizePage(fs.readFileSync(path.join(FUEL_DIR,'congo','index.html'),'utf8'),row,[row],country);
+ assert.match(html,/Date de la ligne du jeu de données : 1 mars 2026/);
+ assert.match(html,/aucune date de prix n’est renseignée/);
+ assert.doesNotMatch(html,/Le dernier prix daté sur cette page est du 1 mars 2026/);
+ const faq=schemas(html).find(item=>item['@type']==='FAQPage');
+ assert.match(faq.mainEntity[4].acceptedAnswer.text,/ligne du jeu de données.*aucune date de prix n’est renseignée/);
+ for(const option of html.matchAll(/<option\b([^>]+)>(Essence|Diesel|GPL)<\/option>/g))assert.match(option[1],/data-observed-date=""/);
+});
 
 test("all French fuel country routes use the native French owner", () => {
   assert.equal(pages.length, 54);
@@ -70,9 +88,9 @@ test("French fuel structured data is localized and self-referential", () => {
 test("fuel planner declares fuel-specific units and a source-owned runtime", () => {
   for (const page of pages) {
     const html = fs.readFileSync(page.file, "utf8");
-    assert.match(html, /data-unit="kg" value="lpg"/, page.slug);
-    assert.match(html, /data-unit="L" value="petrol"/, page.slug);
-    assert.match(html, /data-unit="L" value="diesel"/, page.slug);
+    assert.match(html, /data-unit="kg"[^>]* value="lpg"/, page.slug);
+    assert.match(html, /data-unit="L"[^>]* value="petrol"/, page.slug);
+    assert.match(html, /data-unit="L"[^>]* value="diesel"/, page.slug);
     assert.match(html, /fr-fuel-country-planner\.js/, page.slug);
     assert.doesNotMatch(html, /function n\(el,fallback\)/, "legacy zero-to-ten fallback must be removed");
   }
@@ -81,16 +99,18 @@ test("fuel planner declares fuel-specific units and a source-owned runtime", () 
 test("priority fuel pages disclose the row date and non-official confidence without changing rates", () => {
   const snapshot = JSON.parse(fs.readFileSync(path.join(ROOT, "data/fuel/latest.json"), "utf8"));
   for (const [code, slug] of [["TN", "tunisia"], ["TG", "togo"], ["ML", "mali"], ["NE", "niger"]]) {
-    const row = snapshot.countries.find((item) => item.code === code);
+    const row = countryPageRows(snapshot, markets).find((item) => item.code === code);
     const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${row.last_updated}T00:00:00Z`));
     const html = fs.readFileSync(path.join(FUEL_DIR, slug, "index.html"), "utf8");
     assert.ok(html.includes(`relevé du ${date}`), `${slug}: snippet must disclose the actual row date`);
-    if (!row.official_verified) assert.match(html, /Relevé tiers non vérifié par une source officielle/, slug);
+    assert.match(html, /Chaque carburant indique sa propre source et sa propre date/, slug);
     assert.match(html, /Prix à revalider avant utilisation/, slug);
-    if (row.source_url) assert.ok(html.includes(`href="${row.source_url}"`), slug);
+    if (row.references) {
+      for (const ref of Object.values(row.references)) assert.ok(html.includes(ref.source_url), slug);
+    } else if (row.source_url) assert.ok(html.includes(`href="${row.source_url}"`), slug);
     else assert.match(html, /Lien de source indisponible pour cette ligne/, slug);
     for (const fuel of ["petrol", "diesel", "lpg"]) {
-      assert.ok(html.includes(`data-price="${row[fuel].price}" data-unit="${fuel === "lpg" ? "kg" : "L"}" value="${fuel}"`), `${slug}/${fuel}: snapshot price must remain unchanged`);
+      assert.ok(html.includes(`data-price="${row[fuel].price}" data-unit="${fuel === "lpg" ? "kg" : "L"}"`), `${slug}/${fuel}: price and unit must remain matched`);
     }
   }
   assert.match(sourceDisclosure({ official_verified: true }).label, /non vérifié/, "a verification flag alone cannot establish an official source");
@@ -99,7 +119,7 @@ test("priority fuel pages disclose the row date and non-official confidence with
 
 test("reviewed search snippets preserve dated data, routes and visible FAQ intent", () => {
   const { localizePage } = require("../scripts/build-french-fuel-country-pages");
-  const rows = require("../data/fuel/latest.json").countries;
+  const rows = countryPageRows(require("../data/fuel/latest.json"), markets);
   const registry = new Map(require("../data/registry/countries.json").map(row => [row.id, row]));
   for (const [code, slug] of [["TN", "tunisia"], ["TG", "togo"], ["ML", "mali"]]) {
     const row = rows.find(item => item.code === code), country = registry.get(code);
