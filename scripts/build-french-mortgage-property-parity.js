@@ -765,6 +765,15 @@ function main() {
     currentCounts: { nativeRuntime: 66, iframe: 0, bridge: 0, missing: 0 },
     rows
   };
+  const publicRoutes = rows.map(({
+    englishId, frenchRoute, name, workflowControl, engineMode, sharedEngine, fields
+  }) => ({ englishId, frenchRoute, name, workflowControl, engineMode, sharedEngine, fields }));
+  fs.writeFileSync(
+    path.join(ROOT, 'assets/js/data/french-mortgage-property-routes.json'),
+    `${JSON.stringify({ count: publicRoutes.length, rows: publicRoutes })}\n`,
+    'utf8'
+  );
+
   const previousManifest = fs.existsSync(MANIFEST_PATH) ? readJson(MANIFEST_PATH) : null;
   const previousComparable = previousManifest ? { ...previousManifest } : null;
   if (previousComparable) delete previousComparable.generatedAt;

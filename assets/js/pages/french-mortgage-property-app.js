@@ -247,7 +247,7 @@
     }
   });
 
-  fetch('/data/registry/french-mortgage-property.json', { cache: 'no-store' })
+  fetch('/assets/js/data/french-mortgage-property-routes.json', { cache: 'no-store' })
     .then(function (response) {
       if (!response.ok) throw new Error('manifest');
       return response.json();
@@ -271,6 +271,6 @@
     })
     .catch(function () {
       form.querySelectorAll('button,input,select').forEach(function (control) { control.disabled = true; });
-      say('Contrat de route introuvable ou racine de test incorrecte. Le workflow reste fermé.', true);
+      say('Impossible de charger les champs. Rechargez la page pour réessayer.', true);
     });
 }());
