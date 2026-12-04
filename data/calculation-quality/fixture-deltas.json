@@ -699,6 +699,50 @@
       "fixtureId": "paye-ls-large-decimal",
       "formulaId": "paye-server-ls",
       "reason": "RSL 2026/27 raised the first annual band to M77,760 and the annual credit to M12,240."
+    },
+    {
+      "fixtureId": "paye-sn-defaults",
+      "input": {
+        "country": "SN",
+        "grossAnnual": 1000000
+      },
+      "nextExpected": {
+        "deductions.totalDeductions": 74800,
+        "result.netAnnual": 925200,
+        "result.netMonthly": 77100,
+        "tax.netTax": 14000
+      },
+      "previousExpected": {
+        "deductions.totalDeductions": 118800,
+        "result.netAnnual": 881200,
+        "result.netMonthly": 73433,
+        "tax.netTax": 62800
+      },
+      "reason": "Independent decimal arithmetic from DGID CGI arts168,173,174-179,182,275-282 and datedCLEISS generalIPRES; resident single employee, no dependents, stable12month cash salary.",
+      "reviewedAt": "2026-11-07",
+      "sourceUrl": "https://www.dgid.sn/storage/docs/CGI-2025.pdf"
+    },
+    {
+      "fixtureId": "paye-sn-large-decimal",
+      "input": {
+        "country": "SN",
+        "grossAnnual": 1000000000.55
+      },
+      "nextExpected": {
+        "deductions.totalDeductions": 427398304,
+        "result.netAnnual": 572601697,
+        "result.netMonthly": 47716808,
+        "tax.netTax": 427072000
+      },
+      "previousExpected": {
+        "deductions.totalDeductions": 428374474,
+        "result.netAnnual": 571625527,
+        "result.netMonthly": 47635461,
+        "tax.netTax": 428084170
+      },
+      "reason": "Independent decimal arithmetic from DGID CGI arts168,173,174-179,182,275-282 and datedCLEISS generalIPRES; resident single employee, no dependents, stable12month cash salary.",
+      "reviewedAt": "2026-11-07",
+      "sourceUrl": "https://www.dgid.sn/storage/docs/CGI-2025.pdf"
     }
   ],
   "schemaVersion": 1

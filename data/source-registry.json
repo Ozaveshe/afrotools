@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-19",
+  "updatedAt": "2026-11-07",
   "sources": [
     {
       "id": "afrofuel-static-snapshot",
@@ -1114,6 +1114,58 @@
       ],
       "routes": [
         "/tools/route-cost"
+      ]
+    },
+    {
+      "id": "ledger-tool-sn-paye-en",
+      "sourceName": "DGID — Code général des impôts, édition janvier 2025",
+      "sourceType": "official",
+      "countryCodes": [
+        "SN"
+      ],
+      "appliesTo": [
+        "salary",
+        "tax"
+      ],
+      "lastCheckedAt": "2026-11-07",
+      "lastReviewedAt": "2026-11-07",
+      "freshnessStatus": "fresh",
+      "confidence": "reviewed",
+      "reviewCadenceDays": 90,
+      "notes": "Resident employee with stable cash salary over twelve months. Salary allowance of 30%, capped at XOF 900,000; taxable salary rounded down to XOF 1,000; seven income-tax bands with 43% above XOF 50 million. Family relief and TRIMF follow the entered household answers. General IPRES uses 5.6% employee and 8.4% employer on a monthly base capped at XOF 432,000 as of 1 January 2026. Pension is a cash deduction and is not deducted again from the income-tax base. Reverse calculation and annual/monthly results use the same shared model. DGID CGI January 2025, articles 168, 173-179, 182 and 275-282; general IPRES parameters as of 1 January 2026. Later implementing rates after the September 2026 Social Security Code remain unconfirmed. Formula status: review-required; version: DGID-CGI-January-2025,-articles-168,-173-179,-18+sha256.327bc9733656. Additional sources: https://www.cleiss.fr/docs/cotisations/senegal.html ; https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/JO-Loi-2026-19-du-03-septembre-2026-portant-CODE-SECURITE-SOCIALE.pdf",
+      "displayDisclaimer": "Planning salary estimate, not a payslip or certification of every rule in force in November 2026. IPM, supplementary pension, employer CSS, noncash benefits, partial-year/variable pay and employment-specific deductions are not modeled. Later implementing rates and caps after the September 2026 Social Security Code remain unconfirmed. Employer cost includes only gross salary plus general employer IPRES.",
+      "sourceUrl": "https://www.dgid.sn/storage/docs/CGI-2025.pdf",
+      "toolIds": [
+        "sn-paye"
+      ],
+      "routes": [
+        "/senegal/sn-paye"
+      ]
+    },
+    {
+      "id": "ledger-tool-sn-paye-fr",
+      "sourceName": "DGID — Code général des impôts, édition janvier 2025",
+      "sourceType": "official",
+      "countryCodes": [
+        "SN"
+      ],
+      "appliesTo": [
+        "salary",
+        "tax"
+      ],
+      "lastCheckedAt": "2026-11-07",
+      "lastReviewedAt": "2026-11-07",
+      "freshnessStatus": "fresh",
+      "confidence": "reviewed",
+      "reviewCadenceDays": 90,
+      "notes": "Salarié résident, salaire stable en espèces sur douze mois. Abattement de 30% plafonné à 900 000 FCFA, base fiscale arrondie au millier inférieur et taux de 43% au-delà de 50 millions. Réduction familiale et TRIMF selon les réponses saisies. IPRES général: 5,6% salarié et 8,4% employeur, plafond mensuel de 432 000 FCFA au 1er janvier 2026; pas de seconde déduction fiscale des cotisations. CGI janvier 2025, articles 168, 173-179, 182 et 275-282; paramètres IPRES généraux au 1er janvier 2026. Les textes d’application postérieurs au Code social de septembre 2026 restent à confirmer. Formula status: review-required; version: 2026-11-07+sha256.a8434f619d68. Additional sources: https://www.cleiss.fr/docs/cotisations/senegal.html ; https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/JO-Loi-2026-19-du-03-septembre-2026-portant-CODE-SECURITE-SOCIALE.pdf",
+      "displayDisclaimer": "Estimation de salaire, pas une fiche de paie ni une validation de toutes les règles en vigueur en novembre 2026. IPM, retraite complémentaire, charges patronales CSS, avantages et autres situations de paie ne sont pas chiffrés. Les taux et plafonds d’application postérieurs au Code social de septembre 2026 restent à confirmer auprès de l’employeur ou des organismes compétents.",
+      "sourceUrl": "https://www.dgid.sn/storage/docs/CGI-2025.pdf",
+      "toolIds": [
+        "sn-paye-fr"
+      ],
+      "routes": [
+        "/fr/senegal/calculateur-salaire-net"
       ]
     },
     {
@@ -3785,7 +3837,7 @@
     },
     {
       "id": "paye-sn-source",
-      "sourceName": "Ministère des Finances — rapport d’exécution budgétaire T4 2025",
+      "sourceName": "Ministère des Finances — évaluation budgétaire des dépenses fiscales, édition 2022 (barème historique)",
       "sourceType": "official",
       "countryCodes": [
         "SN"
@@ -3797,19 +3849,13 @@
       "lastCheckedAt": "2026-07-28",
       "lastReviewedAt": "2026-07-28",
       "freshnessStatus": "acceptable",
-      "confidence": "reviewed",
+      "confidence": "low_confidence",
       "reviewCadenceDays": 90,
-      "notes": "Senegal PAYE engine source audit. Outputs remain planning estimates. Formula status: review-required; version: 2026-07-28+sha256.4c4d1a17b538.",
-      "displayDisclaimer": "PAYE and payroll results are planning estimates. Confirm current rates, reliefs, filing, and remittance treatment with the relevant authority or a qualified payroll professional.",
+      "notes": "Historical provenance for the former independent English inline calculator. It does not validate the replacement shared-engine pages or the old production six-band/uncapped-contribution arithmetic.",
+      "displayDisclaimer": "Historical reference only; this record does not certify either replacement calculator or the old production arithmetic.",
       "sourceUrl": "https://www.vie-publique.sn/docs/3bba2f1b-0ee5-41e5-92be-19f4ba06353f/rapport-trimestriel-dexecution-budgetaire-quatrieme-trimestre-2025.pdf",
-      "toolIds": [
-        "sn-paye",
-        "sn-paye-fr"
-      ],
-      "routes": [
-        "/fr/senegal/calculateur-salaire-net",
-        "/senegal/sn-paye"
-      ]
+      "toolIds": [],
+      "routes": []
     },
     {
       "id": "paye-so-source",
