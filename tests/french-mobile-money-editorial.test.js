@@ -40,7 +40,7 @@ assert.ok(description.length >= 120 && description.length <= 165, `description l
 
 for (const url of [
   'https://orangemoney.orange.cm/fr/tarification-orange-money.html',
-  'https://www.orange.sn/assistance/tutoriels/lancement-du-nouveau-modele-orange-money-0',
+  'https://www.orange.sn/assistance/tutoriels/hausse-des-plafonds-de-transactions-orange-money-et-evolution-des-frais-de',
   'https://www.mtn.co.ug/tariffs/mobile-money-tariffs/',
   'https://www.airtel.co.ug/airtelmoney/transaction_fees',
   'https://newsroom.safaricom.co.ke/innovation/how-zero-rating-most-m-pesa-transactions-quadrupled-usage/'
@@ -54,7 +54,9 @@ const article = scripts.find((value) => value['@type'] === 'BlogPosting');
 const faq = scripts.find((value) => value['@type'] === 'FAQPage');
 const breadcrumb = scripts.find((value) => value['@type'] === 'BreadcrumbList');
 assert.strictEqual(article.inLanguage, 'fr');
-assert.strictEqual(article.dateModified, '2026-08-16');
+assert.match(body, /2 novembre 2026 : retrait à 1 %, plafonné à 10 000 FCFA/);
+assert.doesNotMatch(body, /plafonné à 5 000 FCFA/);
+assert.strictEqual(article.dateModified, '2026-12-04');
 assert.strictEqual(faq.mainEntity.length, 4);
 assert.strictEqual(breadcrumb.itemListElement[0].name, 'Accueil');
 

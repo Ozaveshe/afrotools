@@ -23,7 +23,7 @@ const BODY_PATH = path.join(ROOT, BODY_REL);
 const WRITE = process.argv.includes('--write');
 
 const TITLE = 'Frais mobile money en Afrique : comparatif 2026 | AfroTools';
-const DESCRIPTION = 'Comparez les frais mobile money par pays à partir des grilles officielles Orange Money, MTN MoMo, Airtel Money et M-PESA vérifiées en août 2026.';
+const DESCRIPTION = 'Comparez les frais Orange Money, MTN MoMo, Airtel Money et M-PESA par pays. Consultez le plafond de retrait Orange Sénégal actualisé en décembre 2026.';
 const OG_TITLE = 'Frais mobile money en Afrique : comparatif 2026';
 const OG_DESCRIPTION = 'Comparatif par pays fondé sur les grilles officielles Orange Money, MTN MoMo, Airtel Money et M-PESA.';
 const CANONICAL = 'https://afrotools.com/fr/blog/mobile-money-fees-africa-compared/';
@@ -100,7 +100,7 @@ function transform(source) {
   html = setMeta(html, 'property', 'og:description', OG_DESCRIPTION);
   html = setMeta(html, 'name', 'twitter:title', OG_TITLE);
   html = setMeta(html, 'name', 'twitter:description', OG_DESCRIPTION);
-  html = setMeta(html, 'property', 'article:modified_time', '2026-08-16');
+  html = setMeta(html, 'property', 'article:modified_time', '2026-12-04');
   html = setMeta(html, 'name', 'afrotools-source-owner', 'scripts/build-french-mobile-money-editorial.js');
   html = setMeta(html, 'name', 'content-language', 'fr');
   html = setMeta(html, 'name', 'afrotools-content-id', 'blog:fr:706924defe7edd');
@@ -127,7 +127,7 @@ function transform(source) {
       logo: { '@type': 'ImageObject', url: 'https://afrotools.com/assets/img/logo-mark.svg' }
     },
     datePublished: '2026-03-10',
-    dateModified: '2026-08-16',
+    dateModified: '2026-12-04',
     mainEntityOfPage: CANONICAL,
     image: 'https://afrotools.com/assets/img/tools/mobile-money-fees.webp'
   });
@@ -179,7 +179,7 @@ function transform(source) {
   html = replaceClassContent(html, 'article-meta-hero', `
     <span>Par l’équipe AfroTools</span>
     <span class="dot"></span>
-    <span>Mis à jour le 16 août 2026</span>
+    <span>Mis à jour le 4 décembre 2026</span>
     <span class="dot"></span>
     <span>9 min de lecture</span>
   `);
@@ -188,7 +188,7 @@ function transform(source) {
     <span class="dot"></span>
     <span>Publié le 10 mars 2026</span>
     <span class="dot"></span>
-    <span class="last-updated">Mis à jour le 16 août 2026</span>
+    <span class="last-updated">Mis à jour le 4 décembre 2026</span>
     <span class="dot"></span>
     <span>9 min de lecture</span>
   `);
