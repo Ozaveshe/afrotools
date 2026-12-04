@@ -6,10 +6,10 @@
 <link rel="icon" type="image/svg+xml" href="/assets/img/logo-mark.svg">
 <meta name="view-transition" content="same-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nigerian Pidgin Translator — English to Pidgin | AfroTools</title>
-<meta name="description" content="Browse 109 local Nigerian Pidgin phrasebook entries with regional and spelling cautions, local exports, and optional one-session cloud translation consent.">
+<title>Nigerian Pidgin Phrasebook &amp; Translator | AfroTools</title>
+<meta name="description" content="Look up 109 Nigerian Pidgin phrases without sending text. Practise with flashcards or opt in to cloud translation for longer text.">
 <meta name="keywords" content="Nigerian Pidgin translator, Naija language, English to Pidgin, Pidgin English, broken English Nigeria, West African Pidgin">
-<meta property="og:title" content="Nigerian Pidgin Phrasebook"><meta property="og:description" content="109 locally available Nigerian Pidgin phrasebook entries with regional-variation cautions and optional consented translation.">
+<meta property="og:title" content="Nigerian Pidgin Phrasebook &amp; Translator"><meta property="og:description" content="109 locally available Nigerian Pidgin phrasebook entries with regional-variation cautions and optional consented translation.">
 <meta property="og:image" content="https://afrotools.com/assets/img/tools/pidgin-translator.webp">
 <meta property="og:type" content="website"><meta property="og:url" content="https://afrotools.com/tools/pidgin-translator/">
 <link rel="stylesheet" href="/assets/css/tokens.min.css?v=aa9ca071">
@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:site_name" content="AfroTools">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nigerian Pidgin Translator">
+<meta name="twitter:title" content="Nigerian Pidgin Phrasebook &amp; Translator">
 <meta name="twitter:description" content="109 locally available Nigerian Pidgin phrasebook entries with regional-variation cautions.">
 <meta name="twitter:image" content="https://afrotools.com/assets/img/tools/pidgin-translator.webp">
 <script type="application/ld+json">
@@ -283,12 +283,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 <!-- TRANSLATE PANEL -->
 <div class="panel" id="panel-translate" role="tabpanel" aria-labelledby="tab-translate" hidden>
 <div class="card">
-<h2>Optional Cloud Translator</h2>
-<p>The phrasebook stays in this browser. This separate translator uses an external service only after you opt in.</p>
+<h2>Look up a phrase or translate text</h2>
+<p>Search 109 phrasebook entries in this browser, or opt in to send text to an external translation service.</p>
 <div id="pidginTranslationConsent"></div>
 <div class="translate-wrap">
 <div>
-<label class="lang-label" id="srcLabel" for="srcText">English text to send</label>
+<label class="lang-label" id="srcLabel" for="srcText">English text</label>
 <textarea id="srcText" placeholder="Type English text here..." maxlength="2000" autocomplete="off" spellcheck="true"></textarea>
 </div>
 <button type="button" class="swap-btn" onclick="swapLangs()" title="Swap languages" aria-label="Swap source and target languages">&#8646;</button>
@@ -298,6 +298,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 </div>
 </div>
 <div class="translate-actions">
+<button type="button" class="p-btn" id="localPhraseSearch" onclick="searchLocalPhrasebook()" title="Search the local phrasebook without sending text">Search local phrasebook</button>
 <button type="button" class="translate-btn" id="translateBtn" onclick="doTranslate()" disabled>Translate &#8594;</button>
 <button type="button" class="p-btn" onclick="copyText(document.getElementById('tgtOutput').textContent)" aria-label="Copy temporary translation" title="Copy translation" style="font-size:1.2rem;opacity:.7">&#128203;</button>
 <button type="button" class="p-btn" onclick="clearCloudTranslation()">Clear</button>
@@ -638,6 +639,14 @@ function swapLangs() {
   document.getElementById('tgtLabel').textContent = swapped ? 'English' : 'Nigerian Pidgin';
   document.getElementById('srcText').placeholder = swapped ? 'Type Pidgin text here...' : 'Type English text here...';
   document.getElementById('tgtOutput').textContent = 'Translation will appear here...';
+}
+
+function searchLocalPhrasebook() {
+  var text = document.getElementById('srcText').value.trim();
+  switchTab('phrasebook');
+  document.getElementById('search').value = text;
+  setPBCat('All');
+  document.getElementById('search').focus();
 }
 
 function doTranslate() {
