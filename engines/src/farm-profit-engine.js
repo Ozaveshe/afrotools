@@ -53,6 +53,10 @@
       priceMultiplier: 3.5
     }
   };
+  function enteredRate(value, fallback) {
+    var parsed = parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
   window.AfroTools.FarmProfitEngine = {
     calculate: function(r, a, o) {
       var t = a, i = o;
@@ -71,17 +75,23 @@
           message: "Crop not found"
         };
       }
-      var s = t.currencySymbol || "", l = parseFloat(r.farmSizeHa) || 1, c = parseFloat(r.yieldPerHa) || n.baseYieldPerHa || 1, p = c * l, u = parseFloat(r.marketPricePerTonne) || n.localMarketPrice || 0, d = u, m = r.sellingMethod || "local", f = null;
-      if ("export" === m && r.exportPricePerTonne) {
-        d = parseFloat(r.exportPricePerTonne);
+      var s = t.currencySymbol || "", l = parseFloat(r.farmSizeHa) || 1, c = enteredRate(r.yieldPerHa, n.baseYieldPerHa || 1), p = c * l, u = enteredRate(r.marketPricePerTonne, n.localMarketPrice || 0), d = u, m = r.sellingMethod || "local", f = null;
+      if ("export" === m) {
+        d = enteredRate(r.exportPricePerTonne, u);
       } else if ("process" === m) {
         var P = e[r.cropId];
         P && (d = u * P.priceMultiplier / P.conversionRate, f = P);
       }
+      if (c < 0 || d < 0 || u < 0) {
+        return { error: true, message: "Yield and selling prices must be zero or more." };
+      }
       var g = p * d, v = parseFloat(r.postHarvestLossPct) || 0, h = g * (v / 100), b = g - h, F = {};
       F.seeds = parseFloat(r.seedCost) || 0, F.fertilizer = parseFloat(r.fertilizerCost) || 0;
-      var M = parseFloat(r.herbicideCostPerHa) || (i.agrochemicals ? i.agrochemicals.herbicide_perHa : 0) || 0, H = parseFloat(r.pesticideCostPerHa) || (i.agrochemicals ? i.agrochemicals.pesticide_perHa : 0) || 0, y = parseFloat(r.fungicideCostPerHa) || (i.agrochemicals ? i.agrochemicals.fungicide_perHa : 0) || 0;
-      F.agrochemicals = (M + H + y) * l, r.laborMode;
+      var chemicalDefaults = i.agrochemicals || {};
+      var herbicide = enteredRate(r.herbicideCostPerHa, chemicalDefaults.herbicide_perHa || 0);
+      var pesticide = enteredRate(r.pesticideCostPerHa, chemicalDefaults.pesticide_perHa || 0);
+      var fungicide = enteredRate(r.fungicideCostPerHa, chemicalDefaults.fungicide_perHa || 0);
+      F.agrochemicals = (herbicide + pesticide + fungicide) * l, r.laborMode;
       var C = parseFloat(r.laborManDaysPerHa) || (i.labor ? i.labor.manDaysPerHa_simplified : 100) || 100, R = parseFloat(r.laborDailyWage) || (i.labor ? i.labor.dailyWageRate : 0) || 0, T = parseFloat(r.familyLaborPct) || 0, _ = i.labor && i.labor.familyLaborDiscount || .5, z = C * l, k = z * (1 - T / 100) * R, S = z * (T / 100) * R * _;
       F.labor = k + S, F.laborBreakdown = {
         hired: k,
@@ -91,11 +101,11 @@
       F.land = "communal" === w ? 0 : L * l;
       var B = r.mechanizationType || "none", D = parseFloat(r.tractorCostPerHa) || (i.mechanization ? i.mechanization.tractorPloughing_perHa : 0) || 0;
       F.mechanization = "tractor" === B ? D * l : "animal" === B ? .4 * D * l : 0, F.irrigation = parseFloat(r.irrigationCost) || 0;
-      var I = parseFloat(r.distanceToMarket) || 20, A = parseFloat(r.transportCostPerTonneKm) || (i.transport ? i.transport.farmToMarket_perTonne_perKm : 0) || 0, E = parseFloat(r.marketFeesPct) || (i.transport ? i.transport.marketFees_percentOfSale : 0) || 0, O = r.throughMiddleman ? parseFloat(r.middlemanCommissionPct) || 15 : 0;
+      var I = enteredRate(r.distanceToMarket, 20), A = enteredRate(r.transportCostPerTonneKm, i.transport && i.transport.farmToMarket_perTonne_perKm || 0), E = enteredRate(r.marketFeesPct, i.transport && i.transport.marketFees_percentOfSale || 0), O = r.throughMiddleman ? parseFloat(r.middlemanCommissionPct) || 15 : 0;
       F.transport = p * A * I, F.marketingFees = b * (E / 100), F.middleman = b * (O / 100);
-      var Y = parseFloat(r.storageMonths) || 0, G = parseFloat(r.storageCostPerTonneMonth) || i.storage && i.storage.perTonne_perMonth || 0;
+      var Y = parseFloat(r.storageMonths) || 0, G = enteredRate(r.storageCostPerTonneMonth, i.storage && i.storage.perTonne_perMonth || 0);
       F.storage = p * G * Y;
-      var x = parseFloat(r.loanAmount) || 0, K = parseFloat(r.loanInterestPct) || (i.finance ? i.finance.averageInterestRate_percent : 0) || 0;
+      var x = parseFloat(r.loanAmount) || 0, K = enteredRate(r.loanInterestPct, i.finance && i.finance.averageInterestRate_percent || 0);
       F.finance = x * (K / 100);
       var U = parseFloat(r.insurancePremiumPct) || 0;
       F.insurance = g * (U / 100);
