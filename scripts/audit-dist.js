@@ -23,6 +23,8 @@ const REQUIRED_PATHS = [
   'jamb/original-practice/index.html',
   'data/jamb/pools/original-practice.json',
   'data/jamb/pools/original-practice-index.json',
+  'assets/js/data/swahili-legal-property-routes.json',
+  'assets/js/data/swahili-legal-remaining-routes.json',
   'assets',
   'tools'
 ];
@@ -132,17 +134,42 @@ function resolveAssetPath(htmlRel, src) {
   return path.posix.normalize(path.posix.join(path.posix.dirname(htmlRel), cleanSrc));
 }
 
-function auditLocalScriptRefs(failures) {
-  for (const rel of walk(DIST)) {
+function runtimeJsonReferences(source) {
+  const matches = source.matchAll(/\bfetch\s*\(\s*(["'`])(\/(?:data\/registry|assets\/js\/data)\/[^"'`?&$\s#]+\.json)(?:[?#][^"'`$\s]*)?\1/g);
+  return [...new Set(Array.from(matches, (match) => match[2].slice(1)))];
+}
+
+function auditLocalScriptRefs(failures, files, distRoot = DIST) {
+  const checkedScripts = new Set();
+  const reported = new Set();
+  function auditRuntimeJson(source, owner) {
+    for (const asset of runtimeJsonReferences(source)) {
+      const key = `${owner}:${asset}`;
+      if (!fs.existsSync(path.join(distRoot, asset)) && !reported.has(key)) {
+        reported.add(key);
+        failures.push(`Missing runtime JSON referenced by ${owner}: ${asset}`);
+      }
+    }
+  }
+
+  for (const rel of files) {
     if (!rel.endsWith('.html')) continue;
-    const full = path.join(DIST, rel);
-    const html = fs.readFileSync(full, 'utf8');
-    const matches = html.matchAll(/<script\b[^>]*\bsrc=(["'])(.*?)\1/gi);
-    for (const match of matches) {
-      const assetRel = resolveAssetPath(rel, match[2]);
-      if (!assetRel) continue;
-      if (!fs.existsSync(path.join(DIST, assetRel))) {
-        failures.push(`Missing local script referenced by ${rel}: ${match[2]} -> ${assetRel}`);
+    const html = fs.readFileSync(path.join(distRoot, rel), 'utf8');
+    const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi);
+    for (const [, attributes, inline] of scripts) {
+      const src = attributes.match(/(?:^|\s)src\s*=\s*(["'])(.*?)\1/i);
+      if (!src) {
+        auditRuntimeJson(inline, rel);
+        continue;
+      }
+      const asset = resolveAssetPath(rel, src[2]);
+      if (!asset) continue;
+      const file = path.join(distRoot, asset);
+      if (!fs.existsSync(file)) {
+        failures.push(`Missing local script referenced by ${rel}: ${src[2]} -> ${asset}`);
+      } else if (!checkedScripts.has(asset)) {
+        checkedScripts.add(asset);
+        auditRuntimeJson(fs.readFileSync(file, 'utf8'), asset);
       }
     }
   }
@@ -162,7 +189,8 @@ function main() {
       if (exists(forbidden)) failures.push(`Forbidden deploy path present: ${forbidden}`);
     }
 
-    for (const rel of walk(DIST)) {
+    const files = walk(DIST);
+    for (const rel of files) {
       const hasHiddenSegment = rel.split('/').some((segment) => segment.startsWith('.'));
       if (hasHiddenSegment && !ALLOWED_HIDDEN_PATHS.has(rel)) {
         failures.push(`Hidden path present in dist: ${rel}`);
@@ -172,7 +200,7 @@ function main() {
       }
     }
 
-    auditLocalScriptRefs(failures);
+    auditLocalScriptRefs(failures, files);
     try { require('./audit-jamb-publication').audit(DIST); }
     catch (error) { failures.push('JAMB review publication: ' + error.message); }
   }
@@ -188,4 +216,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { isForbiddenFile };
+module.exports = { isForbiddenFile, auditLocalScriptRefs };
