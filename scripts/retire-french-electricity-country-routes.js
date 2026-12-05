@@ -38,6 +38,7 @@ ${ANALYTICS_BOOTSTRAP}
 <link rel="canonical" href="${canonical}">
 <link rel="stylesheet" href="/assets/css/tokens.min.css"><link rel="stylesheet" href="/assets/css/global.min.css"><link rel="stylesheet" href="/assets/css/design-system.min.css"><link rel="stylesheet" href="/assets/css/energy.css">
 <script src="/assets/js/components/navbar.min.js" defer></script><script src="/assets/js/components/footer.min.js" defer></script>
+<style>.en-main .en-btn{white-space:normal;max-width:100%;text-align:center}</style>
 </head>
 <body>
 <afro-navbar theme="dark" active="energy"></afro-navbar>
