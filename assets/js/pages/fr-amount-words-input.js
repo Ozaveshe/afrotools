@@ -5,8 +5,9 @@
     ? require('../engines/amount-words-input')
     : root.AfroTools.engines.amountWordsInput;
 
-  function parse(raw, maximumMajor) {
+  function parse(raw, maximumMajor, currency) {
     var input = String(raw == null ? '' : raw).trim();
+    if (currency === 'GHS') input = input.replace(/^GHS\s+/i, '');
     var invalid = 'Saisissez un montant positif ou nul, par exemple 1250.75 ou 1 250,75. Pour éviter toute ambiguïté, utilisez un point au-delà de deux décimales.';
     // Spaces must delimit complete thousands groups. A single comma followed
     // by three or more digits is ambiguous without such grouping.

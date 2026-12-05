@@ -16,3 +16,9 @@ for (const raw of ['', 'abc', '-1', '+1', '1e3', '1.2.3', '1,250', '1,005', '12 
   assert.ok(result.error, raw);
 }
 console.log('French amount-word grammar: 14 valid and 13 invalid fixtures passed.');
+
+assert.equal(input.parse("GHS 1 500.75", maximum, "GHS").canonical, "1500.75");
+assert.equal(input.parse("ghs\u202f1 500,75", maximum, "GHS").canonical, "1500.75");
+assert.equal(input.parse("GHS 1 500.75", maximum).valid, false);
+assert.equal(input.parse("NGN 1 500.75", maximum, "GHS").valid, false);
+assert.equal(input.parse("GHS 15 00.75", maximum, "GHS").valid, false);

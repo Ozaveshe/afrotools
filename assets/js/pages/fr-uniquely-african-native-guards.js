@@ -104,7 +104,7 @@
     },
     "amount-words-gh": {
       action: '#wordsForm button[type="submit"]',
-      fields: [{ selector: "#amount", amountWordsMaximum: "999999999999" }],
+      fields: [{ selector: "#amount", amountWordsMaximum: "999999999999", amountWordsCurrency: "GHS" }],
       clear: ["#wordsOutput", "#chequeOutput", "#invoiceOutput"],
       message: "Saisissez un montant numérique valide en cedis."
     },
@@ -179,7 +179,7 @@
     var raw = String(field.value || "").trim();
     if (rule.amountWordsMaximum) {
       var amountWords = window.AfroTools && window.AfroTools.frAmountWordsInput;
-      return amountWords && amountWords.parse(raw, rule.amountWordsMaximum).valid ? null : field;
+      return amountWords && amountWords.parse(raw, rule.amountWordsMaximum, rule.amountWordsCurrency).valid ? null : field;
     }
     if (rule.optional && raw === "") return null;
     if (rule.required && raw === "") return field;
