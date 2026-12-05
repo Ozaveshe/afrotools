@@ -429,12 +429,14 @@ function processFile(file, stats) {
   let blocks = parseJsonLd(html);
   const editorialPage = /<html\b[^>]*\bdata-editorial-page(?:\s|[=>])/i.test(html);
 
-  if ((editorialPage || hasType(blocks, "CollectionPage")) && hasType(blocks, "WebApplication")) {
+  const recipePage = /^tools\/afrokitchen\/recipes\/[^/]+\/index\.html$/.test(normalizeRel(file));
+
+  if ((editorialPage || recipePage || hasType(blocks, "CollectionPage")) && hasType(blocks, "WebApplication")) {
     html = removeStandaloneSchemaByType(html, "WebApplication", stats);
     blocks = parseJsonLd(html);
   }
 
-  if (!editorialPage && shouldAddWebApplication(blocks)) {
+  if (!editorialPage && !recipePage && shouldAddWebApplication(blocks)) {
     const schema = webApplicationSchema(file, html);
     if (schema) {
       html = injectSchema(html, schema);
