@@ -174,7 +174,7 @@
               <span class="slider-label">Salaire brut annuel</span>
               <span class="slider-val" id="sliderVal">3 000 000 FCFA</span>
             </div>
-            <input aria-label="SalarySlider" type="range" id="salarySlider" min="500000" max="20000000" step="100000" value="3000000" oninput="onSlider(this)">
+            <input aria-label="SalarySlider" type="range" id="salarySlider" min="500000" max="20000000" step="100000" value="3000000">
             <div class="slider-limits"><span>500 000 FCFA</span><span>20 000 000 FCFA</span></div>
           </div>
 
@@ -183,7 +183,7 @@
             <div class="f-label"><span class="f-label-text">Ou saisissez le montant annuel exact</span><span class="f-hint">Avant toute d&#233;duction</span></div>
             <div class="f-wrap">
               <span class="f-prefix">FCFA</span>
-              <input aria-label="GrossSalary" type="number" class="f-input" id="grossSalary" placeholder="3 000 000" min="0" step="100000" value="3000000" oninput="onInput(this)">
+              <input aria-label="GrossSalary" type="number" class="f-input" id="grossSalary" placeholder="3 000 000" min="0" step="100000" value="3000000">
             </div>
           </div>
           <!-- Quick Presets -->
@@ -584,6 +584,11 @@ function setPreset(v){var inp=document.getElementById("grossSalary");var sld=doc
 document.addEventListener("DOMContentLoaded",function(){
   var inp=document.getElementById("grossSalary");var sld=document.getElementById("salarySlider");var sv=document.getElementById("sliderVal");
   if(inp)inp.addEventListener("input",function(){if(sld)sld.value=this.value;if(sv)sv.textContent=parseFloat(this.value).toLocaleString("fr-FR")+" FCFA";calculate();});
+  if (inp) inp.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    calculate();
+  });
   if(sld)sld.addEventListener("input",function(){if(inp)inp.value=this.value;if(sv)sv.textContent=parseFloat(this.value).toLocaleString("fr-FR")+" FCFA";calculate();});
   document.querySelectorAll(".chart-tab-btn").forEach(function(btn){btn.addEventListener("click",function(){document.querySelectorAll(".chart-tab-btn").forEach(function(b){b.classList.remove("active");});this.classList.add("active");renderChart(this.dataset.chart);});});
   if(document.getElementById("annualToggle"))document.getElementById("annualToggle").addEventListener("change",function(){ANNUAL_MODE=this.checked;calculate();});
