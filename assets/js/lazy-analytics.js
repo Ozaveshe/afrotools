@@ -159,7 +159,8 @@
       || document.querySelector('script[src^="' + MANAGER_SRC + '"]')
     ) return;
     var script = document.createElement('script');
-    script.src = MANAGER_SRC;
+    // The dynamically inserted file is immutable-cached, just like HTML script assets.
+    script.src = MANAGER_SRC + '?v=19e22994';
     script.async = true;
     document.head.appendChild(script);
   }

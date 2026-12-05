@@ -3,11 +3,13 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("node:crypto");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const lazySource = fs.readFileSync(path.join(ROOT, "assets", "js", "lazy-analytics.js"), "utf8");
 const managerSource = fs.readFileSync(path.join(ROOT, "assets", "js", "components", "analytics-consent-v2.js"), "utf8");
+const managerVersion = crypto.createHash("md5").update(managerSource.replace(/\r\n?/g, "\n")).digest("hex").slice(0, 8);
 const authSource = fs.readFileSync(path.join(ROOT, "auth", "index.html"), "utf8");
 const dashboardSource = fs.readFileSync(path.join(ROOT, "dashboard", "index.html"), "utf8");
 
@@ -109,7 +111,7 @@ assert.ok(
   "fresh denied visitors load the Google tag for cookieless measurement"
 );
 assert.ok(
-  fresh.inserted.some((node) => node.src === "/assets/js/components/analytics-consent-v2.js"),
+  fresh.inserted.some((node) => node.src === "/assets/js/components/analytics-consent-v2.js?v=" + managerVersion),
   "the explicit accept/reject consent manager is loaded"
 );
 
