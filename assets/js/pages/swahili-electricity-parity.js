@@ -2,6 +2,8 @@
   "use strict";
 
   var exact = [
+  ["Electricity calculator loading. If it does not start, reload this page with JavaScript enabled.", "Kikokotoo cha umeme kinapakia. Kisipoanza, pakia upya ukurasa ukiwasha JavaScript."],
+  ["Enable JavaScript to calculate your electricity estimate locally.", "Washa JavaScript ili kukokotoa makadirio ya umeme kwenye kifaa chako."],
     // Native names, eligibility notes and tier labels from the maintained tariff records.
     ["Domestic standard — Code 10.1","Nyumbani kawaida — msimbo 10.1"],
     ["Average domestic rate. Receipt totals can still differ because of arrears, debt recovery, or vending adjustments not included in the published energy rate.","Tarifa ya wastani ya nyumbani. Jumla ya risiti inaweza kutofautiana kwa sababu ya malimbikizo, urejeshaji wa madeni au marekebisho wakati wa ununuzi ambayo hayajajumuishwa kwenye bei ya nishati iliyochapishwa."],
