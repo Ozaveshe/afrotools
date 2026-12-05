@@ -385,8 +385,9 @@
   <div class="modal">
     <div id="modalForm">
       <h3>📄 Download Your PAYE Summary</h3>
-      <p>Enter your email to get a detailed PDF — we'll notify you when Tanzania tax rates change.</p>
-      <form name="pdf-leads" data-netlify="true" netlify-honeypot="bot-field" id="leadForm" onsubmit="submitPdf(event)">
+      <p>Enter your email for Tanzania tax-rate updates. Your PDF is generated in this browser, and your salary is not included in the email signup.</p>
+      <form name="pdf-leads" data-netlify="true" netlify-honeypot="bot-field" id="leadForm" method="post" onsubmit="submitPdf(event)">
+        <fieldset id="pdfLeadFields" disabled style="border:0;margin:0;padding:0;min-width:0">
         <input type="hidden" name="form-name" value="pdf-leads">
       <p style="display:none"><input aria-label="Bot field" name="bot-field"></p>
         <input type="hidden" name="country"      value="Tanzania">
@@ -394,10 +395,10 @@
         <input type="hidden" name="tool"         value="paye">
         <input type="hidden" name="tool_id"      value="tz-paye">
         <input type="hidden" name="currency"     value="TZS">
-        <input type="hidden" name="gross_salary" id="hiddenGross" value="">
         <input aria-label="Your name (optional)" class="modal-input" type="text"  name="name"  id="pdfName"  placeholder="Your name (optional)" autocomplete="name">
         <input aria-label="Your email address" class="modal-input" type="email" name="email" id="pdfEmail" placeholder="Your email address" autocomplete="email" required>
         <button class="modal-submit" type="submit">Get My PDF →</button>
+        </fieldset>
       </form>
       <button type="button" class="modal-cancel" onclick="closePdfModal()">No thanks</button>
     </div>
@@ -809,7 +810,6 @@ function calcMonthlyPAYE(monthlyTaxableIncome) {
   document.getElementById('resContent').innerHTML       = renderRows(RESULT, PERIOD);
   document.getElementById('effRateDisplay').textContent = pct(effectiveRate);
   setTimeout(() => { document.getElementById('rateFill').style.width = Math.min(effectiveRate * 200, 100) + '%'; }, 80);
-  document.getElementById('hiddenGross').value = gross;
 
   const strip = document.getElementById('employerStrip');
   strip.innerHTML = `<strong>Total Employer Cost: ${fmt(RESULT.totalEmployerCostMonthly)}/month</strong><br>Gross + NSSF ${fmt(empSocial)}/mo + SDL ${fmt(sdl)}/mo + WCF ${fmt(wcf)}/mo.`;
@@ -979,16 +979,25 @@ async function downloadPdfSummary(){
   });
 }
 
-function openPdfModal()  { if(!RESULT) return; document.getElementById('pdfModal').classList.add('on'); document.getElementById('modalForm').style.display='block'; document.getElementById('modalSuccess').style.display='none'; }
-function closePdfModal() { document.getElementById('pdfModal').classList.remove('on'); }
+function openPdfModal() {
+  if (!RESULT) return;
+  document.getElementById('pdfLeadFields').disabled = false;
+  document.getElementById('pdfModal').classList.add('on');
+  document.getElementById('modalForm').style.display = 'block';
+  document.getElementById('modalSuccess').style.display = 'none';
+}
+function closePdfModal() {
+  document.getElementById('pdfLeadFields').disabled = true;
+  document.getElementById('pdfModal').classList.remove('on');
+}
 document.getElementById('pdfModal').addEventListener('click', e => { if(e.target===document.getElementById('pdfModal')) closePdfModal(); });
 
 async function submitPdf(e) {
   e.preventDefault();
   const email = document.getElementById('pdfEmail').value;
-  if (!email) return;
+  if (!RESULT || !email) return;
   try {
-    await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({'form-name':'pdf-leads',email,country:'Tanzania',country_code:'TZ',tool:'paye',tool_id:'tz-paye',currency:'TZS',gross_salary:RESULT.gross}).toString() });
+    await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams({'form-name':'pdf-leads',email,country:'Tanzania',country_code:'TZ',tool:'paye',tool_id:'tz-paye',currency:'TZS'}).toString() });
   } catch(e){}
   document.getElementById('modalForm').style.display  = 'none';
   document.getElementById('modalSuccess').style.display = 'block';
