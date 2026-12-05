@@ -16,7 +16,12 @@ const pages = [
     lang: 'ha',
     title: 'Yawan iri Najeriya',
     type: 'seed',
-    source: 'Bayanan amfanin gona, tazarar shuka da farashin iri daga tsarin noma na AfroTools.'
+    source: 'Bayanan amfanin gona, tazarar shuka da farashin iri daga tsarin noma na AfroTools.',
+    citation: {
+      url: 'https://biblio.iita.org/documents/U14ManHauserCassavaNothomDev.pdf-17f44bfa7d7f043e272fa389a4e9ef59.pdf#page=24',
+      label: 'Jagorar IITA kan noman rogo',
+      note: 'Ga noman rogo shi kadai, tazarar mita 1 da mita 1 tana bada yankan kara 10,000 a hekta. Nau’in rogo da hada amfanin gona na iya canza tazarar.'
+    }
   },
   {
     file: 'ha/kayan-aiki/ribar-gona/index.html',
@@ -149,6 +154,12 @@ function styleBlock() {
 </style>`;
 }
 
+function sourceItem(page, translation) {
+  const citation = page.citation;
+  const details = citation ? ` <a href="${esc(citation.url)}">${esc(citation.label)}</a>. ${esc(citation.note)}` : '';
+  return `<p class="agri-trust-item"><strong>${esc(translation.source)}</strong>${esc(page.source)}${details}</p>`;
+}
+
 function panel(page) {
   const t = copy[page.lang];
   return `<section class="agri-export-panel" data-localized-agriculture-batch="export" data-agri-page-type="${esc(page.type)}">
@@ -166,7 +177,7 @@ function panel(page) {
   <div class="agri-export-card" data-tool-verification-panel>
     <span class="agri-export-kicker">${esc(t.trustTitle)}</span>
     <div class="agri-trust-grid">
-      <p class="agri-trust-item"><strong>${esc(t.source)}</strong>${esc(page.source)}</p>
+      ${sourceItem(page, t)}
       <p class="agri-trust-item"><strong>${esc(t.freshness)}</strong>${esc(t.freshnessText)}</p>
       <p class="agri-trust-item"><strong>${esc(t.methodology)}</strong>${esc(t.methodologyText)}</p>
       <p class="agri-trust-item"><strong>${esc(t.limitations)}</strong>${esc(t.limitationsText)}</p>
@@ -267,9 +278,13 @@ function insertBeforeClosing(html, marker, block, file) {
   return html.slice(0, index) + block + '\n' + html.slice(index);
 }
 
+const target = process.argv[2];
+const selected = target ? pages.filter(page => page.file === target) : pages;
+if (target && !selected.length) throw new Error(`Unknown localized agriculture page: ${target}`);
+
 let changed = 0;
 
-for (const page of pages) {
+for (const page of selected) {
   const abs = path.join(ROOT, page.file);
   let html = fs.readFileSync(abs, 'utf8');
   const original = html;
@@ -280,6 +295,12 @@ for (const page of pages) {
 
   if (!html.includes('data-localized-agriculture-batch="export"')) {
     html = insertBeforeClosing(html, '<afro-footer>', panel(page) + '\n', page.file);
+  }
+
+  if (page.citation) {
+    const item = /<p class="agri-trust-item"><strong>[^<]*<\/strong>[\s\S]*?<\/p>/;
+    if (!item.test(html)) throw new Error(`Could not find trust source item in ${page.file}`);
+    html = html.replace(item, sourceItem(page, copy[page.lang]));
   }
 
   if (!html.includes('data-localized-agriculture-batch="export-js"')) {
