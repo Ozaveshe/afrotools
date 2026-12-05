@@ -22,7 +22,7 @@
 </head>
 <body class="top-level-page-ui-refresh">
 <a class="skip-link" href="#main">Tsallake zuwa babban abun ciki</a><afro-navbar active="telecom"></afro-navbar><section class="ha-hero"><div class="ha-wrap"><div class="ha-crumb"><a href="/ha/">Hausa</a> / <a href="/ha/sadarwa/">Sadarwa</a> / Tura kudi</div><h1>Kudin tura kudi ta waya</h1><p>Kiyasta caji kafin aika kudi ta OPay, M-Pesa, Airtel ko makamantansu. Wannan ba jadawalin hukuma ba ne; tabbatar da manhaja ko wakili kafin biya.</p><div class="ha-badges"><span class="ha-badge">Akwai da Hausa</span><span class="ha-badge">OPay</span><span class="ha-badge">M-Pesa</span></div></div></section>
-<main id="main" class="ha-main"><div class="ha-wrap ha-layout"><section><div class="ha-card"><div class="ha-card-head"><h2>Bayanan tura kudi</h2></div><div class="ha-card-body"><div class="ha-row"><div class="ha-field"><label for="amount">Adadin da za a aika</label><input id="amount" type="number" min="0" value="25000"></div><div class="ha-field"><label for="method">Hanyar biya</label><select id="method"><option value="1.5">Asusun waya zuwa asusun waya</option><option value="2">Wakili ko cire kudi</option><option value="1">Asusun banki</option></select></div></div><button class="ha-btn full" type="button" onclick="calcFee()">Kiyasta caji</button><div id="feeResult" class="ha-result"></div></div></div><section class="ha-copy"><h2>Ka tabbatar kafin aika kudi</h2><p>Kudin caji na iya sauyawa bisa kasa, mai bayar da sabis, matsayin asusu, wakili, karin haraji ko talla. Kafin ka aika kudi, duba caji a manhajar da kake amfani da ita.</p><p><a href="/tools/mobile-money-fees/">Shafin Turanci</a> yana da karin kwatanci ga kasashe da dama.</p></section></section><aside><div class="ha-note">Kada ka aika lambar sirri ko bayanan shiga ga kowa. Idan sakon biyan kudi ya yi kama da yaudara, tsaya ka tabbatar daga hanyar hukuma.</div></aside></div>
+<main id="main" class="ha-main"><div class="ha-wrap ha-layout"><section><div class="ha-card"><div class="ha-card-head"><h2>Bayanan tura kudi</h2></div><div class="ha-card-body"><div class="ha-row"><div class="ha-field"><label for="amount">Adadin da za a aika</label><input id="amount" type="number" min="0" value="25000"></div><div class="ha-field"><label for="method">Misalin hanyar biya</label><select id="method"><option value="1.5">Asusun waya zuwa asusun waya</option><option value="2">Wakili ko cire kudi</option><option value="1">Asusun banki</option></select></div></div><div class="ha-row"><div class="ha-field"><label for="providerFee">Cajin da manhaja ko wakili ya nuna (NGN)</label><input id="providerFee" type="number" min="0" step="0.01" aria-describedby="feeHint"><p id="feeHint">Bar filin a babu komai don amfani da misali. Shigar da 0 idan babu caji.</p></div><div class="ha-field"><label for="feeTreatment">Yadda ake biyan caji</label><select id="feeTreatment"><option value="added">A kara caji kan adadin</option><option value="deducted">A cire caji daga adadin</option></select></div></div><button class="ha-btn full" type="button" onclick="calcFee()">Kiyasta caji</button><div id="feeResult" class="ha-result" role="status"></div></div></div><section class="ha-copy"><h2>Ka tabbatar kafin aika kudi</h2><p>Kudin caji na iya sauyawa bisa kasa, mai bayar da sabis, matsayin asusu, wakili, karin haraji ko talla. Kafin ka aika kudi, duba caji a manhajar da kake amfani da ita.</p><p><a href="/tools/mobile-money-fees/">Shafin Turanci</a> yana da karin kwatanci ga kasashe da dama.</p></section></section><aside><div class="ha-note">Kada ka aika lambar sirri ko bayanan shiga ga kowa. Idan sakon biyan kudi ya yi kama da yaudara, tsaya ka tabbatar daga hanyar hukuma.</div></aside></div>
 <section data-tool-verification-panel style="max-width:1080px;margin:18px auto 0;padding:20px;border:1px solid #dfe7f1;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(15,23,42,.05);line-height:1.65">
   <!-- localized-quality-panel:start -->
   <p style="margin:0 0 6px;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0f766e">Takaitaccen tabbaci</p>
@@ -34,7 +34,7 @@
 </section>
 </main><afro-footer></afro-footer><script>
 function fmt(value) {
-  return 'NGN ' + Math.round(value).toLocaleString('en-NG');
+  return 'NGN ' + value.toLocaleString('en-NG', { maximumFractionDigits: 2 });
 }
 function calcFee() {
   var amountInput = document.getElementById('amount');
@@ -47,9 +47,21 @@ function calcFee() {
     return;
   }
   amountInput.removeAttribute('aria-invalid');
+  var providerFee = document.getElementById('providerFee');
+  var hasQuote = providerFee.value !== '';
   var rate = Number(document.getElementById('method').value);
-  var fee = Math.min(Math.max(amount * rate / 100, 25), 2500);
-  result.innerHTML = '<strong>' + fmt(fee) + '</strong><br>Kiyasin caji. Jimillar da za ka tanada: ' + fmt(amount + fee) + '.';
+  var fee = hasQuote ? providerFee.valueAsNumber : Math.min(Math.max(amount * rate / 100, 25), 2500);
+  var deducted = document.getElementById('feeTreatment').value === 'deducted';
+  if (!providerFee.validity.valid || !Number.isFinite(fee) || fee < 0 || (deducted && fee >= amount)) {
+    providerFee.setAttribute('aria-invalid', 'true');
+    result.textContent = 'Duba cajin. Idan za a cire caji daga adadin, cajin ya zama kasa da adadin.';
+    return;
+  }
+  providerFee.removeAttribute('aria-invalid');
+  var feeLabel = hasQuote ? 'Cajin da ka shigar' : 'Kiyasin caji daga misali';
+  result.innerHTML = '<strong>' + feeLabel + ': ' + fmt(fee) + '</strong><br>' +
+    'Jimillar da za ka tanada: ' + fmt(deducted ? amount : amount + fee) + '.<br>' +
+    'Adadin da mai karba zai samu: ' + fmt(deducted ? amount - fee : amount) + '.';
 }
 calcFee();
 </script>  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
