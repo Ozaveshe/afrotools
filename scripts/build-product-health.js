@@ -113,7 +113,7 @@ function buildSnapshot() {
     }),
     item({
       id: 'fx', name: 'FX', declaredStatus: meta.forex && meta.forex.status,
-      lastVerified: forex.timestamp, cadenceDays: 2,
+      lastVerified: forex.timestamp, cadenceDays: health.FX_FALLBACK_CADENCE_DAYS,
       coverageTotal: Object.keys(forex.rates || {}).length, coverageVerified: Object.keys(forex.rates || {}).length,
       coverage: Object.keys(forex.rates || {}).length + ' quoted currencies in the committed fallback.',
       sourceKind: 'committed_fallback'

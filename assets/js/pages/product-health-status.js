@@ -127,7 +127,21 @@
     return;
   }
   snapshot.platform = (snapshot.platform || []).map(function (row) { return Object.assign({}, row); });
-  snapshot.products = (snapshot.products || []).map(function (row) { return Object.assign({}, row); });
+  snapshot.products = (snapshot.products || []).map(function (row) {
+    var saved = Object.assign({}, row);
+    if (saved.id !== 'fx' || saved.source_kind !== 'committed_fallback') return saved;
+    var freshness = api.deriveStatus({
+      declaredStatus: saved.status,
+      lastVerified: saved.last_verified,
+      cadenceDays: api.FX_FALLBACK_CADENCE_DAYS
+    });
+    if (freshness === api.STATUS.STALE && api.normalizeStatus(saved.status) !== api.STATUS.STALE) {
+      saved.status = freshness;
+      saved.status_label = api.LABELS[freshness];
+      saved.reason = 'The saved FX snapshot is outside its freshness window. Live rates are checked separately.';
+    }
+    return saved;
+  });
 
   var platformTarget = document.getElementById('platformStatus');
   var productTarget = document.getElementById('productStatus');

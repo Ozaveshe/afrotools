@@ -109,6 +109,7 @@
   return Object.freeze({
     STATUS: STATUS,
     LABELS: LABELS,
+    FX_FALLBACK_CADENCE_DAYS: 2,
     ageDays: ageDays,
     deriveStatus: deriveStatus,
     isOperational: isOperational,
