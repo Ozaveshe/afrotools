@@ -197,6 +197,13 @@ function postProcess(app) {
     html,
     [...knownEnergyTransforms(), ...runtimeVisibleTransforms()]
   );
+  // The visible-language parser treats noscript content as raw text.
+  if (app.id === "electricity-tariff" || app.id === "prepaid-meter") {
+    html = html.replace(
+      /(<noscript>\s*<p>)Enable JavaScript to calculate your electricity estimate locally\.(<\/p>\s*<\/noscript>)/i,
+      "$1Activez JavaScript pour calculer votre estimation d’électricité localement.$2"
+    );
+  }
 
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${canonical}">`);
   if (app.standaloneLocalizedAlias) {
