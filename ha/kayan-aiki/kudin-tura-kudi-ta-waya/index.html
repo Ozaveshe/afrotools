@@ -32,6 +32,26 @@
   <p style="margin:.35rem 0;color:#475569"><strong>Bayani mai muhimmanci:</strong> Wannan kiyasi ne na shiri; kada a dauka a matsayin shawarar kudi, haraji, lafiya ko doka. Ka duba kwararre ko hukuma kafin yanke hukunci.</p>
   <!-- localized-quality-panel:end -->
 </section>
-</main><afro-footer></afro-footer><script>function fmt(n){return 'NGN '+Math.round(n||0).toLocaleString('en-NG')}function calcFee(){var a=Number(amount.value)||0,r=Number(method.value)||0;var fee=Math.min(Math.max(a*r/100,25),2500);feeResult.style.display='block';feeResult.innerHTML='<strong>'+fmt(fee)+'</strong><br>Kiyasin caji. Jimillar da za ka tanada: '+fmt(a+fee)+'.'}calcFee()</script>  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
+</main><afro-footer></afro-footer><script>
+function fmt(value) {
+  return 'NGN ' + Math.round(value).toLocaleString('en-NG');
+}
+function calcFee() {
+  var amountInput = document.getElementById('amount');
+  var amount = amountInput.valueAsNumber;
+  var result = document.getElementById('feeResult');
+  result.style.display = 'block';
+  if (!Number.isFinite(amount) || amount <= 0) {
+    amountInput.setAttribute('aria-invalid', 'true');
+    result.textContent = 'Shigar da adadin da ya fi sifili kafin a kiyasta caji.';
+    return;
+  }
+  amountInput.removeAttribute('aria-invalid');
+  var rate = Number(document.getElementById('method').value);
+  var fee = Math.min(Math.max(amount * rate / 100, 25), 2500);
+  result.innerHTML = '<strong>' + fmt(fee) + '</strong><br>Kiyasin caji. Jimillar da za ka tanada: ' + fmt(amount + fee) + '.';
+}
+calcFee();
+</script>  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
 <script src="/assets/js/lazy-analytics.js?v=e294f17c" defer></script>
 </body></html>
