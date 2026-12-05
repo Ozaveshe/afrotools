@@ -67,6 +67,7 @@ function renderFrenchFoutouPage(recipe, { escapeHtml, safeJson }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="afrotools-source-owner" content="scripts/lib/afrokitchen-foutou-fr.js">
   <title>${escapeHtml(locale.title)} | AfroKitchen</title>
   <meta name="description" content="${escapeHtml(locale.description)}">
   <link rel="canonical" href="${url}">
