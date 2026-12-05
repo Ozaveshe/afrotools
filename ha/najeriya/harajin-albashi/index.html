@@ -369,7 +369,7 @@
       Tsohon tsari &mdash; PITA
       <small>Shekarar haraji 2025 &middot; CRA na aiki</small>
     </button>
-    <button type="button" class="regime-tab" role="tab" aria-selected="false" id="tabNta" onclick="setRegime('nta',this)">
+    <button type="button" class="regime-tab" role="tab" aria-selected="false" tabindex="-1" id="tabNta" onclick="setRegime('nta',this)">
       Sabon tsari &mdash; NTA 2026
       <small>Ya fara Jan 1 2026 &middot; Saukin haya</small>
     </button>
@@ -399,9 +399,9 @@
             <form aria-label="Kalkuleta PAYE" onsubmit="calculate();return false;" novalidate>
 
             <!-- CALC MODE: Gross-to-Net / Net-to-Gross -->
-            <div class="mode-toggle" role="radiogroup" aria-label="Calculation mode">
+            <div class="mode-toggle" role="radiogroup" aria-label="Yadda ake lissafi">
               <button type="button" class="mode-btn on" role="radio" aria-checked="true" onclick="setCalcMode('gross',this)">Gross &rarr; albashin hannu</button>
-              <button type="button" class="mode-btn" role="radio" aria-checked="false" onclick="setCalcMode('net',this)">Albashin hannu &rarr; Gross</button>
+              <button type="button" class="mode-btn" role="radio" aria-checked="false" tabindex="-1" onclick="setCalcMode('net',this)">Albashin hannu &rarr; Gross</button>
             </div>
 
             <!-- QUICK PRESETS -->
@@ -1194,11 +1194,32 @@ function invalidateSavedScenarioResult() {
   if (chat) chat.classList.remove('on');
 }
 
+function enableChoiceKeys(selector, itemSelector, vertical) {
+  const group = document.querySelector(selector);
+  group.addEventListener('keydown', event => {
+    const options = Array.from(group.querySelectorAll(itemSelector));
+    const current = options.indexOf(event.target);
+    if (current < 0) return;
+    let next;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = options.length - 1;
+    else if (event.key === 'ArrowRight' || (vertical && event.key === 'ArrowDown')) next = (current + 1) % options.length;
+    else if (event.key === 'ArrowLeft' || (vertical && event.key === 'ArrowUp')) next = (current + options.length - 1) % options.length;
+    else return;
+    event.preventDefault();
+    options[next].click();
+    options[next].focus();
+  });
+}
+enableChoiceKeys('.regime-bar', '[role="tab"]', false);
+enableChoiceKeys('.mode-toggle[role="radiogroup"]', '[role="radio"]', true);
+
 function setCalcMode(mode, btn) {
   CALC_MODE = mode;
-  document.querySelectorAll('.mode-toggle')[0].querySelectorAll('.mode-btn').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+  document.querySelectorAll('.mode-toggle')[0].querySelectorAll('.mode-btn').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); b.tabIndex = -1; });
   btn.classList.add('on');
   btn.setAttribute('aria-checked', 'true');
+  btn.tabIndex = 0;
   const isNet = mode === 'net';
   document.getElementById('salaryLabel').textContent = isNet ? 'Albashin hannu da ake so (shekara)' : 'Albashin shekara kafin cire-cire';
   document.getElementById('sliderLabelText').textContent = isNet ? 'Albashin hannu na shekara da ake so' : 'Albashin shekara kafin cire-cire';
@@ -1227,9 +1248,10 @@ function setPreset(annual, btn) {
 // -€-€ REGIME SWITCH -€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€-€
 function setRegime(regime, btn) {
   REGIME = regime;
-  document.querySelectorAll('.regime-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.regime-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); t.tabIndex = -1; });
   btn.classList.add('active');
   btn.setAttribute('aria-selected', 'true');
+  btn.tabIndex = 0;
   const isNTA = regime === 'nta';
   document.getElementById('regNotice').classList.toggle('on', isNTA);
   document.getElementById('ntaPensionField').classList.toggle('on', isNTA);
