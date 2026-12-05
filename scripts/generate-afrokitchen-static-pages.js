@@ -3257,6 +3257,16 @@ function projectReviewedManifest(input, researchAudit) {
 }
 
 async function main() {
+  if (process.argv.includes('--refresh-french-foutou')) {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    const recipe = manifest.recipes.find(item => item.slug === 'foutou-sauce-graine-ci');
+    const projected = attributedRecipes.projectRecipeIngredientCorrections(recipe);
+    const { renderFrenchFoutouPage } = require('./lib/afrokitchen-foutou-fr');
+    const html = renderFrenchFoutouPage(projected, { escapeHtml, safeJson });
+    writeHtmlPage(path.join(ROOT, 'fr/tools/afrokitchen/recettes/foutou-sauce-graine-ci'), html);
+    return;
+  }
+
   if (process.argv.includes('--refresh-attributed-source-references')) {
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
     // Complete validation/planning precedes the first source write.
