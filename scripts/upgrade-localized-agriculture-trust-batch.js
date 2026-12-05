@@ -29,55 +29,6 @@ const pages = [
     title: 'Ribar gona Najeriya',
     type: 'profit',
     source: 'Bayanan FAOSTAT, ILO, WFP, APHLIS da bayanan noma na kasa a cikin AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/mavuno/tanzania/index.html',
-    lang: 'sw',
-    title: 'Mavuno Tanzania',
-    type: 'yield',
-    source: 'Data za FAOSTAT, CGIAR, takwimu za kitaifa na kilimo na Tanzania na ndani ya AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/mavuno/uganda/index.html',
-    lang: 'sw',
-    title: 'Mavuno Uganda',
-    type: 'yield',
-    source: 'Data za FAOSTAT, CGIAR na takwimu za kitaifa za Uganda zilizo katika AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/umwagiliaji/burundi/index.html',
-    lang: 'sw',
-    title: 'Umwagiliaji Burundi',
-    type: 'irrigation',
-    source: 'Mbinu ya FAO Penman-Monteith na data za hali ya hewa/mazao zilizohifadhiwa ndani ya AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/umwagiliaji/kenya/index.html',
-    lang: 'sw',
-    title: 'Umwagiliaji Kenya',
-    type: 'irrigation',
-    source: 'Mbinu ya FAO Penman-Monteith na data za hali ya hewa/mazao za Kenya zilizohifadhiwa ndani ya AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/umwagiliaji/rwanda/index.html',
-    lang: 'sw',
-    title: 'Umwagiliaji Rwanda',
-    type: 'irrigation',
-    source: 'Mbinu ya FAO Penman-Monteith na data za hali ya hewa/mazao za Rwanda zilizohifadhiwa ndani ya AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/umwagiliaji/tanzania/index.html',
-    lang: 'sw',
-    title: 'Umwagiliaji Tanzania',
-    type: 'irrigation',
-    source: 'Mbinu ya FAO Penman-Monteith na data za hali ya hewa/mazao za Tanzania zilizohifadhiwa ndani ya AfroTools.'
-  },
-  {
-    file: 'sw/kilimo/umwagiliaji/uganda/index.html',
-    lang: 'sw',
-    title: 'Umwagiliaji Uganda',
-    type: 'irrigation',
-    source: 'Mbinu ya FAO Penman-Monteith na data za hali ya hewa/mazao za Uganda zilizohifadhiwa ndani ya AfroTools.'
   }
 ];
 
@@ -102,27 +53,6 @@ const copy = {
     freshnessText: 'An tsara wannan a matsayin kiyasin 2026; farashin kasuwa, yanayi, kwari, kudi da dokokin gida na iya canzawa.',
     methodologyText: 'Injin lissafi yana hada shigar da mai amfani da bayanan gona da aka ajiye a AfroTools. Sakamako yana taimakawa wajen tsara aiki, ba wai shawarar hukuma ba.',
     limitationsText: 'Tabbatar da farashi, iri, taki, ruwa, kasar gona, yanayi da shawarar jamiin fadakar da manoma kafin kashe kudi mai yawa.'
-  },
-  sw: {
-    kicker: 'Hifadhi matokeo',
-    heading: 'Toa muhtasari wa shamba',
-    intro: 'Baada ya kukokotoa, nakili au pakua matokeo ili uyashiriki na afisa ugani, mshirika wa biashara au mnunuzi.',
-    copy: 'Nakili matokeo',
-    download: 'Pakua TXT',
-    statusReady: 'Tayari kutoa muhtasari.',
-    copied: 'Muhtasari umenakiliwa.',
-    downloaded: 'Muhtasari umepakuliwa.',
-    fallback: 'Matokeo hayajaonekana bado. Kokotoa kwanza au angalia taarifa ulizoingiza.',
-    privacyTitle: 'Faragha',
-    privacy: 'Taarifa unazoingiza zinachakatwa kwenye browser yako. Paneli hii haitumi bei, ukubwa wa shamba au gharama zako kwa seva ya AfroTools.',
-    trustTitle: 'Vyanzo na mipaka',
-    source: 'Chanzo',
-    freshness: 'Usasishaji wa data',
-    methodology: 'Mbinu ya kukokotoa',
-    limitations: 'Mipaka',
-    freshnessText: 'Hii ni makadirio ya kupanga mwaka 2026; bei za soko, hali ya hewa, wadudu, gharama na sheria za eneo zinaweza kubadilika.',
-    methodologyText: 'Injini ya kikokotoo huunganisha taarifa za mtumiaji na data za kilimo zilizohifadhiwa ndani ya AfroTools. Matokeo ni ya kupanga, si ushauri rasmi.',
-    limitationsText: 'Thibitisha bei, mbegu, mbolea, maji, udongo, hali ya hewa na ushauri wa afisa ugani kabla ya kutumia fedha nyingi.'
   }
 };
 
@@ -196,10 +126,10 @@ function scriptBlock(page) {
     fallback: t.fallback,
     copied: t.copied,
     downloaded: t.downloaded,
-    generatedLocally: page.lang === 'ha' ? 'An samar da wannan a cikin burauzarka.' : 'Muhtasari umetengenezwa ndani ya kivinjari chako.',
-    inputsLabel: page.lang === 'ha' ? 'Bayanan da aka shigar:' : 'Taarifa zilizoingizwa:',
-    resultsLabel: page.lang === 'ha' ? 'Sakamako:' : 'Matokeo:',
-    planningNote: page.lang === 'ha' ? "Wannan kiyasi ne don tsara aiki kawai. Tabbatar da farashin gida, yanayi, ƙasa, ruwa, sharuɗɗan mai saye da shawarar jami'in fadakar da manoma kafin kashe kuɗi." : "Haya ni makadirio ya kupanga tu. Thibitisha bei za eneo, hali ya hewa, udongo, maji, masharti ya mnunuzi na ushauri wa afisa ugani kabla ya kutumia fedha."
+    generatedLocally: 'An samar da wannan a cikin burauzarka.',
+    inputsLabel: 'Bayanan da aka shigar:',
+    resultsLabel: 'Sakamako:',
+    planningNote: "Wannan kiyasi ne don tsara aiki kawai. Tabbatar da farashin gida, yanayi, ƙasa, ruwa, sharuɗɗan mai saye da shawarar jami'in fadakar da manoma kafin kashe kuɗi."
   })};
   function text(selector){
     var node = document.querySelector(selector);
