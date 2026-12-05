@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const copy=require('./lib/morocco-paye-content');
 const verification=require('./lib/paye-verification-contract');
+const nativeNavigationStyle=require('./lib/native-navigation-style');
 const {normalizeReleaseOwnedHtml}=require('./lib/release-owned-html-normalizer');
 const {stableId}=require('./lib/content-integrity');
 function normalizePage(html){return normalizeReleaseOwnedHtml(String(html).replace(/(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/gi,(_,a,json,b)=>a+JSON.stringify(JSON.parse(json))+b),{relatedToolsOwner:{current:'ma-paye',category:'financial'}});}
@@ -10,7 +11,7 @@ const root=path.resolve(__dirname,'..');
 const routes={en:'/morocco/ma-paye',fr:'/fr/maroc/calculateur-salaire-net',sw:'/sw/morocco/kikokotoo-kodi-mshahara/'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function page(locale,route){const c=copy[locale],canonical=locale==='fr'?routes.fr:route;return `<!doctype html>
-<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="content-language" content="${locale}"><meta name="afrotools-source-owner" content="scripts/build-morocco-paye.js">
+<html lang="${locale}"><head><meta charset="utf-8">${locale==="fr"?nativeNavigationStyle:""}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="content-language" content="${locale}"><meta name="afrotools-source-owner" content="scripts/build-morocco-paye.js">
 <meta name="afrotools-content-id" content="${stableId(route)}"><title>${esc(c.title)}</title><meta name="description" content="${esc(c.description)}"><link rel="canonical" href="https://afrotools.com${canonical}">
 ${Object.entries(routes).map(([lang,url])=>`<link rel="alternate" hreflang="${lang}" href="https://afrotools.com${url}">`).join('\n')}<link rel="alternate" hreflang="x-default" href="https://afrotools.com${routes.en}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(c.title)}"><meta property="og:description" content="${esc(c.description)}"><meta property="og:url" content="https://afrotools.com${canonical}"><meta property="og:image" content="https://afrotools.com/assets/img/tools/ma-paye.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(c.title)}"><meta name="twitter:description" content="${esc(c.description)}"><meta name="twitter:image" content="https://afrotools.com/assets/img/tools/ma-paye.webp">
