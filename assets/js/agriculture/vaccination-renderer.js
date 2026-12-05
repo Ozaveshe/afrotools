@@ -6,6 +6,16 @@
   if (root) {
     root.AfroTools = root.AfroTools || {};
     root.AfroTools.VaccinationRenderer = renderer;
+    var results = root.document.getElementById('results');
+    if (results) {
+      ['animalType', 'herdSize', 'currentMonth', 'ageGroup', 'purpose'].forEach(function bindScheduleInput(id) {
+        var input = root.document.getElementById(id);
+        if (!input) return;
+        input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', function invalidateSchedule() {
+          results.classList.remove('on');
+        });
+      });
+    }
   }
 }(typeof window !== 'undefined' ? window : null, function vaccinationRendererFactory() {
   'use strict';
