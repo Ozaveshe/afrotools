@@ -116,7 +116,7 @@ function renderFrenchAgriculturePage(options) {
   };
 
   return `<!DOCTYPE html>
-<html lang="fr" data-theme="system">
+<html lang="fr" data-theme="system"${['/fr/agriculture/vaccination-schedule/', '/sw/zana/ratiba-ya-chanjo-za-mifugo/'].includes(row.french.route) ? ' data-afro-analytics-opt-in' : ''}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

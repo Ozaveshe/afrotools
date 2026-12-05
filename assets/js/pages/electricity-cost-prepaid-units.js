@@ -255,6 +255,10 @@
     var requested = new URLSearchParams(window.location.search).get('country');
     if (requested && COUNTRY_META[requested.toUpperCase()]) country.value = requested.toUpperCase();
     updateProviders();
+    var startupControls = document.getElementById('electricityStartupControls');
+    var startupMessage = document.getElementById('electricityStartup');
+    if (startupControls) startupControls.disabled = false;
+    if (startupMessage) startupMessage.hidden = true;
     window.AFROTOOLS_ELECTRICITY_READY = true;
   }).catch(function () {
     status.textContent = 'The tariff dataset could not be loaded. Automatic estimates are unavailable; try again later.';

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="fr">
+<html data-afro-analytics-opt-in data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="fr">
 <head>
 <script src="/assets/js/analytics-bootstrap.js?v=03318ee7" data-loader-version="e294f17c" async></script>
   <meta charset="utf-8">
@@ -110,6 +110,9 @@ window.addEventListener('load', function() {
           <h2 id="electricityCalculatorTitle">Calculer avec un tarif à jour</h2>
           <p class="electricity-intro">Les montants restent dans ce navigateur. Ne saisissez ni jeton, ni numéro de compteur, ni adresse, ni téléphone, ni référence de paiement.</p>
           <form id="electricityForm" novalidate>
+            <p id="electricityStartup" role="status">Calculateur d’électricité en cours de chargement. Si le calculateur ne démarre pas, rechargez la page avec JavaScript activé.</p>
+            <noscript><p>Activez JavaScript pour calculer votre estimation d’électricité localement.</p></noscript>
+            <fieldset id="electricityStartupControls" disabled style="border:0;margin:0;padding:0;min-inline-size:0">
             <fieldset class="electricity-mode"><legend class="sr-only">Sens du calcul</legend>
               <label><input type="radio" name="electricityMode" value="money_to_units" checked> Montant → unités prépayées</label>
               <label><input type="radio" name="electricityMode" value="units_to_bill"> Unités → facture</label>
@@ -165,6 +168,7 @@ window.addEventListener('load', function() {
             </div>
             <p id="electricityStatus" class="electricity-status" role="alert" aria-live="assertive"></p>
             <button class="electricity-button" type="submit">Calculer l’estimation d’électricité</button>
+            </fieldset>
           </form>
         </article>
         <aside class="electricity-panel electricity-result" id="electricityResult" aria-labelledby="electricityResultTitle" aria-live="polite" hidden>

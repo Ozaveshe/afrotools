@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="sw">
+<html data-afro-analytics-opt-in data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="sw">
 <head>
 <meta charset="utf-8">
 <meta name="afrotools-source-owner" content="scripts/build-sw-energy-remaining-parity.js">
@@ -70,6 +70,9 @@
           <h2 id="electricityCalculatorTitle">Kokotoa kwa tarifa ya sasa</h2>
           <p class="electricity-intro">Kiasi chako kinabaki kwenye kivinjari hiki. Usiweke tokeni, namba ya mita, anwani, simu au kumbukumbu ya malipo.</p>
           <form id="electricityForm" novalidate>
+            <p id="electricityStartup" role="status">Kikokotoo cha umeme kinapakia. Kisipoanza, pakia upya ukurasa ukiwasha JavaScript.</p>
+            <noscript><p>Washa JavaScript ili kukokotoa makadirio ya umeme kwenye kifaa chako.</p></noscript>
+            <fieldset id="electricityStartupControls" disabled style="border:0;margin:0;padding:0;min-inline-size:0">
             <fieldset class="electricity-mode"><legend class="sr-only">Mwelekeo wa hesabu</legend>
               <label><input type="radio" name="electricityMode" value="money_to_units" checked> Pesa → unit za kulipia kabla</label>
               <label><input type="radio" name="electricityMode" value="units_to_bill"> Unit → bili</label>
@@ -125,6 +128,7 @@
             </div>
             <p id="electricityStatus" class="electricity-status" role="alert" aria-live="assertive"></p>
             <button class="electricity-button" type="submit">Kokotoa makadirio ya umeme</button>
+            </fieldset>
           </form>
         </article>
         <aside class="electricity-panel electricity-result" id="electricityResult" aria-labelledby="electricityResultTitle" aria-live="polite" hidden>

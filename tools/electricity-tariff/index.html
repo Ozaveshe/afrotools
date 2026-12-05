@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="en">
+<html data-afro-analytics-opt-in data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="en">
 <head>
 <script src="/assets/js/analytics-bootstrap.js?v=03318ee7" data-loader-version="e294f17c" async></script>
   <meta charset="utf-8">
@@ -69,6 +69,9 @@
           <h2 id="electricityCalculatorTitle">Calculate with a current tariff</h2>
           <p class="electricity-intro">Amounts stay in this browser. Do not enter a token, meter number, address, phone number or payment reference.</p>
           <form id="electricityForm" novalidate>
+            <p id="electricityStartup" role="status">Electricity calculator loading. If it does not start, reload this page with JavaScript enabled.</p>
+            <noscript><p>Enable JavaScript to calculate your electricity estimate locally.</p></noscript>
+            <fieldset id="electricityStartupControls" disabled style="border:0;margin:0;padding:0;min-inline-size:0">
             <fieldset class="electricity-mode"><legend class="sr-only">Calculation direction</legend>
               <label><input type="radio" name="electricityMode" value="money_to_units" checked> Money → prepaid units</label>
               <label><input type="radio" name="electricityMode" value="units_to_bill"> Units → bill</label>
@@ -124,6 +127,7 @@
             </div>
             <p id="electricityStatus" class="electricity-status" role="alert" aria-live="assertive"></p>
             <button class="electricity-button" type="submit">Calculate electricity estimate</button>
+            </fieldset>
           </form>
         </article>
         <aside class="electricity-panel electricity-result" id="electricityResult" aria-labelledby="electricityResultTitle" aria-live="polite" hidden>
