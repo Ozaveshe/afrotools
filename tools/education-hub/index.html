@@ -449,7 +449,7 @@
             <span class="hub-card-label">Africa Exam Radar</span>
             <h2>Pick an exam and start prep</h2>
           </div>
-          <span class="hub-badge hub-badge-soft">Checked July 2026</span>
+          <span class="hub-badge hub-badge-soft">JAMB checked 3 Dec 2026</span>
         </div>
         <div class="hub-card-body">
           <p class="hub-section-note">Choose a source-backed exam window, then open the matching countdown, study plan, score tracker, timetable, and flashcard deck.</p>
@@ -463,6 +463,7 @@
             </div>
             <div class="hub-exam-launcher-output" id="examPrepOutput" aria-live="polite"></div>
           </div>
+          <p><a href="/jamb/#registration-checklist">Nigeria · 2027 UTME registration checklist</a> — centre registration runs 7 December 2026 to 17 January 2027.</p>
           <div class="hub-exam-grid">
             <article class="hub-exam-card hub-exam-card-hot">
               <span class="hub-fit">July 2026 reference</span>
@@ -808,6 +809,13 @@
   var storageKey = "afrotools.educationHub.examPrepRoute.v1";
   var routes = [
     {
+      id: "nigeria-jamb", name: "Nigeria JAMB UTME", country: "Nigeria",
+      window: "15–25 March 2027", status: "National examination window",
+      sourceLabel: "JAMB bulletin, page 20", sourceUrl: "https://www.jamb.gov.ng/uploads/bulletins/6cdf0c79-08b9-4468-a12a-ea11929e75ad.pdf#page=20",
+      note: "Use your exam slip for your individual sitting.",
+      tasks: ["Buy the ePIN by 15 January.", "Register at an accredited CBT centre by 17 January.", "For the optional mock, select it by 20 December 2026."]
+    },
+    {
       id: "zambia-gce",
       name: "Zambia ECZ GCE",
       country: "Zambia",
@@ -1113,7 +1121,7 @@
       option.textContent = route.name;
       select.appendChild(option);
     });
-    select.value = routes.some(function(route){ return route.id === savedId; }) ? savedId : "zambia-grade-12";
+    select.value = routes.some(function(route){ return route.id === savedId; }) ? savedId : "nigeria-jamb";
     select.addEventListener("change", render);
     var saveButton = byId("saveExamPrepBtn");
     var copyButton = byId("copyExamPrepBtn");
