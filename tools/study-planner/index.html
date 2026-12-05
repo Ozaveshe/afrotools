@@ -586,6 +586,7 @@ var PRESETS_DATA = {
 };
 
 var EXAM_META = {
+  jamb:{name:'Nigeria JAMB UTME 2027',targetDate:'2027-03-15',countdownKey:'nigeria-jamb',source:'https://www.jamb.gov.ng/News',note:'The UTME window runs 15–25 March 2027. Enter the date on your own exam slip when available.',checked:'3 December 2026',checklist:['Review the UTME registration checklist','Confirm your subject combination','Use your exam slip for your assigned date and time']},
   'nigeria-waec-neco':{name:'Nigeria WAEC or NECO study plan',targetDate:'',source:'',note:'Choose the exact WAEC or NECO examination series and enter each verified paper date. This subject list is editable and supplies no official exam date.',checklist:['Choose WAEC or NECO and the correct candidate category','Check the current authority timetable','Enter exact subject paper dates']},
   'nigeria-waec':{name:'Nigeria WAEC WASSCE study plan',targetDate:'',source:'https://www.waecnigeria.org/news',note:'Choose the correct WASSCE series and candidate category, then enter each paper date from the current WAEC Nigeria timetable.',checklist:['Choose school or private candidate series','Check WAEC Nigeria timetable','Enter exact subject paper dates']},
   'nigeria-neco':{name:'Nigeria NECO SSCE study plan',targetDate:'',source:'https://neco.gov.ng/',note:'Choose the correct internal or external SSCE series, then enter each paper date from the current NECO timetable.',checklist:['Choose internal or external SSCE','Check NECO timetable','Enter exact subject paper dates']},
@@ -722,7 +723,7 @@ function updateExamContext(key) {
     '<div class="sp-context-actions">' +
     (meta.source ? '<a href="' + esc(meta.source) + '" target="_blank" rel="noopener noreferrer">Official source</a>' :
       '<a href="https://www.waecnigeria.org/news" target="_blank" rel="noopener noreferrer">WAEC Nigeria</a><a href="https://neco.gov.ng/" target="_blank" rel="noopener noreferrer">NECO</a>') +
-    '<a href="/tools/exam-countdown/?exam=' + encodeURIComponent(key) + '">Countdown</a>' +
+    '<a href="/tools/exam-countdown/?exam=' + encodeURIComponent(meta.countdownKey || key) + '">Countdown</a>' +
     '<a href="/tools/exam-timetable/?exam=' + encodeURIComponent(key) + '">Exam timetable</a>' +
     '<a href="/tools/flashcard-maker/?exam=' + encodeURIComponent(key) + '">Flashcards</a>' +
     '<a href="/tools/grade-tracker/?exam=' + encodeURIComponent(key) + '">Score tracker</a>' +
@@ -916,7 +917,7 @@ function renderPlanSummary(subjects, totalWeeklyHours, daysLeft, capacityNote) {
   var checklist = meta && meta.checklist ? meta.checklist.slice(0, 3) : ['Confirm every paper date before printing', 'Use active recall after each session', 'Turn mistakes into flashcards'];
   var deadlineText = daysLeft !== '' ? (daysLeft + ' days to nearest dated paper') : 'Add paper dates to unlock countdown context';
   var links = activePresetKey && EXAM_META[activePresetKey] ?
-    '<div class="sp-context-actions"><a href="/tools/exam-countdown/?exam=' + encodeURIComponent(activePresetKey) + '">Open countdown</a><a href="/tools/exam-timetable/?exam=' + encodeURIComponent(activePresetKey) + '">Exam timetable</a><a href="/tools/flashcard-maker/?exam=' + encodeURIComponent(activePresetKey) + '">Flashcards</a><a href="/tools/grade-tracker/?exam=' + encodeURIComponent(activePresetKey) + '">Track scores</a><button type="button" onclick="copyStudyPlan()">Copy plan</button></div>' :
+    '<div class="sp-context-actions"><a href="/tools/exam-countdown/?exam=' + encodeURIComponent(meta.countdownKey || activePresetKey) + '">Open countdown</a><a href="/tools/exam-timetable/?exam=' + encodeURIComponent(activePresetKey) + '">Exam timetable</a><a href="/tools/flashcard-maker/?exam=' + encodeURIComponent(activePresetKey) + '">Flashcards</a><a href="/tools/grade-tracker/?exam=' + encodeURIComponent(activePresetKey) + '">Track scores</a><button type="button" onclick="copyStudyPlan()">Copy plan</button></div>' :
     '<div class="sp-context-actions"><button type="button" onclick="copyStudyPlan()">Copy plan</button></div>';
   var list = checklist.map(function(item) { return '<li>' + esc(item) + '</li>'; }).join('');
   document.getElementById('planSummary').innerHTML =
@@ -1108,10 +1109,12 @@ function clearSavedPlan() {
   }
 }
 
-function loadFromLocal() {
+function loadFromLocal(presetKey) {
   try {
     var saved = localStorage.getItem('sp_subjects');
     var prefs = localStorage.getItem('sp_prefs');
+    var p = prefs ? JSON.parse(prefs) : {};
+    if (presetKey && p.activePresetKey !== presetKey) return false;
     if (saved) {
       var subjects = JSON.parse(saved);
       if (subjects.length > 0) {
@@ -1120,7 +1123,6 @@ function loadFromLocal() {
         document.querySelectorAll('.sp-preset').forEach(function(p) { p.classList.remove('selected'); });
         subjects.forEach(function(s) { addSubject(s.name, s.diff, s.examDate || ''); });
         if (prefs) {
-          var p = JSON.parse(prefs);
           if (p.hoursPerDay) document.getElementById('hoursPerDay').value = p.hoursPerDay;
           if (p.daysPerWeek) document.getElementById('daysPerWeek').value = p.daysPerWeek;
           if (p.sessionLength) document.getElementById('sessionLength').value = p.sessionLength;
@@ -1288,8 +1290,10 @@ function initPresetFromQuery() {
   var params = new URLSearchParams(window.location.search);
   var key = presetKeyFromQuery(params.get('exam') || params.get('preset') || params.get('deck') || '');
   if (!key) return false;
-  var btn = document.querySelector('.sp-preset[data-key="' + key + '"]');
-  loadPreset(key, btn);
+  if (!loadFromLocal(key)) {
+    var btn = document.querySelector('.sp-preset[data-key="' + key + '"]');
+    loadPreset(key, btn);
+  }
   generate();
   return true;
 }
