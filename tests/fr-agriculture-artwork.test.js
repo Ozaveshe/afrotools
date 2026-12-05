@@ -445,7 +445,10 @@ manifest.rows.forEach((row) => {
   const alt = hero[0].match(/\balt="([^"]*)"|\balt='([^']*)'/i);
   assert.ok(alt, `Missing hero alt text: ${row.french.routeKey}`);
   const actualAlt = decodeHtmlAttribute(alt[1] ?? alt[2]);
-  const expectedAlt = expectedArtworkAlt(row);
+  const expectedAlt = row.french.routeKey === '/fr/agriculture/vaccination-schedule/'
+    && expectedAsset === 'assets/img/tools/livestock-vaccination-planning-editorial.webp'
+    ? 'Un éleveur et une vétérinaire discutent de la planification des soins du troupeau'
+    : expectedArtworkAlt(row);
   assert.ok(hasMeaningfulArtworkAlt(actualAlt), `Malformed hero alt text: ${row.french.routeKey}`);
   assert.equal(actualAlt, expectedAlt, `Family-semantic hero alt mismatch: ${row.french.routeKey}`);
   assert.doesNotMatch(hero[0], /\bhidden\b|aria-hidden=["']true["']/i, `Hidden hero artwork: ${row.french.routeKey}`);

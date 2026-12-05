@@ -67,6 +67,8 @@ const LEGACY_BUNDLE_ALIASES = {
     'core.aeb1b82d.min.js',
     // Preserve the published 0444626e core URL for pages retained during updates.
     'core.9a4ccbbc.min.js',
+    // Keep the previous production core URL available to cached pages.
+    'core.25fd2009.min.js',
   ],
   // Some generated and country-level salary/tax pages still reference these
   // historical tool-page bundle names. Keep them available until a full HTML

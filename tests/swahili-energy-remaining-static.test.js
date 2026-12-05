@@ -155,7 +155,23 @@ test("all 17 shared engines pass a valid oracle and reject an invalid oracle", (
       const record = data.records.find((row) => row.tariff_id === "ug-uedcl-domestic-standard-q4-2026");
       assert.equal(engine.calculateBill(record, 10).total, 13161.72);
       assert.equal(engine.calculateUnits(record, 10000).units, 6.5622);
-      assert.equal(engine.calculateBill(record, 0).ok, false);
+      const zeroUse = engine.calculateBill(record, 0);
+      assert.equal(zeroUse.ok, true);
+      assert.equal(zeroUse.units, 0);
+      assert.equal(zeroUse.energy_charge, 0);
+      assert.equal(zeroUse.fixed_charge, 3360);
+      assert.equal(zeroUse.taxes.length, 1);
+      assert.equal(zeroUse.taxes[0].amount, 604.8);
+      assert.equal(zeroUse.total, 3964.8);
+      assert.equal(zeroUse.effective_rate, null);
+      for (const invalidUnits of [-1, NaN, Infinity]) {
+        const invalid = engine.calculateBill(record, invalidUnits);
+        assert.equal(invalid.ok, false);
+        assert.match(invalid.error, /billing-period consumption/);
+      }
+      const zeroPurchase = engine.calculateUnits(record, 0);
+      assert.equal(zeroPurchase.ok, false);
+      assert.match(zeroPurchase.error, /purchase amount greater than zero/);
       continue;
     }
     const engine = context.AfroTools[app.global];

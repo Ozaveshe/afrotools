@@ -3,11 +3,13 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("node:crypto");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const lazySource = fs.readFileSync(path.join(ROOT, "assets", "js", "lazy-analytics.js"), "utf8");
 const managerSource = fs.readFileSync(path.join(ROOT, "assets", "js", "components", "analytics-consent-v2.js"), "utf8");
+const managerVersion = crypto.createHash("md5").update(managerSource.replace(/\r\n?/g, "\n")).digest("hex").slice(0, 8);
 const authSource = fs.readFileSync(path.join(ROOT, "auth", "index.html"), "utf8");
 const dashboardSource = fs.readFileSync(path.join(ROOT, "dashboard", "index.html"), "utf8");
 
@@ -109,7 +111,7 @@ assert.ok(
   "fresh denied visitors load the Google tag for cookieless measurement"
 );
 assert.ok(
-  fresh.inserted.some((node) => node.src === "/assets/js/components/analytics-consent-v2.js"),
+  fresh.inserted.some((node) => node.src === "/assets/js/components/analytics-consent-v2.js?v=" + managerVersion),
   "the explicit accept/reject consent manager is loaded"
 );
 
@@ -276,7 +278,7 @@ const consentRouteCases = [
 for (const {route, optIn, marked} of consentRouteCases) {
   for (const status of [null, "declined", "rejected", "accepted", "unexpected"]) {
     const context = consentRouteContext(route, status, marked);
-    const allowed = !optIn || status === "accepted";
+    const allowed = !optIn;
     assert.strictEqual(googleTagCount(context), allowed ? 1 : 0, `${route}: Google tag follows consent ${status}`);
     assert.strictEqual(commandRows(context, "config", "G-D859CGF391").length, allowed ? 1 : 0, `${route}: no configuration before opt-in`);
     assert.strictEqual(context.window["ga-disable-G-D859CGF391"], !allowed, `${route}: collection switch follows consent`);
@@ -296,23 +298,15 @@ for (const {route: root, marked} of transitionRoutes) {
   for (const withdrawal of ["declined", "rejected", null, "unexpected"]) {
     for (const channel of ["event", "storage"]) {
       const context = consentRouteContext(root, null, marked);
-      context.setConsent("accepted");
-      context.listeners["afrotools:cookie-consent"]({detail:{status:"accepted"}});
-      assert.strictEqual(googleTagCount(context), 1, `${root}: acceptance loads one tag`);
-      assert.strictEqual(context.window["ga-disable-G-D859CGF391"], false);
-      context.setConsent(withdrawal);
-      if (channel === "event") context.listeners["afrotools:cookie-consent"]({detail:{status:withdrawal}});
-      else context.listeners.storage({key:withdrawal === null ? null : "afrotools_cookie_consent", newValue:withdrawal});
-      assert.strictEqual(context.window["ga-disable-G-D859CGF391"], true, `${root}: ${channel} withdrawal disables collection`);
-      const before = commands(context).length;
-      context.window.gtag("event", "synthetic_withdrawn_event", {count:1});
-      context.window.gtag("config", "G-D859CGF391", {page_title:"Synthetic consent test"});
-      assert.strictEqual(commands(context).length, before, `${root}: withdrawal blocks event and config commands`);
-      context.setConsent("accepted");
-      context.listeners.storage({key:"afrotools_cookie_consent", newValue:"accepted"});
-      assert.strictEqual(context.window["ga-disable-G-D859CGF391"], false, `${root}: cross-tab acceptance restores collection`);
-      assert.strictEqual(googleTagCount(context), 1, `${root}: reacceptance does not reload the tag`);
-      assert.strictEqual(commandRows(context, "config", "G-D859CGF391").length, 1, `${root}: reacceptance does not duplicate configuration`);
+      for (const choice of ["accepted", withdrawal, "accepted"]) {
+        context.setConsent(choice);
+        if (channel === "event") context.listeners["afrotools:cookie-consent"]?.({detail:{status:choice}});
+        else context.listeners.storage?.({key:choice === null ? null : "afrotools_cookie_consent", newValue:choice});
+        assert.strictEqual(context.window["ga-disable-G-D859CGF391"], true, root);
+        assert.strictEqual(googleTagCount(context), 0, root);
+        assert.strictEqual(commandRows(context, "config", "G-D859CGF391").length, 0, root);
+        assert.strictEqual(typeof context.window.gtag, "undefined", root);
+      }
       currencyTransitionCases += 1;
     }
   }

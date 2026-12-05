@@ -318,6 +318,9 @@ function injectLinks(indexPath, links, sectionTitle) {
 
   // Remove existing injected block (idempotent)
   const markerStart = html.indexOf(SEO_NAV_MARKER);
+  const preserveVaccinationNavPosition =
+    indexPath === path.join(ROOT, 'fr/agriculture/vaccination-schedule/index.html') &&
+    markerStart !== -1 && html.lastIndexOf(SEO_NAV_MARKER) > markerStart;
   if (markerStart !== -1) {
     const markerEnd = html.lastIndexOf(SEO_NAV_MARKER);
     if (markerEnd !== -1) {
@@ -356,6 +359,13 @@ ${SEO_NAV_MARKER}`;
     const before = source.slice(0, index).replace(/\s*$/, '\n\n');
     const after = source.slice(index).replace(/^\s*/, '');
     return `${before}${block}\n${after}`;
+  }
+
+  // Preserve the existing location relative to the consent-aware body loader.
+  if (preserveVaccinationNavPosition) {
+    const next = html.slice(0, markerStart) + navBlock + html.slice(markerStart);
+    writeFileSyncWithRetry(indexPath, next, 'utf8');
+    return;
   }
 
   // Inject before <afro-footer> or before </body>

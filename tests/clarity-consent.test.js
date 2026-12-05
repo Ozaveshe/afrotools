@@ -33,9 +33,10 @@ function assertDirectiveAllows(name, sources) {
   });
 }
 
-function createSandbox(consentValue) {
+function createSandbox(consentValue, pathname = "/", protectedMarker = false) {
   const inserted = [];
   const listeners = {};
+  const timers = [];
   const firstScript = {
     parentNode: {
       insertBefore(node) {
@@ -45,6 +46,11 @@ function createSandbox(consentValue) {
   };
   const document = {
     readyState: "loading",
+    documentElement: {
+      hasAttribute(name) {
+        return protectedMarker && name === "data-afro-analytics-opt-in";
+      }
+    },
     head: {
       appendChild(node) {
         inserted.push(node);
@@ -62,6 +68,7 @@ function createSandbox(consentValue) {
   };
   const window = {
     AfroTools: {},
+    location: { pathname },
     localStorage: {
       getItem(key) {
         return key === "afrotools_cookie_consent" ? consentValue : null;
@@ -73,8 +80,9 @@ function createSandbox(consentValue) {
     setTimeout(handler) {
       return handler();
     },
-    setInterval() {
-      return 1;
+    setInterval(handler) {
+      timers.push(handler);
+      return timers.length;
     },
     clearInterval() {}
   };
@@ -83,14 +91,15 @@ function createSandbox(consentValue) {
     sandbox: { window, document, Date, console },
     inserted,
     listeners,
+    timers,
     setConsent(value) {
       consentValue = value;
     }
   };
 }
 
-function run(consentValue) {
-  const context = createSandbox(consentValue);
+function run(consentValue, pathname, protectedMarker) {
+  const context = createSandbox(consentValue, pathname, protectedMarker);
   vm.runInNewContext(claritySource, context.sandbox, { filename: "clarity.js" });
   return context;
 }
@@ -111,6 +120,39 @@ const accepted = run("accepted");
 assert.strictEqual(accepted.inserted.length, 0, "Accepted consent waits for page load before injecting");
 accepted.listeners.load();
 assert.strictEqual(accepted.inserted.length, 1, "Existing accepted consent injects Clarity on load");
+
+
+const protectedRoutes = [
+  ["/tools/electricity-tariff/", true],
+  ["/fr/agriculture/vaccination-schedule/index.html", true],
+  ["/tools/currency-converter", false],
+  ["/fr/tools/convertisseur-devises/index.html", false],
+  ["/sw/zana/kibadilishaji-sarafu/", false],
+  ["/ha/kayan-aiki/canja-kudi/", false],
+  ["/fr/crypto/remittance/", false],
+  ["/sw/zana/mwongozo-wa-etims-kra/index.html/", false],
+  ["/fr/tools/calculateur-dime/", false]
+];
+for (const [pathname, marked] of protectedRoutes) {
+  for (const consent of [null, "declined", "accepted"]) {
+    const page = run(consent, pathname, marked);
+    assert.strictEqual(page.inserted.length, 0, pathname);
+    page.setConsent("accepted");
+    page.listeners["afrotools:cookie-consent"]?.({ detail: { status: "accepted" } });
+    page.listeners.storage?.({ key: "afrotools_cookie_consent", newValue: "accepted" });
+    page.listeners.load?.();
+    page.timers.forEach((timer) => timer());
+    assert.strictEqual(page.sandbox.window.AfroTools.clarity, undefined, pathname);
+    assert.strictEqual(page.sandbox.window.clarity, undefined, pathname);
+    assert.deepStrictEqual(Object.keys(page.listeners), [], pathname);
+    assert.strictEqual(page.timers.length, 0, pathname);
+    assert.strictEqual(page.inserted.length, 0, pathname);
+  }
+}
+
+const nearbyOrdinaryPage = run("accepted", "/tools/currency-converter-extra/");
+nearbyOrdinaryPage.listeners.load();
+assert.strictEqual(nearbyOrdinaryPage.inserted.length, 1, "A similarly named ordinary page retains Clarity");
 
 assert.ok(bundleSource.includes("'assets/js/lib/clarity.js'"), "Core bundle includes the Clarity loader");
 assert.ok(!bundleSource.includes("'assets/js/components/cookie-consent.js'"), "Core bundle excludes the retired competing consent banner");
