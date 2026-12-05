@@ -5,7 +5,7 @@
   var CONSENT_KEY = 'afrotools_cookie_consent';
   var FRENCH_RELIGIOUS_TOOL_ROUTES = ["/fr/tools/calculateur-dime/","/fr/tools/calculateur-lobola/","/fr/tools/checklist-negociation-dot/","/fr/tools/liste-cadeaux-dot/","/fr/tools/generateur-proverbes-africains/","/fr/tools/calculateur-zakat/","/fr/tools/horaires-priere-qibla/","/fr/tools/calendrier-ramadan/","/fr/tools/heritage-islamique-faraid/","/fr/tools/budget-hajj-umrah/","/fr/tools/finance-islamique-profit/","/fr/tools/budget-mariage-africain/","/fr/tools/budget-ceremonie-nommage/","/fr/tools/planification-funerailles/","/fr/tools/generateur-prenom-africain/","/fr/tools/calendrier-traditionnel/","/fr/tools/calculateur-age-jour-nom/","/fr/tools/calendrier-festivals-culturels/","/fr/tools/cout-aso-ebi/","/fr/tools/cout-tenue-traditionnelle/","/fr/tools/conformite-halal/","/fr/tools/convertisseur-calendrier-islamique/"];
   var OPT_IN_ANALYTICS_PAGE = Boolean(document.documentElement && document.documentElement.hasAttribute("data-afro-analytics-opt-in")) || /^\/(?:(?:fr\/)?crypto\/remittance|sw\/zana\/ulinganisho-nukuu-za-kutuma-fedha|tools\/remittance-(?:compare|v2)|fr\/tools\/transfert-(?:argent|v2)|sw\/zana\/ulinganisho-uhamishaji-pesa(?:-kina)?)(?:\/index\.html)?\/?$/.test(window.location.pathname) || /^\/(?:tools\/currency-converter|fr\/tools\/convertisseur-devises|sw\/zana\/kibadilishaji-sarafu|ha\/kayan-aiki\/canja-kudi)(?:\/index\.html)?\/?$/.test(window.location.pathname) || /^\/sw\/zana\/(?:mwongozo-wa-etims-kra|mwongozo-wa-sars-efiling)(?:\/index\.html)?\/?$/.test(window.location.pathname) || FRENCH_RELIGIOUS_TOOL_ROUTES.indexOf(window.location.pathname.replace(/\/index\.html\/?$/, '/').replace(/\/?$/, '/')) !== -1;
-  window.__afroAnalyticsRequiresOptIn = OPT_IN_ANALYTICS_PAGE;
+  window.__afroAnalyticsExcluded = OPT_IN_ANALYTICS_PAGE;
   var MANAGER_SRC = '/assets/js/components/analytics-consent-v2.js';
 
   function readConsent() {
@@ -169,6 +169,11 @@
     // The marker can appear after the async head bootstrap, so inspect only
     // after parsing French pages. Ordinary pages keep their consent behavior.
     if (document.querySelector('script[src^="/assets/js/pages/creative/fr-creative-privacy-bootstrap.js"]')) return;
+    if (OPT_IN_ANALYTICS_PAGE) {
+      window['ga-disable-' + MEASUREMENT_ID] = true;
+      loadConsentManager();
+      return;
+    }
     if (window.__afroAnalyticsConfigured) return;
     var status = readConsent();
     if (!OPT_IN_ANALYTICS_PAGE || status === 'accepted') configureAnalytics(status);
