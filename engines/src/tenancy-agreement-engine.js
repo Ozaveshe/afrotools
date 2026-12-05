@@ -12,6 +12,56 @@
   function n(e) {
     return e ? e.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
   }
+  function congoResidentialDraft(form, locale) {
+    var fr = locale === "fr";
+    var rent = Number(form.rent), deposit = Number(form.deposit);
+    var term = /^([0-9]+) months$/.exec(form.duration || "");
+    var revision = form.rentReview === "" || form.rentReview == null ? null : Number(form.rentReview);
+    if (!["apartment", "house", "mixed"].includes(form.propType) || form.payFreq !== "month") {
+      return { error: fr ? "Choisissez un logement ou un usage mixte avec un loyer mensuel." : "Choose residential or mixed residential use with monthly rent." };
+    }
+    if (!Number.isFinite(rent) || rent <= 0 || !Number.isFinite(deposit) || deposit < rent || deposit > rent * 3) {
+      return { error: fr ? "Indiquez un loyer mensuel positif et un dépôt compris entre un et trois mois de loyer." : "Enter a positive monthly rent and a deposit of one to three months’ rent." };
+    }
+    if (!term || Number(term[1]) < 36 || (revision !== null && (!Number.isFinite(revision) || revision < 0 || revision > 2))) {
+      return { error: fr ? "Indiquez une durée d’au moins 36 mois et, si prévue, une hausse annuelle de 0 à 2 %." : "Use a term of at least 36 months and, if entered, an annual increase of 0–2%." };
+    }
+    function safe(value) {
+      return String(value == null ? "" : value).trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") || "________";
+    }
+    function money(amount) {
+      return new Intl.NumberFormat(fr ? "fr-CG" : "en", { maximumFractionDigits: 2 }).format(amount) + " XAF";
+    }
+    var title = fr ? "Projet de bail d’habitation" : "Residential lease draft";
+    var html = "<h1>" + title + "</h1><p>" + (fr ? "République du Congo · Loi n° 37-2012 du 12 décembre 2012. Brouillon à vérifier avant signature." : "Republic of the Congo · Law No. 37-2012 of 12 December 2012. Draft for review before signing.") + "</p>";
+    function row(label, value) { html += "<p><strong>" + label + " :</strong> " + safe(value) + "</p>"; }
+    row(fr ? "Bailleur" : "Landlord", form.llName);
+    row(fr ? "Adresse du bailleur" : "Landlord address", form.llAddr);
+    if (form.llPhone) row(fr ? "Téléphone du bailleur" : "Landlord telephone", form.llPhone);
+    if (form.agentName) row(fr ? "Mandataire" : "Agent", form.agentName);
+    row(fr ? "Locataire" : "Tenant", form.tenName);
+    row(fr ? "Adresse du locataire" : "Tenant address", form.tenAddr);
+    if (form.tenPhone) row(fr ? "Téléphone du locataire" : "Tenant telephone", form.tenPhone);
+    if (form.tenOccupation) row(fr ? "Profession du locataire" : "Tenant occupation", form.tenOccupation);
+    row(fr ? "Adresse du logement" : "Property address", form.propAddr);
+    row(fr ? "Destination des lieux" : "Use", form.propType === "mixed" ? (fr ? "Habitation principale et usage professionnel" : "Main residence and professional use") : (fr ? "Habitation principale" : "Main residence"));
+    row(fr ? "État du logement" : "Furnishing", form.furnished === "yes" ? (fr ? "Meublé" : "Furnished") : (fr ? "Non meublé" : "Unfurnished"));
+    if (form.bedrooms) row(fr ? "Nombre de chambres" : "Bedrooms", form.bedrooms);
+    row(fr ? "Date de début" : "Start date", form.startDate);
+    row(fr ? "Durée" : "Term", term[1] + (fr ? " mois" : " months"));
+    row(fr ? "Loyer mensuel" : "Monthly rent", money(rent));
+    row(fr ? "Dépôt à la remise des clés" : "Deposit at key handover", money(deposit));
+    if (revision !== null) row(fr ? "Hausse annuelle prévue" : "Proposed annual increase", revision + " %");
+    [["utilElec", "Électricité", "Electricity"], ["utilWater", "Eau", "Water"], ["utilWaste", "Déchets", "Waste"], ["utilInternet", "Internet", "Internet"]].forEach(function (entry) {
+      row(entry[fr ? 1 : 2], form[entry[0]] === "tenant" ? (fr ? "Locataire" : "Tenant") : (fr ? "Bailleur" : "Landlord"));
+    });
+    var optional = [["clSublet", "Sous-location", "Subletting"], ["clPets", "Animaux", "Pets"], ["clRenovation", "Travaux et accord préalable", "Alterations and prior consent"], ["clFirstRefusal", "Priorité d’achat", "First refusal"], ["clDiplomatic", "Résiliation anticipée", "Early termination"]];
+    var selected = optional.filter(function (entry) { return Boolean(form[entry[0]]); });
+    if (selected.length) row(fr ? "Clauses à discuter et rédiger" : "Clauses to discuss and draft", selected.map(function (entry) { return entry[fr ? 1 : 2]; }).join(", "));
+    html += "<p>" + (fr ? "Avant signature, renseignez la date convenue du paiement mensuel, vérifiez les conditions de révision et de préavis, et joignez un état des lieux. Faites vérifier les clauses selon votre situation." : "Before signing, record the agreed monthly payment date, check the revision and notice terms, and attach a condition report. Have the clauses checked for your situation.") + "</p>";
+    html += "<p>" + (fr ? "Signature du bailleur : __________ · Signature du locataire : __________" : "Landlord signature: __________ · Tenant signature: __________") + "</p>";
+    return { html: html };
+  }
   window.AfroTools.TenancyAgreementEngine = {
     getCountryData: function(t) {
       var n = (e || (e = window.AfroTools.tenancyData), e);
@@ -24,7 +74,8 @@
         tenancy: o
       } : null;
     },
-    generate: function(e, r) {
+    generate: function(e, r, locale) {
+      if (r === "CG") return congoResidentialDraft(e, locale);
       var o = this.getCountryData(r);
       if (!o) {
         return {
