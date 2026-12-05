@@ -3261,9 +3261,14 @@ async function main() {
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
     const recipe = manifest.recipes.find(item => item.slug === 'foutou-sauce-graine-ci');
     const projected = attributedRecipes.projectRecipeIngredientCorrections(recipe);
-    const { renderFrenchFoutouPage } = require('./lib/afrokitchen-foutou-fr');
+    const { FRENCH_FOUTOU_ROUTE, addFrenchFoutouLink, renderFrenchFoutouPage } = require('./lib/afrokitchen-foutou-fr');
     const html = renderFrenchFoutouPage(projected, { escapeHtml, safeJson });
-    writeHtmlPage(path.join(ROOT, 'fr/tools/afrokitchen/recettes/foutou-sauce-graine-ci'), html);
+    const linkTargets = [
+      [path.join(RECIPES_DIR, recipe.slug, 'index.html'), '<h1>Foutou Sauce Graine</h1>'],
+      [path.join(ROOT, 'fr/tools/afrocuisine/index.html'), '<nav class="ua-next" aria-label="Actions complémentaires">']
+    ].map(([file, anchor]) => [file, addFrenchFoutouLink(fs.readFileSync(file, 'utf8'), anchor)]);
+    writeHtmlPage(path.join(ROOT, FRENCH_FOUTOU_ROUTE), html);
+    for (const [file, content] of linkTargets) writeTextFileSync(file, content, 'utf8');
     return;
   }
 

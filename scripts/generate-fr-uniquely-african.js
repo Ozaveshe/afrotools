@@ -305,6 +305,7 @@ ${alternateLinksMarkup(row)}
       <article><h2>Limites</h2><p>${escapeHtml(presentation.limitations)}</p></article>
     </section>
     <section class="ua-privacy"><h2>Confidentialité locale</h2><p>Le calcul et les exports sont produits dans votre navigateur. Les champs saisis ne sont pas envoyés. Les éventuels chargements de données sont en lecture seule et leur état réseau est affiché. Aucun appel IA n’est lancé depuis cette page.</p></section>
+    ${row.english.id === "afrokitchen" ? require("./lib/afrokitchen-foutou-fr").FOUTOU_FRENCH_LINK : ""}
     <nav class="ua-next" aria-label="Actions complémentaires"><a href="/fr/ai/?tool=${encodeURIComponent(row.english.id)}&route=${encodeURIComponent(normalizeRoute(row.french.route))}">Préparer ce workflow dans AfroTools AI</a><a href="/fr/uniquely-african/">Voir les 34 outils typiquement africains</a></nav>
   </main>
   <afro-footer></afro-footer>

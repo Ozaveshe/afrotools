@@ -1,6 +1,7 @@
 "use strict";
 
 const copy = require("../../data/afrokitchen/foutou-fr.json");
+const FRENCH_FOUTOU_ROUTE = "/fr/tools/afrokitchen/recettes/foutou-sauce-graine-ci/";
 
 function validateFrenchFoutouRecipe(recipe) {
   if (!recipe?.is_published || !recipe?.is_verified || recipe.slug !== copy.sourceSlug) {
@@ -31,7 +32,7 @@ function validateFrenchFoutouRecipe(recipe) {
 // The recipe stays readable without JavaScript. Interactive controls can enhance the same ingredient list.
 function renderFrenchFoutouPage(recipe, { escapeHtml, safeJson }) {
   const locale = validateFrenchFoutouRecipe(recipe);
-  const url = "https://afrotools.com/fr/tools/afrokitchen/recettes/foutou-sauce-graine-ci/";
+  const url = "https://afrotools.com" + FRENCH_FOUTOU_ROUTE;
   const image = "/assets/img/kitchen/foutou-sauce-graine-ci.webp";
   const ingredients = locale.ingredients.map(row => [
     row.amount ? new Intl.NumberFormat("fr").format(row.amount) : "",
@@ -86,7 +87,7 @@ function renderFrenchFoutouPage(recipe, { escapeHtml, safeJson }) {
     <article data-foutou-recipe>
       <h1>${escapeHtml(locale.title)}</h1>
       <p>${escapeHtml(locale.description)}</p>
-      <img src="${image}" alt="Foutou et sauce graine" width="1200" height="800" style="max-width:100%;height:auto">
+      <img src="${image}" alt="Foutou et sauce graine" width="800" height="600" style="max-width:100%;height:auto">
       <p aria-live="polite"><span data-foutou-servings>${locale.servings}</span> portions · Préparation ${locale.prepMinutes} min · Temps total ${locale.totalMinutes} min</p>
       <div data-foutou-controls hidden>
         <button type="button" data-foutou-decrease aria-label="${escapeHtml(locale.controls.decreaseServings)}">−</button>
@@ -115,4 +116,12 @@ function renderFrenchFoutouPage(recipe, { escapeHtml, safeJson }) {
 `;
 }
 
-module.exports = { renderFrenchFoutouPage, validateFrenchFoutouRecipe };
+const FOUTOU_FRENCH_LINK = `<p data-foutou-french-link><a href="${FRENCH_FOUTOU_ROUTE}" lang="fr" hreflang="fr">Lire la recette du foutou et de la sauce graine</a></p>`;
+
+function addFrenchFoutouLink(html, before) {
+  if (html.includes(FOUTOU_FRENCH_LINK)) return html;
+  if (html.split(before).length !== 2) throw new Error("French Foutou link placement changed");
+  return html.replace(before, FOUTOU_FRENCH_LINK + "\n    " + before);
+}
+
+module.exports = { FRENCH_FOUTOU_ROUTE, FOUTOU_FRENCH_LINK, addFrenchFoutouLink, renderFrenchFoutouPage, validateFrenchFoutouRecipe };
