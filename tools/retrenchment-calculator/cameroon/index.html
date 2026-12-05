@@ -67,9 +67,40 @@ var E=window.AfroTools.HREngine;
 function fv(id){var el=document.getElementById(id);return el?parseFloat(el.value)||0:0;}
 var rules=(typeof EMPLOYER_COST_RULES!=='undefined')?EMPLOYER_COST_RULES[CC]:null;
 if(rules){var p=document.getElementById('currPrefix');if(p)p.textContent=rules.symbol||'';}
+
+var results=document.getElementById('results');
+['salary','yearsOfService','unusedLeave'].forEach(function(id){
+  var field=document.getElementById(id);
+  field.addEventListener('input',function(){
+    field.setCustomValidity('');
+    results.replaceChildren();
+    results.classList.remove('on');
+  });
+});
 document.getElementById("calcBtn").addEventListener("click",function(){
 
-var r=E.calculateRetrenchment(CC,fv('salary'),fv('yearsOfService'),fv('unusedLeave'));
+var salaryField=document.getElementById('salary');
+var serviceField=document.getElementById('yearsOfService');
+var leaveField=document.getElementById('unusedLeave');
+var salary=salaryField.valueAsNumber;
+var service=serviceField.valueAsNumber;
+var leave=leaveField.value==='' ? 0 : leaveField.valueAsNumber;
+if(!Number.isFinite(salary)||salary<=0){
+  salaryField.setCustomValidity('Enter a monthly salary greater than zero.');
+  salaryField.reportValidity();
+  return;
+}
+if(!Number.isFinite(service)||service<0){
+  serviceField.setCustomValidity('Enter zero or more years of service.');
+  serviceField.reportValidity();
+  return;
+}
+if(leaveField.validity.badInput||!Number.isFinite(leave)||leave<0){
+  leaveField.setCustomValidity('Enter zero or more unused leave days.');
+  leaveField.reportValidity();
+  return;
+}
+var r=E.calculateRetrenchment(CC,salary,service,leave);
 if(r.error){alert(r.error);return;}
 var h='<div class="hr-res-hero"><div class="hr-res-hero-label">Total Retrenchment Package</div>';
 h+='<div class="hr-res-hero-amount">'+r.formatted.total+'</div></div>';

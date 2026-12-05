@@ -4,7 +4,7 @@ Generate HR & Payroll tool hub + country pages for AfroTools.
 8 tools total: 6 x54-country + 2 x15-country.
 Run: python generate_hr_tools.py
 """
-import os, html
+import os, html, re, sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -219,6 +219,18 @@ def write_file(path, content):
         f.write(content)
 
 # ── Result display templates (JS) ──
+RETRENCHMENT_INPUT_SETUP = """
+var results=document.getElementById('results');
+['salary','yearsOfService','unusedLeave'].forEach(function(id){
+  var field=document.getElementById(id);
+  field.addEventListener('input',function(){
+    field.setCustomValidity('');
+    results.replaceChildren();
+    results.classList.remove('on');
+  });
+});
+"""
+
 RESULT_JS = {
     "employee-cost": """
 var r=E.calculateEmployeeCost(CC,fv('grossSalary'),{basicSalary:fv('basicSalary')||undefined,hasFivePlusEmployees:true});
@@ -267,7 +279,28 @@ if(r.maternityNotes)h+='<div class="hr-info"><strong>Note:</strong> '+r.maternit
 if(r.paternityNotes)h+='<div class="hr-warn">'+r.paternityNotes+'</div>';
 """,
     "retrenchment": """
-var r=E.calculateRetrenchment(CC,fv('salary'),fv('yearsOfService'),fv('unusedLeave'));
+var salaryField=document.getElementById('salary');
+var serviceField=document.getElementById('yearsOfService');
+var leaveField=document.getElementById('unusedLeave');
+var salary=salaryField.valueAsNumber;
+var service=serviceField.valueAsNumber;
+var leave=leaveField.value==='' ? 0 : leaveField.valueAsNumber;
+if(!Number.isFinite(salary)||salary<=0){
+  salaryField.setCustomValidity('Enter a monthly salary greater than zero.');
+  salaryField.reportValidity();
+  return;
+}
+if(!Number.isFinite(service)||service<0){
+  serviceField.setCustomValidity('Enter zero or more years of service.');
+  serviceField.reportValidity();
+  return;
+}
+if(leaveField.validity.badInput||!Number.isFinite(leave)||leave<0){
+  leaveField.setCustomValidity('Enter zero or more unused leave days.');
+  leaveField.reportValidity();
+  return;
+}
+var r=E.calculateRetrenchment(CC,salary,service,leave);
 if(r.error){alert(r.error);return;}
 var h='<div class="hr-res-hero"><div class="hr-res-hero-label">Total Retrenchment Package</div>';
 h+='<div class="hr-res-hero-amount">'+r.formatted.total+'</div></div>';
@@ -442,6 +475,7 @@ def gen_country_page(tool, code, cslug, cname, flag):
         script = STATIC_DISPLAY[tmpl].replace("__CC__", code)
     elif tmpl in RESULT_JS:
         js_body = RESULT_JS[tmpl]
+        setup = RETRENCHMENT_INPUT_SETUP if tmpl == "retrenchment" else ""
         script = f"""<script>
 !function(){{
 "use strict";
@@ -450,7 +484,7 @@ var E=window.AfroTools.HREngine;
 function fv(id){{var el=document.getElementById(id);return el?parseFloat(el.value)||0:0;}}
 var rules=(typeof EMPLOYER_COST_RULES!=='undefined')?EMPLOYER_COST_RULES[CC]:null;
 if(rules){{var p=document.getElementById('currPrefix');if(p)p.textContent=rules.symbol||'';}}
-document.getElementById("calcBtn").addEventListener("click",function(){{
+{setup}document.getElementById("calcBtn").addEventListener("click",function(){{
 {js_body}
 document.getElementById('results').innerHTML=h;
 document.getElementById('results').classList.add('on');
@@ -505,6 +539,32 @@ document.getElementById('results').classList.add('on');
 </html>"""
 
 
+def refresh_retrenchment_controllers():
+    """Refresh only the inline controller in existing retrenchment pages."""
+    tool = next(tool for tool in TOOLS if tool["slug"] == "retrenchment-calculator")
+    pattern = re.compile(
+        r'<script>\s*!function\(\)\{(?:(?!</script>).)*?'
+        r'E\.calculateRetrenchment\((?:(?!</script>).)*?</script>',
+        re.DOTALL,
+    )
+    updates = []
+    for code, slug, name, flag in COUNTRIES_54:
+        path = os.path.join(BASE, "tools", tool["slug"], slug, "index.html")
+        with open(path, encoding="utf-8", newline="") as file:
+            original = file.read()
+        generated = gen_country_page(tool, code, slug, name, flag)
+        fragments = pattern.findall(generated)
+        if len(fragments) != 1 or len(pattern.findall(original)) != 1:
+            raise ValueError(f"Expected one retrenchment controller in {path}")
+        updated = pattern.sub(lambda _: fragments[0], original)
+        if updated != original:
+            updates.append((path, updated))
+    for path, content in updates:
+        with open(path, "w", encoding="utf-8", newline="") as file:
+            file.write(content)
+    print(f"Refreshed {len(updates)} retrenchment controllers.")
+
+
 def main():
     total = 0
     for tool in TOOLS:
@@ -532,4 +592,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--retrenchment-inputs-only"]:
+        refresh_retrenchment_controllers()
+    else:
+        main()
