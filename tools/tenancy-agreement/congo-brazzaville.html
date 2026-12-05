@@ -65,7 +65,15 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;color:#1e293b
 .seo-section{max-width:800px;margin:2rem auto;padding:0 1.5rem}
 .seo-section h2{font-size:1.3rem;font-weight:800;color:#1e3a5f;margin-bottom:1rem}
 .seo-section p{color:#475569;margin-bottom:1rem;font-size:.95rem}
-@media print{.hero,.card,.actions,.seo-section,afro-navbar,afro-footer,.info-cards{display:none!important}.agreement-preview{border:none;padding:1cm;font-size:12pt}}
+@page{margin:14mm}
+@media print{
+  .hero,.card,.actions,.seo-section,.skip-link,#generateBtn,#draftStatus,#afro-cookie-consent,afro-navbar,afro-footer,afro-site-assistant,.info-cards{display:none!important}
+  body{background:#fff}
+  #main-content{margin:0;padding:0}
+  .agreement-preview{border:none;padding:0;font:10pt/1.4 system-ui,sans-serif;color:#111}
+  .agreement-preview h1{margin:0 0 .5rem;font-size:15pt}
+  .agreement-preview p{margin:.22rem 0;break-inside:avoid;color:#111}
+}
 </style>
 <meta name="twitter:image" content="https://afrotools.com/assets/img/og-default.png">
 <link rel="canonical" href="https://afrotools.com/tools/tenancy-agreement/congo-brazzaville">
@@ -159,6 +167,16 @@ var CC='CG';
 var E=window.AfroTools.TenancyAgreementEngine;
 if(!E)return;
 
+var output = document.getElementById('output');
+var draft = document.getElementById('agreementContent');
+var status = document.getElementById('draftStatus');
+function clearDraft() {
+  output.style.display = 'none';
+  draft.textContent = '';
+  status.textContent = '';
+}
+document.getElementById('main-content').addEventListener('input', clearDraft);
+
 document.getElementById('generateBtn').addEventListener('click',function(){
   var form={};
   ['propAddr','propType','bedrooms','furnished','llName','llAddr','llPhone','agentName','tenName','tenAddr','tenPhone','tenOccupation','rent','payFreq','deposit','startDate','duration','rentReview','utilElec','utilWater','utilWaste','utilInternet'].forEach(function(id){
@@ -168,22 +186,20 @@ document.getElementById('generateBtn').addEventListener('click',function(){
     var el=document.getElementById(id);form[id]=el?el.checked:false;
   });
   var result=E.generate(form,CC,"en");
-  var status = document.getElementById('draftStatus');
   if (result.error) {
-    document.getElementById('output').style.display = 'none';
-    document.getElementById('agreementContent').textContent = '';
+    clearDraft();
     status.textContent = result.error;
     return;
   }
   status.textContent = '';
-  document.getElementById('agreementContent').innerHTML=result.html;
-  document.getElementById('output').style.display='block';
-  document.getElementById('output').scrollIntoView({behavior:'smooth',block:'start'});
+  draft.innerHTML = result.html;
+  output.style.display = 'block';
+  output.scrollIntoView({behavior:'smooth',block:'start'});
 });
 
 document.getElementById('downloadBtn').addEventListener('click',function(){
-  var el=document.getElementById('agreementContent');if(!el)return;
-  var text=el.innerText||el.textContent;
+  if (!draft.textContent.trim()) return;
+  var text=draft.innerText||draft.textContent;
   var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='tenancy-agreement-congo-brazzaville.txt';a.click();
