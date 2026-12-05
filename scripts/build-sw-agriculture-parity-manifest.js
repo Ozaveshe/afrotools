@@ -173,6 +173,37 @@ function buildManifest() {
   };
 }
 
+function reconcileVaccinationArtwork({ check }) {
+  const id = 'vaccination-schedule';
+  const current = fs.readFileSync(OUTPUT, 'utf8');
+  const swahili = JSON.parse(current);
+  const french = JSON.parse(fs.readFileSync(FRENCH_MANIFEST, 'utf8'));
+  const swRows = swahili.rows.filter(row => row.english.id === id);
+  const frRows = french.rows.filter(row => row.english.id === id);
+  if (swRows.length !== 1 || frRows.length !== 1) {
+    throw new Error('Expected one canonical vaccination artwork row in each manifest.');
+  }
+  const [row] = swRows;
+  const artwork = frRows[0].artwork;
+  if (!artwork || artwork.state !== 'present' ||
+      typeof artwork.file !== 'string' || !artwork.file.startsWith('assets/img/') ||
+      path.posix.normalize(artwork.file) !== artwork.file ||
+      !fs.existsSync(path.join(ROOT, artwork.file))) {
+    throw new Error('The canonical French vaccination artwork is missing or unqualified.');
+  }
+  const newline = current.includes('\r\n') ? '\r\n' : '\n';
+  const serializeRow = value => JSON.stringify(value, null, 2)
+    .split('\n').map(line => '    ' + line).join(newline);
+  const before = serializeRow(row);
+  const after = serializeRow({ ...row, artwork });
+  if (current.indexOf(before) === -1 || current.indexOf(before) !== current.lastIndexOf(before)) {
+    throw new Error('Could not identify the unique canonical Swahili vaccination row.');
+  }
+  if (check && before !== after) throw new Error('Swahili vaccination artwork metadata is stale.');
+  if (!check && before !== after) fs.writeFileSync(OUTPUT, current.replace(before, () => after), 'utf8');
+  return { mode: check ? 'check' : 'write', artwork: artwork.file, changed: before !== after };
+}
+
 function run({ check = false } = {}) {
   const manifest = buildManifest();
   const content = `${JSON.stringify(manifest, null, 2)}\n`;
@@ -189,7 +220,12 @@ function run({ check = false } = {}) {
 
 if (require.main === module) {
   try {
-    run({ check: process.argv.includes('--check') });
+    const check = process.argv.includes('--check');
+    if (process.argv.includes('--vaccination-artwork-only')) {
+      console.log(JSON.stringify(reconcileVaccinationArtwork({ check })));
+    } else {
+      run({ check });
+    }
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
@@ -202,5 +238,6 @@ module.exports = {
   buildManifest,
   normalizeRoute,
   routeToFile,
+  reconcileVaccinationArtwork,
   run
 };

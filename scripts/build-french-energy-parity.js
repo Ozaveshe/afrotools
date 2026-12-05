@@ -20,7 +20,8 @@ const ROOT = path.resolve(__dirname, "..");
 const CHECK = process.argv.includes("--check");
 const SITE = "https://afrotools.com";
 const FRENCH_COPY_REPLACEMENTS = new Map([
-  ["Ethiopia (custom rate)", "Éthiopie (tarif saisi)"],
+  ["Ethiopia: EEU residential prepaid and postpaid monthly bills and budgets, with October 2026 whole-month rates.", "Éthiopie : factures et budgets mensuels des ménages chez EEU, avec compteurs prépayés ou postpayés et tarif du palier atteint en octobre 2026."],
+  ["Ethiopia (EEU)", "Éthiopie (EEU)"],
   ["Nigeria, Ghana, Kenya, South Africa, Zambia, Côte d'Ivoire and Senegal are not auto-calculated until exact current provider/class schedules are parsed and reviewed. A regulator homepage or national benchmark is not enough.", "Le Nigeria, le Ghana, le Kenya, l’Afrique du Sud, la Zambie, la Côte d’Ivoire et le Sénégal ne sont pas calculés automatiquement tant que les grilles exactes et actuelles par fournisseur et catégorie ne sont pas analysées et vérifiées. La page d’accueil d’un régulateur ou une moyenne nationale ne suffit pas."],
   ["Actual bills and token receipts may include taxes, levies, fixed charges, minimum charges, arrears, debt recovery, meter corrections or time-of-use pricing. Enter receipt deductions where known and verify the result before paying or disputing a charge.", "Les factures et reçus de recharge réels peuvent inclure taxes, prélèvements, frais fixes, minimums, arriérés, recouvrement de dette, corrections de compteur ou tarification horaire. Saisissez les déductions connues et vérifiez le résultat avant de payer ou de contester un montant."],
   ["Automatic estimates need an exact official provider-and-class schedule plus a passing validity and freshness check. Use a current local rate when that evidence is missing.", "Les estimations automatiques exigent une grille officielle exacte par fournisseur et catégorie, ainsi qu’un contrôle réussi de validité et de fraîcheur. Utilisez un tarif local à jour lorsque ces preuves manquent."],
@@ -79,6 +80,8 @@ const FRENCH_COPY_REPLACEMENTS = new Map([
   ["Payback is the first month where cumulative solar cost is less than or equal to cumulative generator cost.", "Le délai de retour correspond au premier mois où le coût solaire cumulé devient inférieur ou égal au coût cumulé du groupe électrogène."],
   ["Use this source checklist before committing money. The tool is based on user-entered assumptions, not a live official price feed.", "Consultez cette liste de sources avant d’engager des fonds. L’outil repose sur vos hypothèses, pas sur un flux officiel de prix en direct."],
   ["This is an estimate only for planning. It does not replace a licensed electrical design, installer site survey, generator manual, lender quote, insurance review, or official utility guidance.", "Cette estimation sert uniquement à la planification. Elle ne remplace pas une étude électrique agréée, une visite de site, le manuel du groupe, une offre de financement, une analyse d’assurance ou les consignes officielles du fournisseur d’énergie."],
+  ["Electricity calculator loading. If it does not start, reload this page with JavaScript enabled.", "Calculateur d’électricité en cours de chargement. Si le calculateur ne démarre pas, rechargez la page avec JavaScript activé."],
+  ["Enable JavaScript to calculate your electricity estimate locally.", "Activez JavaScript pour calculer votre estimation d’électricité localement."],
   ["Use these tools to size loads, check fuel burn, and turn the estimate into a budget or vendor brief.", "Utilisez ces outils pour dimensionner les charges, vérifier la consommation de carburant et transformer l’estimation en budget ou en fiche fournisseur."],
   ["Free Electricity Tariff Calculator for all 54 African countries. Select your country to calculate with local rates and data. Covering all 54 African nations with local rates and data.", "Calculateur gratuit de tarifs d’électricité pour les 54 pays africains. Sélectionnez votre pays pour utiliser les tarifs et données locales."],
   ["Start with a bundled country and account-class tariff, then replace it with the rate on your latest bill or token receipt. The estimate stays in your browser and shows each charge separately.", "Commencez avec le tarif pays et la catégorie de compte intégrés, puis remplacez-le par le taux de votre dernière facture ou de votre reçu de jeton. L’estimation reste dans le navigateur et détaille chaque charge."],
@@ -197,6 +200,13 @@ function postProcess(app) {
     html,
     [...knownEnergyTransforms(), ...runtimeVisibleTransforms()]
   );
+  // The visible-language parser treats noscript content as raw text.
+  if (app.id === "electricity-tariff" || app.id === "prepaid-meter") {
+    html = html.replace(
+      /(<noscript>\s*<p>)Enable JavaScript to calculate your electricity estimate locally\.(<\/p>\s*<\/noscript>)/i,
+      "$1Activez JavaScript pour calculer votre estimation d’électricité localement.$2"
+    );
+  }
 
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${canonical}">`);
   if (app.standaloneLocalizedAlias) {

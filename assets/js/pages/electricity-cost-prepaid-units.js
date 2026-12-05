@@ -2,10 +2,60 @@
   'use strict';
 
   var COUNTRY_META = {
-    ET: { name: 'Ethiopia', currency: 'ETB' },
-    CI: { name: "Côte d'Ivoire", currency: 'XOF' }, GH: { name: 'Ghana', currency: 'GHS' }, KE: { name: 'Kenya', currency: 'KES' },
-    NG: { name: 'Nigeria', currency: 'NGN' }, SN: { name: 'Senegal', currency: 'XOF' }, TZ: { name: 'Tanzania', currency: 'TZS' },
-    UG: { name: 'Uganda', currency: 'UGX' }, ZA: { name: 'South Africa', currency: 'ZAR' }, ZM: { name: 'Zambia', currency: 'ZMW' }
+    AO: { name: "Angola", currency: 'AOA' },
+    BF: { name: "Burkina Faso", currency: 'XOF' },
+    BI: { name: "Burundi", currency: 'BIF' },
+    BJ: { name: "Benin", currency: 'XOF' },
+    BW: { name: "Botswana", currency: 'BWP' },
+    CD: { name: "Congo - Kinshasa", currency: 'CDF' },
+    CF: { name: "Central African Republic", currency: 'XAF' },
+    CG: { name: "Congo - Brazzaville", currency: 'XAF' },
+    CI: { name: "Côte d’Ivoire", currency: 'XOF' },
+    CM: { name: "Cameroon", currency: 'XAF' },
+    CV: { name: "Cape Verde", currency: 'CVE' },
+    DJ: { name: "Djibouti", currency: 'DJF' },
+    DZ: { name: "Algeria", currency: 'DZD' },
+    EG: { name: "Egypt", currency: 'EGP' },
+    ER: { name: "Eritrea", currency: 'ERN' },
+    ET: { name: "Ethiopia", currency: 'ETB' },
+    GA: { name: "Gabon", currency: 'XAF' },
+    GH: { name: "Ghana", currency: 'GHS' },
+    GM: { name: "Gambia", currency: 'GMD' },
+    GN: { name: "Guinea", currency: 'GNF' },
+    GQ: { name: "Equatorial Guinea", currency: 'XAF' },
+    GW: { name: "Guinea-Bissau", currency: 'XOF' },
+    KE: { name: "Kenya", currency: 'KES' },
+    KM: { name: "Comoros", currency: 'KMF' },
+    LR: { name: "Liberia", currency: 'LRD' },
+    LS: { name: "Lesotho", currency: 'LSL' },
+    LY: { name: "Libya", currency: 'LYD' },
+    MA: { name: "Morocco", currency: 'MAD' },
+    MG: { name: "Madagascar", currency: 'MGA' },
+    ML: { name: "Mali", currency: 'XOF' },
+    MR: { name: "Mauritania", currency: 'MRU' },
+    MU: { name: "Mauritius", currency: 'MUR' },
+    MW: { name: "Malawi", currency: 'MWK' },
+    MZ: { name: "Mozambique", currency: 'MZN' },
+    NA: { name: "Namibia", currency: 'NAD' },
+    NE: { name: "Niger", currency: 'XOF' },
+    NG: { name: "Nigeria", currency: 'NGN' },
+    RW: { name: "Rwanda", currency: 'RWF' },
+    SC: { name: "Seychelles", currency: 'SCR' },
+    SD: { name: "Sudan", currency: 'SDG' },
+    SL: { name: "Sierra Leone", currency: 'SLE' },
+    SN: { name: "Senegal", currency: 'XOF' },
+    SO: { name: "Somalia", currency: 'SOS' },
+    SS: { name: "South Sudan", currency: 'SSP' },
+    ST: { name: "São Tomé & Príncipe", currency: 'STN' },
+    SZ: { name: "Eswatini", currency: 'SZL' },
+    TD: { name: "Chad", currency: 'XAF' },
+    TG: { name: "Togo", currency: 'XOF' },
+    TN: { name: "Tunisia", currency: 'TND' },
+    TZ: { name: "Tanzania", currency: 'TZS' },
+    UG: { name: "Uganda", currency: 'UGX' },
+    ZA: { name: "South Africa", currency: 'ZAR' },
+    ZM: { name: "Zambia", currency: 'ZMW' },
+    ZW: { name: "Zimbabwe", currency: 'ZWG' }
   };
   var ugandaBilling = window.AfroTools && window.AfroTools.engines && window.AfroTools.engines.ugandaElectricityBilling;
   var ugandaFields = document.getElementById('electricityUgandaFields');
@@ -58,6 +108,17 @@
     });
   }
 
+  // Country guides and imported scenarios may refer to a custom-rate market.
+  var regionNames = typeof Intl.DisplayNames === 'function'
+    ? new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }) : null;
+  Object.keys(COUNTRY_META).forEach(function (code) {
+    if (!country.querySelector('option[value="' + code + '"]')) {
+      country.add(new Option(regionNames ? regionNames.of(code) : COUNTRY_META[code].name, code));
+    }
+  });
+  var requested = (new URLSearchParams(window.location.search).get('country') || '').toUpperCase();
+  if (Object.prototype.hasOwnProperty.call(COUNTRY_META, requested)) country.value = requested;
+
   function countryState() {
     var rows = engine.recordsForCountry(dataset, country.value);
     var current = rows.filter(function (record) { return engine.recordStatus(record, asOf, dataset.default_freshness_days).available; });
@@ -88,6 +149,9 @@
       track('electricity_unsupported_market', { country_code: country.value, market_state: 'unsupported' });
     }
     var meta = COUNTRY_META[country.value];
+    if (!Array.from(customCurrency.options).some(function (option) { return option.value === meta.currency; })) {
+      customCurrency.add(new Option(meta.currency, meta.currency));
+    }
     customCurrency.value = meta.currency;
     updateCustomCurrency();
     track('electricity_country_selected', { country_code: country.value, automatic_coverage: Boolean(state.current.length) });
@@ -97,7 +161,7 @@
   function updateTariffs() {
     var state = countryState();
     var rows = state.current.filter(function (record) { return !provider.value || record.provider_id === provider.value; });
-    if (country.value === 'UG' && rows.length) {
+    if ((country.value === 'UG' || country.value === 'ET') && rows.length) {
       var lang = document.documentElement.lang;
       rows.push({ tariff_id: '', tariff_name: lang === 'fr' ? 'Autre catégorie / tarif actuel saisi' : lang === 'sw' ? 'Daraja jingine / tarifa ya sasa unayoingiza' : 'Other class / custom current rate' });
     }
@@ -120,8 +184,53 @@
     document.querySelectorAll('[data-electricity-currency]').forEach(function (node) { node.textContent = customCurrency.value; });
   }
 
+  function showMonthlySchedule(record) {
+    var section = document.getElementById('electricityMonthlySchedule');
+    if (!record || record.pricing_model !== 'whole_month_block') {
+      if (section) section.remove();
+      return;
+    }
+    if (section && section.dataset.tariff === record.tariff_id) return;
+    if (!section) {
+      section = document.createElement('details');
+      section.id = 'electricityMonthlySchedule';
+      sourceCard.appendChild(section);
+    }
+    section.replaceChildren();
+    section.dataset.tariff = record.tariff_id;
+    var summary = document.createElement('summary');
+    summary.textContent = 'View monthly rates and service charges';
+    section.appendChild(summary);
+    var table = document.createElement('table');
+    var headings = table.createTHead().insertRow();
+    ['Monthly kWh', 'ETB/kWh', 'Service charge (ETB)'].forEach(function (label) {
+      var cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      headings.appendChild(cell);
+    });
+    var body = table.createTBody();
+    record.tiers.forEach(function (tier) {
+      var row = body.insertRow();
+      row.insertCell().textContent = tier.up_to == null ? '> ' + tier.from : (tier.from ? '> ' : '') + tier.from + ' – ' + tier.up_to;
+      row.insertCell().textContent = tier.rate.toFixed(2);
+      row.insertCell().textContent = tier.monthly_service_charge.toFixed(2);
+    });
+    section.appendChild(table);
+  }
+
   function renderSource() {
     var record = selectedRecord();
+    showMonthlySchedule(record);
+    var monthly = record && record.pricing_model === 'whole_month_block';
+    var budget = mode() === 'money_to_units';
+    var moneyOption = form.querySelector('input[value="money_to_units"]');
+    moneyOption.parentNode.lastChild.textContent = monthly ? ' Monthly budget → maximum kWh' : ' Money → prepaid units';
+    document.getElementById('electricityAmountLabel').textContent = budget ? (monthly ? 'Monthly budget (ETB)' : 'Purchase amount') : 'Electricity units';
+    document.getElementById('electricityAmountHelp').textContent = budget
+      ? (monthly ? 'Enter the total budget for one billing month, including the service charge.' : 'Enter the money paid for the token; do not enter a token or meter number.')
+      : 'Enter monthly or billing-period consumption in kWh.';
+    document.getElementById('electricityPrepaidFields').hidden = !budget || monthly;
     if (ugandaFields) {
       ugandaFields.hidden = !(ugandaBilling && ugandaBilling.applies(record));
       ugandaFields.style.display = ugandaFields.hidden ? 'none' : '';
@@ -175,15 +284,19 @@
   function renderCalculation(record, calculation) {
     var isUnits = calculation.mode === 'money_to_units';
     var primary = isUnits ? calculation.units.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' kWh' : engine.formatMoney(calculation.total, record.currency);
-    document.getElementById('electricityPrimaryLabel').textContent = isUnits ? 'Estimated prepaid units' : 'Estimated electricity bill';
+    document.getElementById('electricityPrimaryLabel').textContent = isUnits ? (record.pricing_model === 'whole_month_block' ? 'Maximum monthly usage within budget' : 'Estimated prepaid units') : 'Estimated electricity bill';
     document.getElementById('electricityPrimary').textContent = primary;
     document.getElementById('electricityMetricOneLabel').textContent = isUnits ? 'Amount for energy' : 'Energy charge';
     document.getElementById('electricityMetricOne').textContent = engine.formatMoney(isUnits ? calculation.amount_for_energy : calculation.energy_charge, record.currency);
     document.getElementById('electricityMetricTwoLabel').textContent = isUnits ? 'Deductions' : 'Effective cost per kWh';
-    document.getElementById('electricityMetricTwo').textContent = isUnits ? engine.formatMoney(calculation.deduction_total, record.currency) : engine.formatMoney(calculation.effective_rate, record.currency) + '/kWh';
+    document.getElementById('electricityMetricTwo').textContent = isUnits ? engine.formatMoney(calculation.deduction_total, record.currency) : (calculation.effective_rate == null ? '— (0 kWh)' : engine.formatMoney(calculation.effective_rate, record.currency) + '/kWh');
     var breakdown = calculation.tier_breakdown.map(function (tier) {
       return '<li>' + tier.label + ': ' + tier.units.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' kWh × ' + engine.formatMoney(tier.rate, record.currency) + ' = ' + engine.formatMoney(tier.cost, record.currency) + '</li>';
     });
+    if (isUnits && record.pricing_model === 'whole_month_block') {
+      document.getElementById('electricityMetricTwoLabel').textContent = 'Budget left after monthly charges';
+      document.getElementById('electricityMetricTwo').textContent = engine.formatMoney(calculation.purchase_amount - calculation.total_charged, record.currency);
+    }
     if (calculation.fixed_charge > 0) breakdown.push('<li>Fixed charge: ' + engine.formatMoney(calculation.fixed_charge, record.currency) + '</li>');
     (calculation.levies || []).forEach(function (item) { breakdown.push('<li>' + item.label + ': ' + engine.formatMoney(item.amount, record.currency) + '</li>'); });
     (calculation.taxes || []).forEach(function (item) { breakdown.push('<li>' + item.label + ': ' + engine.formatMoney(item.amount, record.currency) + '</li>'); });
@@ -198,8 +311,9 @@
   function calculate(event) {
     if (event) event.preventDefault();
     clearError();
-    var value = Number(amount.value);
-    if (!(value > 0)) return fail(amount, mode() === 'money_to_units' ? 'Enter a purchase amount greater than zero.' : 'Enter electricity units greater than zero.');
+    var value = amount.valueAsNumber;
+    if (mode() === 'money_to_units' && !(value > 0)) return fail(amount, 'Enter a purchase amount greater than zero.');
+    if (!Number.isFinite(value) || value < 0) return fail(amount, 'Enter billing-period consumption in kWh, including zero.');
     var record = activeRecord();
     if (!record) return fail(customRate, 'Enter a current tariff rate greater than zero.');
     var official = record.status !== 'custom';
@@ -217,7 +331,7 @@
       record = prepared.record;
     }
     var calculation = mode() === 'money_to_units'
-      ? engine.calculateUnits(record, value, { extra_deductions: deductions() })
+      ? engine.calculateUnits(record, value, { extra_deductions: record.pricing_model === 'whole_month_block' ? [] : deductions() })
       : engine.calculateBill(record, value);
     if (!calculation.ok) return fail(amount, calculation.error);
     renderCalculation(record, calculation);
@@ -236,9 +350,6 @@
   form.addEventListener('submit', calculate);
   form.querySelectorAll('input[name="electricityMode"]').forEach(function (input) {
     input.addEventListener('change', function () {
-      document.getElementById('electricityAmountLabel').textContent = mode() === 'money_to_units' ? 'Purchase amount' : 'Electricity units';
-      document.getElementById('electricityAmountHelp').textContent = mode() === 'money_to_units' ? 'Enter the money paid for the token; do not enter a token or meter number.' : 'Enter monthly or billing-period consumption in kWh.';
-      document.getElementById('electricityPrepaidFields').hidden = mode() !== 'money_to_units';
       result.hidden = true;
       renderSource();
     });
@@ -252,9 +363,11 @@
     var validation = engine.validateDataset(value);
     if (!validation.valid) throw new Error(validation.errors.join(' '));
     dataset = value;
-    var requested = new URLSearchParams(window.location.search).get('country');
-    if (requested && COUNTRY_META[requested.toUpperCase()]) country.value = requested.toUpperCase();
     updateProviders();
+    var startupControls = document.getElementById('electricityStartupControls');
+    var startupMessage = document.getElementById('electricityStartup');
+    if (startupControls) startupControls.disabled = false;
+    if (startupMessage) startupMessage.hidden = true;
     window.AFROTOOLS_ELECTRICITY_READY = true;
   }).catch(function () {
     status.textContent = 'The tariff dataset could not be loaded. Automatic estimates are unavailable; try again later.';

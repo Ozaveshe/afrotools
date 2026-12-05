@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="en">
+<html data-afro-analytics-opt-in data-chat-bundle="/assets/js/bundles/chat.9ca610bf.min.js" lang="en">
 <head>
 <script src="/assets/js/analytics-bootstrap.js?v=03318ee7" data-loader-version="e294f17c" async></script>
   <meta charset="utf-8">
@@ -48,6 +48,12 @@
   <link rel="stylesheet" href="/assets/css/electricity-cost-prepaid-units.css?v=e8e8d56a">
   <script src="/assets/js/components/navbar.min.js?v=9c6cf71a" defer></script>
   <script src="/assets/js/components/footer.min.js?v=ef7e6da2" defer></script>
+<style>
+@view-transition { navigation: auto }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
+}
+</style>
 <link rel="canonical" href="https://afrotools.com/tools/electricity-tariff/">
 <link rel="alternate" hreflang="en" href="https://afrotools.com/tools/electricity-tariff/">
 <link rel="alternate" hreflang="fr" href="https://afrotools.com/fr/tools/tarifs-electricite/">
@@ -69,6 +75,9 @@
           <h2 id="electricityCalculatorTitle">Calculate with a current tariff</h2>
           <p class="electricity-intro">Amounts stay in this browser. Do not enter a token, meter number, address, phone number or payment reference.</p>
           <form id="electricityForm" novalidate>
+            <p id="electricityStartup" role="status">Electricity calculator loading. If it does not start, reload this page with JavaScript enabled.</p>
+            <noscript><p>Enable JavaScript to calculate your electricity estimate locally.</p></noscript>
+            <fieldset id="electricityStartupControls" disabled style="border:0;margin:0;padding:0;min-inline-size:0">
             <fieldset class="electricity-mode"><legend class="sr-only">Calculation direction</legend>
               <label><input type="radio" name="electricityMode" value="money_to_units" checked> Money → prepaid units</label>
               <label><input type="radio" name="electricityMode" value="units_to_bill"> Units → bill</label>
@@ -76,7 +85,7 @@
             <div class="electricity-fields">
               <label class="electricity-field" for="electricityCountry">Country
                 <select id="electricityCountry" name="country" aria-describedby="electricityCountryHelp">
-                  <option value="ET">Ethiopia (custom rate)</option><option value="UG" selected>Uganda</option><option value="TZ">Tanzania</option><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="ZM">Zambia</option><option value="CI">Côte d'Ivoire</option><option value="SN">Senegal</option>
+                  <option value="ET">Ethiopia (EEU)</option><option value="UG" selected>Uganda</option><option value="TZ">Tanzania</option><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="ZM">Zambia</option><option value="CI">Côte d'Ivoire</option><option value="SN">Senegal</option>
                 </select><span class="electricity-help" id="electricityCountryHelp">Priority markets are listed; unsupported markets switch to local custom-rate mode.</span>
               </label>
               <label class="electricity-field" for="electricityProvider">Provider (when available)
@@ -124,6 +133,7 @@
             </div>
             <p id="electricityStatus" class="electricity-status" role="alert" aria-live="assertive"></p>
             <button class="electricity-button" type="submit">Calculate electricity estimate</button>
+            </fieldset>
           </form>
         </article>
         <aside class="electricity-panel electricity-result" id="electricityResult" aria-labelledby="electricityResultTitle" aria-live="polite" hidden>
@@ -154,7 +164,7 @@
     <section class="electricity-section" aria-labelledby="electricityCoverageTitle">
       <h2 id="electricityCoverageTitle">Coverage and limitations</h2>
       <div class="electricity-availability">
-        <article><h3>Automatic at release</h3><p><strong>Uganda:</strong> UEDCL Q4 2026 domestic standard and eligible lifeline classes, including the cooking band, service charge and VAT. Commercial automatic estimates remain paused until their full billing components are verified. <strong>Tanzania:</strong> TANESCO D1 low-usage domestic and T1 general-use classes from EWURA’s published schedule.</p></article>
+        <article><h3>Automatic at release</h3><p>Ethiopia: EEU residential prepaid and postpaid monthly bills and budgets, with October 2026 whole-month rates.</p><p><strong>Uganda:</strong> UEDCL Q4 2026 domestic standard and eligible lifeline classes, including the cooking band, service charge and VAT. Commercial automatic estimates remain paused until their full billing components are verified. <strong>Tanzania:</strong> TANESCO D1 low-usage domestic and T1 general-use classes from EWURA’s published schedule.</p></article>
         <article><h3>Custom-rate only</h3><p>Nigeria, Ghana, Kenya, South Africa, Zambia, Côte d'Ivoire and Senegal are not auto-calculated until exact current provider/class schedules are parsed and reviewed. A regulator homepage or national benchmark is not enough.</p></article>
       </div>
       <p class="electricity-note">Actual bills and token receipts may include taxes, levies, fixed charges, minimum charges, arrears, debt recovery, meter corrections or time-of-use pricing. Enter receipt deductions where known and verify the result before paying or disputing a charge.</p>
@@ -176,9 +186,9 @@
 <!-- RELATED_TOOLS_SSR_END -->
 </afro-related-tools>
   <afro-footer></afro-footer>
-  <script src="/assets/js/bundles/core.25fd2009.min.js" defer></script><script src="/engines/electricity-cost-engine.js?v=34a66793"></script>
+  <script src="/assets/js/bundles/core.25fd2009.min.js" defer></script><script src="/engines/electricity-cost-engine.js?v=37137193"></script>
   <script src="/assets/js/engines/uganda-electricity-billing.js?v=fb942a9d"></script>
-  <script src="/assets/js/pages/electricity-cost-prepaid-units.js?v=4255164a"></script>
+  <script src="/assets/js/pages/electricity-cost-prepaid-units.js?v=d80d7d77"></script>
   <script src="/assets/js/components/related-tools.min.js?v=139af780" defer></script>
 <script src="/assets/js/lazy-analytics.js?v=e294f17c" defer></script>
 </body>

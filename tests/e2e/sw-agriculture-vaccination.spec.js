@@ -67,7 +67,7 @@ test('native Swahili vaccination workflow calculates locally with route-correct 
   );
   await expect(page.locator('.hero-art')).toHaveAttribute(
     'src',
-    '/assets/img/tools/vaccination-schedule.webp'
+    '/assets/img/tools/livestock-vaccination-planning-editorial.webp'
   );
   const schema = await page.locator('script[type="application/ld+json"]').first()
     .evaluate(node => JSON.parse(node.textContent));

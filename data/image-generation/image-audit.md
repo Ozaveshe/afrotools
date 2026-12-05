@@ -1,18 +1,18 @@
 # Image library audit
 
-Generated 2026-12-04T19:01:30.444Z. Repository proof only; no deployment.
+Generated 2026-12-05T08:58:52.556Z. Repository proof only; no deployment.
 
-- images: 3199
+- images: 3200
 - placed: 2484
-- unassigned: 0
+- unassigned: 1
 - duplicates: 9
 - held: 3
 - text_free_reviewed: 710
 - shared_across_locales: 1254
-- bytes: 175122792
+- bytes: 175396480
 - missing_reference_candidates: 0
 - placement_review_resolved: 831
-- lifecycle_counts: {"rejected-artwork":91,"placed":2484,"retired-alternative":371,"pending-binding":4,"reserved-catalogue":201,"duplicate-review":1,"archived-product":44,"needs-review":3}
+- lifecycle_counts: {"rejected-artwork":91,"placed":2484,"retired-alternative":371,"pending-binding":4,"reserved-catalogue":201,"duplicate-review":1,"archived-product":44,"needs-review":3,"unassigned":1}
 
 ## Review boundaries
 
