@@ -135,6 +135,27 @@ function factsSection(country, data) {
 // Read template
 const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
 
+if (process.argv.includes('--schema-only')) {
+  for (const country of countries) {
+    const file = path.join(OUTPUT_DIR, `${country.slug}.html`);
+    const html = fs.readFileSync(file, 'utf8');
+    let updatedAppCount = 0;
+    const updated = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
+      (block, open, raw, close) => {
+        const app = JSON.parse(raw);
+        if (app['@type'] !== 'WebApplication') return block;
+        app.applicationCategory = 'UtilitiesApplication';
+        delete app.additionalProperty;
+        updatedAppCount += 1;
+        return open + JSON.stringify(app) + close;
+      });
+    if (updatedAppCount !== 1) throw new Error(`Expected one WebApplication schema in ${file}`);
+    if (updated !== html) fs.writeFileSync(file, updated, 'utf8');
+  }
+  console.log(`Checked WebApplication schema on ${countries.length} country pages.`);
+  process.exit(0);
+}
+
 countries.forEach(c => {
   let html = template;
   const countryData = loadCountryData(c.dataFile);
@@ -209,7 +230,7 @@ countries.forEach(c => {
   html = html.replace(/(<meta name="afrotools-source-jurisdiction" content=")[^"]+(">)/, `$1${c.sourceJurisdiction}$2`);
   html = html.replace(/(<meta name="afrotools-formula-jurisdiction" content=")[^"]+(">)/, `$1${countryData.countryCode}$2`);
   html = html.replace(/(<meta name="afrotools-currency" content=")[^"]+(">)/, `$1${c.currency}$2`);
-  html = html.replace('"applicationCategory":"UtilityApplication"', `"applicationCategory":"UtilityApplication","spatialCoverage":{"@type":"Country","name":${JSON.stringify(c.name)},"identifier":${JSON.stringify(c.code)}},"additionalProperty":[{"@type":"PropertyValue","name":"sourceJurisdiction","value":${JSON.stringify(c.sourceJurisdiction)}},{"@type":"PropertyValue","name":"formulaJurisdiction","value":${JSON.stringify(countryData.countryCode)}},{"@type":"PropertyValue","name":"currency","value":${JSON.stringify(c.currency)}}]`);
+  html = html.replace('"applicationCategory":"UtilitiesApplication"', `"applicationCategory":"UtilitiesApplication","spatialCoverage":{"@type":"Country","name":${JSON.stringify(c.name)},"identifier":${JSON.stringify(c.code)}}`);
 
   // Replace template-only Nigeria facts with the country dataset used by the engine.
   html = html.replace(/<section class="seo-content agri-country-facts"[\s\S]*?<\/section>/, factsSection(c, countryData));
