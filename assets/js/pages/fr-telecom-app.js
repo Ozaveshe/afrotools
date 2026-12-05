@@ -195,7 +195,7 @@
     if (!result.codes.length) return '<p>Aucun code archivé ne correspond à cette recherche.</p>';
     return '<p class="fr-telecom-callout">Composez seulement après vérification dans l’application ou le site de l’opérateur. Un code obsolète peut déclencher une action différente.</p>'
       + table(['Usage', 'Opérateur', 'Code archivé'], result.codes.map(function (row) {
-        return [escapeHtml(labels[row.category] || row.category), escapeHtml(row.operator), '<code>' + escapeHtml(row.code) + '</code>'];
+        return [escapeHtml(labels[row.category] || row.category), escapeHtml(row.operator), '<code>' + escapeHtml(row.code) + '</code>' + (row.code === '*311*[PIN]#' ? '<p>Remplacez [PIN] par le code PIN de recharge dans le clavier de votre téléphone.</p>' : '')];
       }));
   }
 

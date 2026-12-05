@@ -195,7 +195,7 @@
     if (!result.codes.length) return "<p>Hakuna msimbo uliohifadhiwa unaolingana na utafutaji huu.</p>";
     return "<p class=\"sw-telecom-callout\">Piga msimbo baada ya kuuthibitisha kwenye app au tovuti ya mtoa huduma. Msimbo wa zamani unaweza kufanya kitendo tofauti.</p>"
       + table(["Matumizi", "Mtoa huduma", "Msimbo uliohifadhiwa"], result.codes.map(function (row) {
-        return [escapeHtml(labels[row.category] || row.category), escapeHtml(row.operator), '<code>' + escapeHtml(row.code) + '</code>'];
+        return [escapeHtml(labels[row.category] || row.category), escapeHtml(row.operator), '<code>' + escapeHtml(row.code) + '</code>' + (row.code === '*311*[PIN]#' ? '<p>Badilisha [PIN] kwa PIN ya vocha kwenye kibodi ya kupigia simu.</p>' : '')];
       }));
   }
 
