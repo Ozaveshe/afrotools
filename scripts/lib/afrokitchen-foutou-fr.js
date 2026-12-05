@@ -70,27 +70,46 @@ function renderFrenchFoutouPage(recipe, { escapeHtml, safeJson }) {
   <meta name="description" content="${escapeHtml(locale.description)}">
   <link rel="canonical" href="${url}">
   <link rel="stylesheet" href="/assets/css/global.min.css">
+  <style>
+    @media print {
+      afro-navbar, afro-footer, nav, [data-foutou-controls] { display: none; }
+      article img { width: 240px; }
+      article li { break-inside: avoid; }
+    }
+  </style>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
 <body>
   <afro-navbar></afro-navbar>
   <main class="container" id="main-content">
     <nav aria-label="Fil d’Ariane"><a href="/fr/tools/afrocuisine/">AfroKitchen</a></nav>
-    <article>
+    <article data-foutou-recipe>
       <h1>${escapeHtml(locale.title)}</h1>
       <p>${escapeHtml(locale.description)}</p>
       <img src="${image}" alt="Foutou et sauce graine" width="1200" height="800" style="max-width:100%;height:auto">
-      <p>${locale.servings} portions · Préparation ${locale.prepMinutes} min · Temps total ${locale.totalMinutes} min</p>
+      <p aria-live="polite"><span data-foutou-servings>${locale.servings}</span> portions · Préparation ${locale.prepMinutes} min · Temps total ${locale.totalMinutes} min</p>
+      <div data-foutou-controls hidden>
+        <button type="button" data-foutou-decrease aria-label="${escapeHtml(locale.controls.decreaseServings)}">−</button>
+        <button type="button" data-foutou-increase aria-label="${escapeHtml(locale.controls.increaseServings)}">+</button>
+        <button type="button" data-foutou-shopping>${escapeHtml(locale.controls.downloadShoppingList)}</button>
+        <button type="button" data-foutou-download>${escapeHtml(locale.controls.downloadRecipe)}</button>
+        <button type="button" data-foutou-print>${escapeHtml(locale.controls.printRecipe)}</button>
+      </div>
       <h2>Ingrédients</h2>
-      <ul>${ingredients.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+      <ul>${locale.ingredients.map((row, index) => {
+        const amount = row.amount ? new Intl.NumberFormat("fr").format(row.amount) : "";
+        const rest = amount ? ingredients[index].slice(amount.length + 1) : ingredients[index];
+        return `<li data-foutou-ingredient="${row.amount}">${amount ? `<span data-foutou-amount>${amount}</span> ` : ""}${escapeHtml(rest)}</li>`;
+      }).join("")}</ul>
       <h2>Préparation</h2>
-      <ol>${locale.steps.map(step => `<li id="etape-${step.number}"><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.instruction)}</p></li>`).join("")}</ol>
+      <ol>${locale.steps.map(step => `<li id="etape-${step.number}" data-foutou-step><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.instruction)}</p></li>`).join("")}</ol>
       <p><a href="${escapeHtml(recipe.route_url)}" lang="en" hreflang="en">English recipe</a></p>
     </article>
   </main>
   <afro-footer></afro-footer>
   <script src="/assets/js/components/navbar.min.js" defer></script>
   <script src="/assets/js/components/footer.min.js" defer></script>
+  <script src="/tools/afrokitchen/foutou-fr-runtime.js" defer></script>
 </body>
 </html>
 `;
