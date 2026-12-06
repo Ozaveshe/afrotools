@@ -47,6 +47,7 @@
   }
   function marketOptions(preferred,preservePlan){var select=byId('fuel-market');select.replaceChildren();markets.filter(function(m){return m.country_code===byId('fuel-country').value&&engine.marketRecord(m,byId('fuel-type').value);}).sort(function(a,b){return Number(status(engine.marketRecord(b,byId('fuel-type').value)).available)-Number(status(engine.marketRecord(a,byId('fuel-type').value)).available);}).forEach(function(m){select.add(new Option(place(m)+' — '+t(m.granularity),m.market_id));});if(preferred&&Array.from(select.options).some(function(o){return o.value===preferred;}))select.value=preferred;select.disabled=!select.options.length;
    if(preservePlan){
+    if(preferred && select.value===preferred)return;
     // Keep the existing plan and source basis; selecting a newly enrolled market applies its price explicitly.
     var placeholder=new Option('— '+t('market')+' —','');placeholder.disabled=true;select.add(placeholder,0);select.value='';
     if(!selected){byId('fuel-result-place').textContent=t('market');byId('fuel-result-price').textContent=t('manual');byId('fuel-result-note').textContent=t('fillIntro');}
