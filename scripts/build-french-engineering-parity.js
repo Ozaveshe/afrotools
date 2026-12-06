@@ -871,6 +871,8 @@ for (const row of selectedRows) {
 if (!requestedIds) {
   writeFrenchHub();
   writeSwahiliReciprocals();
+}
+if (!requestedIds || requestedIds.has('afrodraft')) {
   writeAfrodraftWorkspace();
 }
 
