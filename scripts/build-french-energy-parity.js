@@ -196,6 +196,16 @@ function postProcess(app) {
     });
 
   html = replaceFirstH1(html, app.title);
+  if (app.id === "gas-lpg-cost") {
+    html = html
+      .replaceAll(">20 kg cylinder<", ">Bouteille de 20 kg<")
+      .replaceAll('"Your entered refill price equals "', '"Prix de recharge saisi : "')
+      .replaceAll('"The starter refill assumption equals "', '"Prix de recharge indicatif : "')
+      .replaceAll('"Using an editable starter refill amount. Enter your retailer’s price to budget from a quote."',
+        '"Le prix de recharge est une hypothèse modifiable. Saisissez le prix de votre revendeur pour établir votre budget à partir de son devis."')
+      .replaceAll('"Enter a refill price and usage amount."', '"Saisissez un prix de recharge et une quantité consommée."')
+      .replaceAll('" per kg."', '" par kg."');
+  }
   html = localizeVisibleLanguage(
     html,
     [...knownEnergyTransforms(), ...runtimeVisibleTransforms()]
