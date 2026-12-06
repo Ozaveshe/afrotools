@@ -1,11 +1,11 @@
 # Public claims report
 
-Generated: 2026-12-05
+Generated: 2026-12-06
 
 - Canonical claims: 21
 - Feature data flows: 10
 - Public HTML/shared script files scanned: 13084
-- Approved claim hits: 46710
+- Approved claim hits: 46725
 - Validation errors: 0
 
 | Claim key | Meaning | Owner | Last verified | Review after | Detected hits |

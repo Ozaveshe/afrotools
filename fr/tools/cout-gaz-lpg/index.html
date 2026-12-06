@@ -92,6 +92,7 @@ a{color:inherit;text-decoration:none}
 .lpg-btn-primary{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.25)}
 .lpg-btn-primary:hover{background:#1d4ed8;color:#fff}
 .lpg-results{margin-top:18px;display:grid;gap:16px}
+.lpg-results[hidden]{display:none}
 .lpg-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .lpg-metric{border:1px solid #dbe4f0;border-radius:10px;background:#f8fafc;padding:15px;min-height:108px}
 .lpg-metric strong{display:block;color:#0f172a;font-size:1.35rem;line-height:1.1;margin:6px 0 5px;word-break:break-word}
@@ -268,6 +269,7 @@ window.addEventListener('load', function() {
                   <option value="13">13 kg cylinder</option>
                   <option value="14">14 kg cylinder</option>
                   <option value="15">15 kg cylinder</option>
+                  <option value="20">Bouteille de 20 kg</option>
                   <option value="25">25 kg commercial cylinder</option>
                   <option value="50">50 kg commercial cylinder</option>
                 </select>
@@ -352,7 +354,7 @@ window.addEventListener('load', function() {
             </div>
           </form>
 
-          <section class="lpg-results" aria-labelledby="results-title">
+          <section class="lpg-results" id="lpgResults" aria-labelledby="results-title" hidden>
             <h2 class="lpg-panel-title" id="results-title">Cost breakdown</h2>
             <div class="lpg-fill-guide"><span class="lpg-fill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l2 18H4z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M12 8v3"/></svg></span><div><strong>Optional weigh-back check</strong><span id="fillBasisSummary">Rated cylinder size is being used. Add tare and filled scale weights to verify delivered LPG.</span></div></div>
             <div class="lpg-metrics">
@@ -491,6 +493,7 @@ window.addEventListener('load', function() {
   };
 
   var lastReport = null;
+  var hasEnteredPrice = false;
   var ids = [
     "country","currency","cylinderKg","refillPrice","tareWeightKg","filledWeightKg","mode","daysPerWeek","usageBasis",
     "mealsPerDay","burnerHours","activeBurners","kgPerMeal","kgPerHour","daysPerMonth","safetyBuffer"
@@ -539,6 +542,7 @@ window.addEventListener('load', function() {
   }
 
   function applyCountryPreset(){
+    hasEnteredPrice = false;
     var preset = COUNTRIES[el.country.value] || COUNTRIES.NG;
     el.currency.value = preset.currency;
     el.cylinderKg.value = String(preset.cylinder);
@@ -548,12 +552,19 @@ window.addEventListener('load', function() {
     calculate();
   }
 
+  function setReportAvailability(available){
+    byId("lpgResults").hidden = !available;
+    ["copyBtn", "printBtn", "exportBtn", "shareBtn"].forEach(function(id){ byId(id).disabled = !available; });
+  }
+
   function calculate(event){
     if(event) event.preventDefault();
     var country = COUNTRIES[el.country.value] || COUNTRIES.NG;
     var currency = el.currency.value || country.currency;
     var cylinderKg = Math.max(0.1, numberValue("cylinderKg", country.cylinder));
-    var refillPrice = Math.max(0, numberValue("refillPrice", country.price));
+    var quotedRefillPrice = parseFloat(el.refillPrice.value);
+    var useEnteredPrice = hasEnteredPrice && Number.isFinite(quotedRefillPrice) && quotedRefillPrice > 0;
+    var refillPrice = Math.max(0, Number.isFinite(quotedRefillPrice) ? quotedRefillPrice : country.price);
     var tareWeightKg = numberValue("tareWeightKg", NaN);
     var filledWeightKg = numberValue("filledWeightKg", NaN);
     var hasAnyWeight = Number.isFinite(tareWeightKg) || Number.isFinite(filledWeightKg);
@@ -584,7 +595,9 @@ window.addEventListener('load', function() {
     }
 
     if(weeklyBaseKg <= 0 || refillPrice <= 0){
-      byId("lpgStatus").textContent = "Enter a refill price and usage amount.";
+      lastReport = null;
+      setReportAvailability(false);
+      byId("lpgStatus").textContent = "Saisissez un prix de recharge et une quantité consommée.";
       return null;
     }
 
@@ -652,7 +665,7 @@ window.addEventListener('load', function() {
 
     var priceSummary;
     var priceNotes = [
-      "Your entered refill quote equals " + money(pricePerKg, currency) + " per kg.",
+      (useEnteredPrice ? "Prix de recharge saisi : " : "Prix de recharge indicatif : ") + money(pricePerKg, currency) + " par kg.",
       "Check the cylinder tare weight and filled weight so the refill is priced on actual LPG, not only the cylinder label.",
       "Delivery, deposits, regulator hoses, and cylinder swaps can change the final cash price."
     ];
@@ -668,6 +681,7 @@ window.addEventListener('load', function() {
     } else {
       priceSummary = "Your quote is close to the editable starter assumption for " + country.name + ". Still confirm the price on refill day.";
     }
+    if (!useEnteredPrice) priceSummary = "Le prix de recharge est une hypothèse modifiable. Saisissez le prix de votre revendeur pour établir votre budget à partir de son devis.";
     if(hasMeasuredFill && fillShortfallPct > 5){
       priceSummary = "Measured LPG is " + round(fillShortfallPct, 1) + "% below the rated cylinder capacity. Ask the dealer to confirm fill weight. " + priceSummary;
       priceNotes.push("The measured shortfall changes price per kg, cylinder duration, and planned refill count in this report.");
@@ -719,6 +733,7 @@ window.addEventListener('load', function() {
     };
     try { localStorage.setItem("afro_lpg_cost_last", JSON.stringify(lastReport)); } catch(error) {}
     byId("lpgStatus").textContent = hasAnyWeight && !hasMeasuredFill ? "Check both scale weights" : hasMeasuredFill ? "Measured fill used" : "Updated";
+    setReportAvailability(true);
     return lastReport;
   }
 
@@ -811,6 +826,7 @@ window.addEventListener('load', function() {
 
   document.getElementById("lpgForm").addEventListener("submit", calculate);
   el.country.addEventListener("change", applyCountryPreset);
+  el.refillPrice.addEventListener("input", function(){ hasEnteredPrice = true; });
   ids.filter(function(id){ return id !== "country"; }).forEach(function(id){
     if(el[id]) {
       el[id].addEventListener("input", calculate);
@@ -833,6 +849,8 @@ window.addEventListener('load', function() {
       copyReport().then(function(){ byId("shareBtn").textContent = "Copied link"; setTimeout(function(){ byId("shareBtn").textContent = "Share"; }, 1400); });
     }
   });
+  var requestedCountry = new URLSearchParams(window.location.search).get("country");
+  if (Object.prototype.hasOwnProperty.call(COUNTRIES, requestedCountry)) el.country.value = requestedCountry;
   applyCountryPreset();
 }());
 </script>

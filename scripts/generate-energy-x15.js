@@ -325,6 +325,7 @@ function makePage(tool, country) {
 <main class="en-main">
 <div class="en-card"><div class="en-card-head" onclick="var b=this.nextElementSibling;b.classList.toggle('collapsed');this.setAttribute('aria-expanded',b.classList.contains('collapsed')?'false':'true')" aria-expanded="true"><span>${tool.formIcon}</span><h2>${tool.formHeading}</h2><span class="en-card-toggle">&#x25BE;</span></div>
 <div class="en-card-body"><div class="en-form-grid">
+${tool.slug === "gas-lpg-cost" ? makeLpgQuoteLink(country) : ""}
 ${tool.formHTML}
 </div>
 <button class="en-btn" id="calcBtn" type="button">Calculate</button></div></div>
@@ -415,6 +416,38 @@ ${countryCards}
 <script src="/assets/js/energy-tool-assistant.js"></script>
 </body>
 </html>`;
+}
+
+function makeLpgQuoteLink(country) {
+  return `<p data-lpg-retailer-quote>This estimate uses a starter LPG price with no verified observation date. <a href="/tools/gas-lpg-cost/?country=${country.code}">Use a retailer refill quote for ${country.name}</a> to calculate costs from the amount you pay.</p>`;
+}
+
+function syncLpgQuoteLinks() {
+  const anchor = '<main class="en-main">';
+  const marker = /<p data-lpg-retailer-quote>[^]*?<\/p>/g;
+  const updates = COUNTRIES.map(country => {
+    const file = path.join(ROOT, 'tools', 'gas-lpg-cost', country.slug, 'index.html');
+    const html = fs.readFileSync(file, 'utf8');
+    const existing = [...html.matchAll(marker)];
+    if (existing.length > 1 || html.split(anchor).length !== 2) {
+      throw new Error(`Unexpected LPG country page structure: ${country.slug}`);
+    }
+    const quote = makeLpgQuoteLink(country);
+    const lineBreak = html.includes('\r\n') ? '\r\n' : '\n';
+    const next = existing.length
+      ? html.replace(marker, quote)
+      : html.replace(anchor, anchor + lineBreak + quote);
+    return { file, html, next };
+  });
+  for (const { file, html, next } of updates) {
+    if (next !== html) fs.writeFileSync(file, next);
+  }
+  console.log(`Synced retailer quote links on ${updates.length} LPG country pages.`);
+}
+
+if (process.argv.includes('--lpg-quote-links-only')) {
+  syncLpgQuoteLinks();
+  process.exit(0);
 }
 
 let total = 0;
