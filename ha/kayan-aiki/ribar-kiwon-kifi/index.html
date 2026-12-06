@@ -22,7 +22,7 @@
 </head>
 <body class="top-level-page-ui-refresh">
 <a class="skip-link" href="#main">Tsallake zuwa babban abun ciki</a><afro-navbar active="tools"></afro-navbar><section class="ha-hero"><div class="ha-wrap"><div class="ha-crumb"><a href="/ha/">Hausa</a> / <a href="/ha/noma/">Noma</a> / Kifi</div><h1>Kalkuletan ribar kiwon kifi</h1><p>Kiyasta kudin shiga da ribar kiwon kifi daga yawan kifi, nauyin sayarwa, farashi, kudin abinci, aiki da tafki. Wannan ba tabbacin kasuwa ba ne.</p><div class="ha-badges"><span class="ha-badge">Akwai da Hausa</span><span class="ha-badge">Noma</span><span class="ha-badge">Ribar jari</span></div></div></section>
-<main id="main" class="ha-main"><div class="ha-wrap ha-layout"><section><div class="ha-card"><div class="ha-card-head"><h2>Bayanan kiwon kifi</h2></div><div class="ha-card-body"><div class="ha-row"><div class="ha-field"><label for="fish">Yawan kifi</label><input id="fish" type="number" min="0" value="1000"></div><div class="ha-field"><label for="weight">Nauyin sayarwa, kg</label><input id="weight" type="number" min="0" step="0.1" value="1"></div></div><div class="ha-row"><div class="ha-field"><label for="price">Farashi a kg</label><input id="price" type="number" min="0" value="2800"></div><div class="ha-field"><label for="survival">Kifin da zai kai sayarwa, kashi</label><input id="survival" type="number" min="0" max="100" value="85"></div></div><div class="ha-row"><div class="ha-field"><label for="feed">Kudin abinci</label><input id="feed" type="number" min="0" value="1200000"></div><div class="ha-field"><label for="other">Sauran kudade</label><input id="other" type="number" min="0" value="450000"></div></div><button class="ha-btn full" type="button" onclick="calcFish()">Lissafa riba</button><div id="fishResult" class="ha-result"></div></div></div><section class="ha-copy"><h2>Abin da ke iya sauya riba</h2><p>Mutuwar kifi, tsadar abinci, yanayin ruwa, farashin kasuwa da lokacin sayarwa na iya canza sakamako sosai. Yi amfani da wannan a matsayin tsarin tambaya kafin fara jari.</p><p><a href="/agriculture/fish-farming/nigeria">Shafin Turanci</a> yana da karin cikakken tsarin kiwon kifi ga Najeriya.</p></section></section><aside><div class="ha-note">Tuntubi kwararren kiwon kifi ko likitan dabbobi idan kana ganin cuta, rashin cin abinci ko matsalar ruwa.</div></aside></div>
+<main id="main" class="ha-main"><div class="ha-wrap ha-layout"><section><div class="ha-card"><div class="ha-card-head"><h2>Bayanan kiwon kifi</h2></div><div class="ha-card-body"><div class="ha-row"><div class="ha-field"><label for="fish">Yawan kifi</label><input id="fish" type="number" min="0" value="1000"></div><div class="ha-field"><label for="weight">Nauyin sayarwa, kg</label><input id="weight" type="number" min="0" step="0.1" value="1"></div></div><div class="ha-row"><div class="ha-field"><label for="price">Farashi a kg</label><input id="price" type="number" min="0" value="2800"></div><div class="ha-field"><label for="survival">Kifin da zai kai sayarwa, kashi</label><input id="survival" type="number" min="0" max="100" value="85"></div></div><div class="ha-row"><div class="ha-field"><label for="feed">Kudin abinci</label><input id="feed" type="number" min="0" value="1200000"></div><div class="ha-field"><label for="other">Sauran kudade</label><input id="other" type="number" min="0" value="450000"></div></div><button class="ha-btn full" type="button" onclick="calcFish()">Lissafa riba</button><div id="fishResult" class="ha-result" role="status"></div></div></div><section class="ha-copy"><h2>Abin da ke iya sauya riba</h2><p>Mutuwar kifi, tsadar abinci, yanayin ruwa, farashin kasuwa da lokacin sayarwa na iya canza sakamako sosai. Yi amfani da wannan a matsayin tsarin tambaya kafin fara jari.</p><p><a href="/agriculture/fish-farming/nigeria">Shafin Turanci</a> yana da karin cikakken tsarin kiwon kifi ga Najeriya.</p></section></section><aside><div class="ha-note">Tuntubi kwararren kiwon kifi ko likitan dabbobi idan kana ganin cuta, rashin cin abinci ko matsalar ruwa.</div></aside></div>
 <section data-tool-verification-panel style="max-width:1080px;margin:20px auto;padding:20px;border:1px solid #dbeafe;border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(15,23,42,.05);line-height:1.65">
   <!-- upgrade-proof-panel:start -->
   <p style="margin:0 0 6px;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0f766e">Takaitaccen tabbaci</p>
@@ -37,6 +37,42 @@
   </form>
   <!-- upgrade-proof-panel:end -->
 </section>
-</main><afro-footer></afro-footer><script>function fmt(n){return '₦'+Math.round(n||0).toLocaleString('en-NG')}function calcFish(){var alive=(Number(fish.value)||0)*(Number(survival.value)||0)/100;var rev=alive*(Number(weight.value)||0)*(Number(price.value)||0);var cost=(Number(feed.value)||0)+(Number(other.value)||0);var profit=rev-cost;var roi=cost?profit/cost*100:0;fishResult.style.display='block';fishResult.innerHTML='<strong>'+fmt(profit)+'</strong><br>Kiyasin riba. Kudin shiga: '+fmt(rev)+'. Ribar jari: '+roi.toFixed(1)+'%.'}calcFish()</script>  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
+</main><afro-footer></afro-footer><script>
+function fmt(value) {
+  return '₦' + Math.round(value).toLocaleString('en-NG');
+}
+function calcFish() {
+  var inputs = ['fish', 'weight', 'price', 'survival', 'feed', 'other'].map(function (id) {
+    return document.getElementById(id);
+  });
+  var values = inputs.map(function (input) { return input.valueAsNumber; });
+  var result = document.getElementById('fishResult');
+  var invalid = values.map(function (value, index) {
+    return !Number.isFinite(value) || value < 0 ||
+      (index === 0 && (!Number.isInteger(value) || value === 0)) ||
+      (index === 1 && value === 0) || (index === 3 && value > 100);
+  });
+  inputs.forEach(function (input, index) {
+    if (invalid[index]) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  });
+  result.style.display = 'block';
+  if (invalid.some(Boolean)) {
+    result.textContent = 'Duba bayanan. Shigar da cikakken yawan kifi da nauyi sama da sifili, kashi 0 zuwa 100, da farashi da kudade marasa korau.';
+    return;
+  }
+  var revenue = (values[0] * (values[3] / 100)) * values[1] * values[2];
+  var cost = values[4] + values[5];
+  var profit = revenue - cost;
+  var roi = cost > 0 ? profit / cost * 100 : null;
+  if (!Number.isFinite(profit) || (roi !== null && !Number.isFinite(roi))) {
+    result.textContent = 'Adadin ya yi yawa. Rage adadin sannan a sake gwadawa.';
+    return;
+  }
+  var roiText = roi === null ? 'Ba a lissafa ribar jari ba idan babu kudin da aka kashe.' : 'Ribar jari: ' + roi.toFixed(1) + '%.';
+  result.innerHTML = '<strong>' + fmt(profit) + '</strong><br>Kiyasin riba. Kudin shiga: ' + fmt(revenue) + '. ' + roiText;
+}
+calcFish();
+</script>  <script src="/ha/assets/ha-surface.js?v=6a9f01c5" defer></script>
 <script src="/assets/js/lazy-analytics.js?v=6ab76956" defer></script>
 </body></html>
