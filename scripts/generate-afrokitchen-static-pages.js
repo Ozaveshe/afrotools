@@ -3219,7 +3219,7 @@ function refreshRecipeDescriptions() {
 
 function projectReviewedManifest(input, researchAudit) {
   const manifest = JSON.parse(JSON.stringify(input));
-  manifest.recipes = manifest.recipes.map((recipe) => ({
+  manifest.recipes = manifest.recipes.map(attributedRecipes.projectRecipeIngredientCorrections).map((recipe) => ({
     ...((recipe.slug === 'kapenta-stew-zm' || recipe.slug === 'oleleh-sl' || attributedRecipes.isAttributedTarget(recipe) || attributedRecipes.isPendingRecipeMethod(recipe)) ? applyRecipeResearchPatch(recipe, researchAudit) : recipe),
     country_route_path: `/tools/afrokitchen/countries/${recipe.country_slug}/`,
     country_route_url: countryUrl(recipe.country_slug)

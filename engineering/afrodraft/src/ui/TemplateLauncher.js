@@ -114,7 +114,14 @@ export function applyDrawingTemplateToApp(app, id) {
   const template = getDrawingTemplate(id);
   if (!template || !app?.engine) return null;
 
-  app.engine.clear();
+  const fileName = `${template.name}.adraft`;
+  const workflow = app._workspaceShell?.fileWorkflow;
+  if (workflow) {
+    if (!workflow.createNewProject({ fileName, units: template.units })) return null;
+  } else {
+    app.engine.clear();
+    app.engine._currentFilename = fileName;
+  }
   syncLayerManagers(app, template);
   app.engine.units = template.units || "mm";
   app.engine.precision = 0;
@@ -126,7 +133,6 @@ export function applyDrawingTemplateToApp(app, id) {
   for (const item of template.entities) app.engine.addEntity(clone(item));
 
   app.engine.markModified?.();
-  setActiveTemplateTab(app, template);
 
   const extents = app.engine.getExtents?.();
   if (extents) {
@@ -143,7 +149,6 @@ export function applyDrawingTemplateToApp(app, id) {
   app.renderer?.invalidate?.();
   if (app.renderer) app.renderer.dirty = true;
   app.engine.emit?.("drawing-loaded", { templateId: id });
-  setActiveTemplateTab(app, template);
   refreshShell(app);
   setActiveTemplateTab(app, template);
   app._showToast?.(`${template.name} loaded`, "success");
@@ -155,8 +160,6 @@ export function applyDrawingTemplateToApp(app, id) {
       layerCount: Object.keys(app.engine.layers).length
     }
   }));
-  setTimeout(() => setActiveTemplateTab(app, template), 0);
-  setTimeout(() => setActiveTemplateTab(app, template), 300);
   return template;
 }
 

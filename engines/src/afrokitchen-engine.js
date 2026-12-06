@@ -4256,7 +4256,24 @@ var AfroKitchenEngine = function() {
     var method = isAttributedTarget(recipe) && attributedMethods[recipe.slug];
     return !!(method && isPublicRecipe(recipe) && recipe.id === method.id && recipe.method_revision === method.revision);
   }
+  // Correct one historical positional-field error at the shared presentation boundary.
+  // Canonical recipe/ingredient IDs, eligibility, all other content and DB rows stay intact.
+  function projectRecipeIngredientCorrections(recipe) {
+    if (!recipe || recipe.id !== '563d7a41-0730-4a0c-b8df-15a5e6ad4142' || recipe.slug !== 'foutou-sauce-graine-ci' || !isPublicRecipe(recipe) || !Array.isArray(recipe.ingredients)) return recipe;
+    var matches = recipe.ingredients.filter(function(row) { return row.id === '424efad0-59c1-45b5-a3b7-d2a237b8ad9f'; });
+    if (!matches.length) return recipe; // Compact discovery records have no ingredient IDs.
+    if (matches.length !== 1 || matches[0].recipe_id !== recipe.id || matches[0].sort_order !== 90) throw new Error('Foutou ingredient identity drift');
+    var row = matches[0];
+    var old = row.amount === 1 && row.unit === 'small' && row.name === 'piece' && row.prep_note === 'adjovan or fermented fish' && row.substitution === 'optional' && row.is_optional === false;
+    var current = row.amount === 1 && row.unit === 'small piece' && row.name === 'adjovan or fermented fish' && row.prep_note == null && row.substitution == null && row.is_optional === true;
+    if (current) return recipe;
+    if (!old) throw new Error('Foutou ingredient state drift');
+    return Object.assign({}, recipe, { ingredients: recipe.ingredients.map(function(item) {
+      return item === row ? Object.assign({}, item, { unit: 'small piece', name: 'adjovan or fermented fish', prep_note: null, substitution: null, is_optional: true }) : item;
+    }) });
+  }
   function projectAttributedRecipe(recipe) {
+    recipe = projectRecipeIngredientCorrections(recipe);
     if (isPendingRecipeMethod(recipe)) return projectPendingRecipeMethod(recipe);
     if (!isAttributedTarget(recipe)) return recipe;
     var method = attributedMethods[recipe.slug];
@@ -4301,6 +4318,7 @@ var AfroKitchenEngine = function() {
     return Object.assign({}, seed, { is_published: true, is_verified: true, reviews: [], avg_rating: null, review_count: 0 });
   }
   return {
+    projectRecipeIngredientCorrections: projectRecipeIngredientCorrections,
     projectAttributedRecipe: projectAttributedRecipe,
     isAttributedRecipe: isAttributedRecipe,
     isAttributedTarget: isAttributedTarget,
