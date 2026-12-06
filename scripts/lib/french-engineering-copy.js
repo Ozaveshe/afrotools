@@ -1415,6 +1415,8 @@ function translateJavaScriptPresentation(source, extraPairs = [], row = null) {
       ) {
         next = translateText(next, extraPairs);
       }
+      // Keep AfroDraft's Blocks action and inspector tab identifiers in sync.
+      if (row?.id === 'afrodraft' && node.value === 'blocks') next = node.value;
       if ((quote === '"' || quote === "'") && next !== node.value) {
         patches.push({ start: node.start, end: node.end, value: quoteJavaScriptString(next, quote) });
       }
