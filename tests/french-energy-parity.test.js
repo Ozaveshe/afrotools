@@ -60,6 +60,24 @@ function formulaScripts(html) {
     .filter((body) => body.length > 300 && /(calculate|Math\.|function\s*\(|=>)/.test(body));
 }
 
+// Independently reviewed wording for the LPG display. All other controller bytes must match.
+const LPG_DISPLAY_COPY = [
+  ['"Enter a refill price and usage amount."', '"Saisissez un prix de recharge et une quantité consommée."'],
+  ['"Your entered refill price equals "', '"Prix de recharge saisi : "'],
+  ['"The starter refill assumption equals "', '"Prix de recharge indicatif : "'],
+  ['" per kg."', '" par kg."'],
+  ['"Using an editable starter refill amount. Enter your retailer’s price to budget from a quote."', '"Le prix de recharge est une hypothèse modifiable. Saisissez le prix de votre revendeur pour établir votre budget à partir de son devis."'],
+];
+
+function assertFrenchLpgController(expected, actual) {
+  for (const [english, french] of LPG_DISPLAY_COPY) {
+    assert.strictEqual(expected.split(english).length - 1, 1, "LPG English copy must occur once");
+    assert.strictEqual(actual.split(french).length - 1, 1, "LPG French copy must occur once");
+    expected = expected.replace(english, french);
+  }
+  assert.strictEqual(actual, expected, "LPG controller must match beyond approved display copy");
+}
+
 const tools = loadRegistry();
 const englishOwners = tools.filter((tool) =>
   tool.category === "energy" &&
@@ -124,7 +142,27 @@ for (const app of FRENCH_ENERGY_APPS) {
   const frenchSources = scriptSources(french).filter((src) => /(?:\/engines\/|\/data\/energy\/)/.test(src));
   assert.deepStrictEqual(frenchSources, englishSources, `${app.id}: DOM-free engines and energy datasets must match English`);
 
-  for (const formulaScript of formulaScripts(source)) {
+  const sourceControllers = formulaScripts(source);
+  if (app.id === "gas-lpg-cost") {
+    assert.strictEqual(sourceControllers.filter((body) => body.includes("var quotedRefillPrice")).length, 1,
+      "LPG must have one source calculator controller");
+  }
+  for (const formulaScript of sourceControllers) {
+    if (app.id === "gas-lpg-cost" && formulaScript.includes("var quotedRefillPrice")) {
+      const controllers = formulaScripts(french).filter((body) => body.includes("var quotedRefillPrice"));
+      assert.strictEqual(controllers.length, 1, "LPG must have one French calculator controller");
+      const [controller] = controllers;
+      assertFrenchLpgController(formulaScript, controller);
+      for (const [original, changed] of [
+        ["refillPrice / deliveredKg", "refillPrice * deliveredKg"],
+        ["quotedRefillPrice > 0", "quotedRefillPrice >= 0"],
+      ]) {
+        assert.ok(controller.includes(original), "LPG negative control must mutate actual source");
+        assert.throws(() => assertFrenchLpgController(formulaScript, controller.replace(original, changed)),
+          /LPG controller must match beyond approved display copy/);
+      }
+      continue;
+    }
     const expected = app.id === "solar-roi" ? localizeFrenchSolarCountryPicker(rewriteSolarRouteLiterals(formulaScript), frenchSolarCountryDisplayNames()) : formulaScript;
     assert.ok(french.includes(expected), `${app.id}: inline formula/controller changed beyond owned locale routes`);
   }
