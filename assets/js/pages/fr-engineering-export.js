@@ -55,6 +55,12 @@
     var button = event.target && event.target.closest('[data-fr-engineering-export]');
     if (!button) return;
     event.preventDefault();
+    var status = document.querySelector('[data-fr-engineering-export-status]');
+    if (button.getAttribute('data-fr-engineering-export') === 'water-tank' &&
+        (typeof window.calculate !== 'function' || !window.calculate({ keepScroll: true }))) {
+      if (status) status.textContent = 'Vérifiez les valeurs du calcul avant d’exporter.';
+      return;
+    }
     var config = window.AfroToolsFrenchEngineering || {};
     download({
       schema: 'afrotools-fr-engineering-local-export-v1',
@@ -66,7 +72,6 @@
       inputs: collectInputs(),
       result: collectResult()
     });
-    var status = document.querySelector('[data-fr-engineering-export-status]');
     if (status) status.textContent = 'Export JSON créé localement.';
   });
 }());
