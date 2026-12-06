@@ -746,7 +746,7 @@ function setChart(type, btn) {
 }
 
 function renderChart(type) {
-  if (!RESULT) return;
+  if (!RESULT || typeof Chart !== 'function' || typeof AfroChartColors === 'undefined') return;
   var R = RESULT;
   var canvas = document.getElementById('mainChart');
   if (CHART) { CHART.destroy(); CHART = null; }
