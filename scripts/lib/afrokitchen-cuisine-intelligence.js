@@ -131,21 +131,20 @@ function hasAnyValue(values, allowed) {
 }
 
 function buildChefNotes(recipe, rules) {
-  const coreText = compact(
-    [
-      recipe.slug,
-      recipe.name,
-      recipe.name_local,
-      recipe.description,
-      recipe.story,
-      recipe.category,
-      recipe.occasion,
-      recipe.regional_variations,
-      ...(Array.isArray(recipe.tags) ? recipe.tags : []),
-      ...(Array.isArray(recipe.diet_tags) ? recipe.diet_tags : []),
-      ...(Array.isArray(recipe.ingredients) ? recipe.ingredients.map((item) => item.name) : [])
-    ].join(" ")
-  );
+  const recipeFields = [
+    recipe.slug,
+    recipe.name,
+    recipe.name_local,
+    recipe.description,
+    recipe.story,
+    recipe.category,
+    recipe.occasion,
+    recipe.regional_variations,
+    ...(Array.isArray(recipe.tags) ? recipe.tags : []),
+    ...(Array.isArray(recipe.diet_tags) ? recipe.diet_tags : [])
+  ];
+  const ingredientNames = Array.isArray(recipe.ingredients) ? recipe.ingredients.map((item) => item.name) : [];
+  const coreText = compact(recipeFields.concat(ingredientNames).join(" "));
   const category = compact(recipe.category);
   const mistakes = [];
   const readiness = [];
@@ -177,7 +176,8 @@ function buildChefNotes(recipe, rules) {
     readiness.push("The pot should smell concentrated and steamy, with vegetables collapsed into their own sauce.");
   }
 
-  if (coreText.includes("ferment") || coreText.includes("injera") || coreText.includes("msemen") || coreText.includes("bread")) {
+  const preparationText = compact(recipeFields.join(" "));
+  if (preparationText.includes("ferment") || preparationText.includes("injera") || preparationText.includes("msemen") || preparationText.includes("bread")) {
     mistakes.push("Rushing the rest or fermentation period.");
     readiness.push("The bread or batter should smell pleasantly fermented, toasted, or nutty rather than floury.");
   }
