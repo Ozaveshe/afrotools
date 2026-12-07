@@ -82,6 +82,11 @@
       <section class="ev-panel" aria-labelledby="plannerTitle">
         <div class="ev-section-head"><p class="ev-eyebrow">Plan inputs</p><h2 id="plannerTitle">Define the source, available days and session targets</h2><p>The generated entries are revision appointments, not an official exam timetable.</p></div>
         <p id="examHandoffContext" class="ev-help" role="status" hidden></p>
+        <section id="nigeriaWaecPrivateRegistration" class="ev-warning" aria-labelledby="nigeriaWaecPrivateRegistrationTitle" hidden>
+          <h3 id="nigeriaWaecPrivateRegistrationTitle">Nigeria WAEC Private Candidate 2027 First Series</h3>
+          <p>Registration has opened. Plan to complete normal registration by <strong>8 January 2027</strong>, the earlier date shown in the <a href="https://www.waecdirect.org/">WAEC result portal notice</a>.</p>
+          <p>The <a href="https://registration.waecdirect.org/">WAEC registration portal</a> shows <strong>10 January 2027</strong> for portal closure. Check both WAEC notices before registering. Use a verified official timetable for paper dates.</p>
+        </section>
         <form id="examPlannerForm" novalidate>
           <div class="ev-source-grid">
             <label>Plan name<input id="planName" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Term 3 final papers"></label>
@@ -189,6 +194,8 @@
       'ghana-waec': 'Ghana WASSCE'
     }[exam];
     if (!context) return;
+    document.getElementById('nigeriaWaecPrivateRegistration').hidden =
+      exam !== 'nigeria-waec' && exam !== 'nigeria-waec-neco';
     document.getElementById('planName').value = context + ' revision';
     var notice = document.getElementById('examHandoffContext');
     notice.hidden = false;

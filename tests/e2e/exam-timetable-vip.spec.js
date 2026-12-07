@@ -8,3 +8,27 @@ for(const width of[320,360])test(`has no overflow at ${width}px`,async({page})=>
 test("keeps dark 375px layout readable at 200 percent",async({page})=>{await page.setViewportSize({width:375,height:900});await page.goto(route,{waitUntil:"commit"});await page.waitForFunction(()=>window.AFROTOOLS_EXAM_TIMETABLE_VIP===true);await page.waitForFunction(()=>window.AfroTools&&window.AfroTools.darkMode);await page.evaluate(()=>{window.AfroTools.darkMode.set("dark");document.documentElement.style.fontSize="200%"});const state=await page.evaluate(()=>{const panel=document.querySelector(".ev-panel");return[document.documentElement.scrollWidth,document.documentElement.clientWidth,getComputedStyle(panel).backgroundColor,getComputedStyle(panel.querySelector("h2")).color]});expect(state[0]).toBeLessThanOrEqual(state[1]+1);expect(state[2]).not.toBe(state[3]);fs.mkdirSync("artifacts/day5-exam-timetable-vip",{recursive:true});await page.screenshot({path:"artifacts/day5-exam-timetable-vip/mobile-dark-375-200.png",fullPage:true})});
 test("gives every control an accessible name",async({page})=>{await page.goto(route,{waitUntil:"commit"});await page.waitForFunction(()=>window.AFROTOOLS_EXAM_TIMETABLE_VIP===true);const unnamed=await page.evaluate(()=>Array.from(document.querySelectorAll("main input,main button")).filter(element=>!element.closest("label")&&!element.getAttribute("aria-label")&&!element.textContent.trim()).length);expect(unnamed).toBe(0)});
 });
+
+test('Nigeria WAEC private registration separates both source dates from paper dates', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(route + '?exam=nigeria-waec');
+  const notice = page.locator('#nigeriaWaecPrivateRegistration');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('heading')).toHaveText('Nigeria WAEC Private Candidate 2027 First Series');
+  await expect(notice).toContainText(/normal registration by 8 January 2027/);
+  await expect(notice).toContainText(/10 January 2027 for portal closure/);
+  await expect(notice.getByRole('link', { name: 'WAEC result portal notice' })).toHaveAttribute('href', 'https://www.waecdirect.org/');
+  await expect(notice.getByRole('link', { name: 'WAEC registration portal' })).toHaveAttribute('href', 'https://registration.waecdirect.org/');
+  const paperDates = page.locator('.ev-subject-row [data-field="examDate"]');
+  expect(await paperDates.count()).toBeGreaterThan(0);
+  for (const field of await paperDates.all()) await expect(field).toHaveValue('');
+  await expect(page.locator('#examResults')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+
+  await page.goto(route + '?exam=nigeria-waec-neco');
+  await expect(notice).toBeVisible();
+  await page.goto(route + '?exam=ghana-waec');
+  await expect(notice).toBeHidden();
+  await page.goto(route + '?exam=nigeria-neco');
+  await expect(notice).toBeHidden();
+});
