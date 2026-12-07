@@ -631,7 +631,7 @@ window.addEventListener('load', function() {
     setText("mealNote", mealCountWeek > 0 ? mealCountWeek + " meals/week" : "Add meals to estimate");
     setText("costPerHour", money(costPerHour, currency));
     setText("hourNote", activeBurners + " burner(s) at " + kgPerHour + " kg/hour");
-    setText("pricePerKg", money(pricePerKg, currency) + " per kg");
+    setText("pricePerKg", money(pricePerKg, currency) + " par kg");
     var fillBasisSummary;
     var fillWeightResult;
     var fillVarianceResult;
@@ -673,22 +673,22 @@ window.addEventListener('load', function() {
       priceNotes.unshift("Scale check: " + round(filledWeightKg, 2) + " kg filled minus " + round(tareWeightKg, 2) + " kg tare = " + round(deliveredKg, 2) + " kg delivered LPG.");
     }
     if(variance > 0.15){
-      priceSummary = "Your quote is more than 15% above the starter " + country.name + " assumption. Compare at least two dealers before refill.";
+      priceSummary = "Votre devis dépasse de plus de 15 % le prix indicatif pour " + country.name + ". Comparez au moins deux revendeurs avant la recharge.";
       priceNotes.push("Ask whether transport, delivery, or cylinder exchange fees are included.");
     } else if(variance < -0.15){
-      priceSummary = "Your quote is more than 15% below the starter " + country.name + " assumption. Verify fill weight and dealer safety credentials.";
+      priceSummary = "Votre devis est inférieur de plus de 15 % au prix indicatif pour " + country.name + ". Vérifiez le poids livré et les garanties de sécurité du revendeur.";
       priceNotes.push("Very low prices can reflect underfilled cylinders or a different cylinder size.");
     } else {
-      priceSummary = "Your quote is close to the editable starter assumption for " + country.name + ". Still confirm the price on refill day.";
+      priceSummary = "Votre devis est proche du prix indicatif modifiable pour " + country.name + ". Confirmez tout de même le prix le jour de la recharge.";
     }
     if (!useEnteredPrice) priceSummary = "Le prix de recharge est une hypothèse modifiable. Saisissez le prix de votre revendeur pour établir votre budget à partir de son devis.";
     if(hasMeasuredFill && fillShortfallPct > 5){
-      priceSummary = "Measured LPG is " + round(fillShortfallPct, 1) + "% below the rated cylinder capacity. Ask the dealer to confirm fill weight. " + priceSummary;
-      priceNotes.push("The measured shortfall changes price per kg, cylinder duration, and planned refill count in this report.");
+      priceSummary = "La quantité de GPL mesurée est inférieure de " + round(fillShortfallPct, 1) + " % à la capacité nominale de la bouteille. Demandez au revendeur de confirmer le poids livré. " + priceSummary;
+      priceNotes.push("L’écart mesuré modifie le prix par kg, l’autonomie de la bouteille et le nombre de recharges prévues.");
     } else if(hasAnyWeight && !hasMeasuredFill){
-      priceSummary = "The weight check is incomplete or invalid, so calculations use rated capacity. " + priceSummary;
+      priceSummary = "La pesée est incomplète ou invalide. Le calcul utilise donc la capacité nominale. " + priceSummary;
     }
-    setText("priceCheck", priceSummary + " Reference path: local dealer quote plus " + country.agency + ".");
+    setText("priceCheck", priceSummary + " Sources de comparaison : devis du revendeur local et " + country.agency + ".");
 
     var safetyNotes = [
       "Keep LPG cylinders upright, outside heat, and in a ventilated area.",
@@ -741,24 +741,24 @@ window.addEventListener('load', function() {
     var report = lastReport || calculate();
     if(!report) return [];
     return [
-      "AfroTools LPG cost estimate",
-      "Country: " + report.country,
-      "Mode: " + report.mode,
-      "Cylinder: " + report.cylinderKg + " kg",
-      "Refill price: " + money(report.refillPrice, report.currency),
-      "Delivered LPG basis: " + round(report.deliveredKg, 2) + " kg (" + report.fillBasis + ")",
-      "Fill variance: " + report.fillVariance,
-      "Price per kg: " + money(report.pricePerKg, report.currency),
-      "Usage model: " + report.formula,
-      "Daily cost: " + money(report.dailyCost, report.currency) + " (" + round(report.dailyKg, 2) + " kg)",
-      "Weekly cost: " + money(report.weeklyCost, report.currency) + " (" + round(report.weeklyKg, 2) + " kg)",
-      "Monthly cost: " + money(report.monthlyCost, report.currency) + " (" + round(report.monthlyKg, 2) + " kg)",
-      "Refill forecast: about " + round(report.daysPerCylinder, 1) + " days; next refill around " + report.nextRefillDate,
-      "Refills per month: " + round(report.refillsPerMonth, 2),
-      "Cost per meal: " + (report.costPerMeal ? money(report.costPerMeal, report.currency) : "not enough meal data"),
-      "Cost per burner hour: " + money(report.costPerHour, report.currency),
-      "Price-check note: " + report.priceSummary,
-      "Disclaimer: estimate only. Confirm current dealer prices, fill weight, and local safety rules."
+      "AfroTools – Estimation du coût du GPL",
+      "Pays : " + report.country,
+      "Mode : " + report.mode.replace("Household cooking pattern", "Cuisine domestique").replace("Business service pattern", "Restauration professionnelle"),
+      "Bouteille : " + report.cylinderKg + " kg",
+      "Prix de la recharge : " + money(report.refillPrice, report.currency),
+      "Quantité de GPL retenue : " + round(report.deliveredKg, 2) + " kg (" + (report.fillBasis === "measured" ? "quantité mesurée" : "capacité nominale") + ")",
+      "Écart de remplissage : " + report.fillVariance.replace("Not measured", "Non mesuré").replace("Measured fill matches the rated capacity.", "La quantité mesurée correspond à la capacité nominale.").replace(" kg below rated (", " kg sous la capacité nominale (").replace("% shortfall)", " % de déficit)").replace(" kg above rated (", " kg au-dessus de la capacité nominale (").replace("%); verify the cylinder size and scale.", " %). Vérifiez la taille de la bouteille et la balance.").replace("Enter both weights with filled weight greater than tare weight.", "Saisissez les deux poids. Le poids de la bouteille pleine doit dépasser la tare."),
+      "Prix par kg : " + money(report.pricePerKg, report.currency),
+      "Modèle de consommation : " + report.formula.replace(" burner hours/day", " heures de brûleur/jour").replace(" burner(s)", " brûleur(s)").replace(" meals/day", " repas/jour").replace(" days/week", " jours/semaine").replace(" kg/hour", " kg/heure").replace(" kg/meal", " kg/repas"),
+      "Coût quotidien : " + money(report.dailyCost, report.currency) + " (" + round(report.dailyKg, 2) + " kg)",
+      "Coût hebdomadaire : " + money(report.weeklyCost, report.currency) + " (" + round(report.weeklyKg, 2) + " kg)",
+      "Coût mensuel : " + money(report.monthlyCost, report.currency) + " (" + round(report.monthlyKg, 2) + " kg)",
+      "Prévision de recharge : environ " + round(report.daysPerCylinder, 1) + " jours. Prochaine recharge vers le " + report.nextRefillDate,
+      "Recharges par mois : " + round(report.refillsPerMonth, 2),
+      "Coût par repas : " + (report.costPerMeal ? money(report.costPerMeal, report.currency) : "données insuffisantes sur les repas"),
+      "Coût par heure de brûleur : " + money(report.costPerHour, report.currency),
+      "Note sur le prix : " + report.priceSummary,
+      "Estimation uniquement. Confirmez les tarifs du revendeur, le poids livré et les règles de sécurité locales."
     ];
   }
 
@@ -844,7 +844,7 @@ window.addEventListener('load', function() {
   document.getElementById("shareBtn").addEventListener("click", function(){
     var text = reportLines().join("\n");
     if(navigator.share){
-      navigator.share({ title:"AfroTools LPG cost estimate", text:text, url:location.href }).catch(function(){});
+      navigator.share({ title:"AfroTools – Estimation du coût du GPL", text:text, url:location.href }).catch(function(){});
     } else {
       copyReport().then(function(){ byId("shareBtn").textContent = "Copied link"; setTimeout(function(){ byId("shareBtn").textContent = "Share"; }, 1400); });
     }

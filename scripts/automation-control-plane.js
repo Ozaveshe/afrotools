@@ -344,13 +344,66 @@ function remoteLookupDiagnostic(result) {
       : String(result.stdout || '').trim() ? 'ref_present' : 'ref_absent' };
 }
 
+// Keep each command comfortably below Windows argv limits. A transport failure
+// gets at most two smaller queries. Partial stdout from failed commands is never evidence.
+function lookupReadyRefs(items, git) {
+  const results = new Map();
+  const unavailable = reason => ({ status: null, error: { code: 'INVALID_REMOTE_REF', message: reason } });
+  function query(refs, previousFailure) {
+    const remote = git(['ls-remote', 'origin', ...refs]);
+    if (remote.status !== 0 && refs.length > 1 && !previousFailure) {
+      const middle = Math.ceil(refs.length / 2);
+      const failure = remoteLookupDiagnostic(remote);
+      query(refs.slice(0, middle), failure);
+      query(refs.slice(middle), failure);
+      return;
+    }
+    const rows = new Map();
+    let result = remote;
+    if (remote.status === 0) {
+      const output = String(remote.stdout || '');
+      for (const line of output ? output.replace(/\r?\n$/, '').split(/\r?\n/) : []) {
+        const match = /^([0-9a-f]{40})\t([^\s]+)$/.exec(line);
+        if (!match || !refs.includes(match[2]) || rows.has(match[2])) {
+          result = unavailable('Unexpected, duplicate or malformed ls-remote response.');
+          break;
+        }
+        rows.set(match[2], line);
+      }
+    }
+    for (const ref of refs) {
+      results.set(ref, { ...result, stdout: result.status === 0 ? rows.get(ref) || '' : '', previousFailure });
+    }
+  }
+
+  const maxBytes = 8192;
+  let batch = [], bytes = 0;
+  for (const ref of new Set(items.map(item => 'refs/heads/' + item.branch))) {
+    const size = Buffer.byteLength(ref) + 1;
+    if (size > maxBytes || /[\x00-\x20\x7f*?\[\\]/.test(ref)) {
+      results.set(ref, unavailable('Remote lookup requires a bounded literal ref.'));
+      continue;
+    }
+    if (batch.length === 32 || bytes + size > maxBytes) {
+      query(batch);
+      batch = [];
+      bytes = 0;
+    }
+    batch.push(ref);
+    bytes += size;
+  }
+  if (batch.length) query(batch);
+  return results;
+}
+
 function verifyReadyHandoffs(queue, options, git = runGit) {
   if (options.skipRemote) return { available: false, checks: [], issues: [] };
   const checks = [];
   const issues = [];
+  const remotes = lookupReadyRefs(queue.ready, git);
   for (const item of queue.ready) {
     const remoteRef = 'refs/heads/' + item.branch;
-    const remote = git(['ls-remote', 'origin', remoteRef]);
+    const remote = remotes.get(remoteRef);
     const remoteSha = remote.status === 0 ? String(remote.stdout || '').trim().split(/\s+/)[0] : null;
     const check = {
       handoff_id: item.handoff_id,
@@ -365,6 +418,7 @@ function verifyReadyHandoffs(queue, options, git = runGit) {
       diff_exact: false,
       actual_changed_files: [],
     };
+    if (remote.previousFailure) check.remote_lookup.batch_failure = remote.previousFailure;
     if (!check.remote_exact) {
       issues.push({
         severity: 'error',

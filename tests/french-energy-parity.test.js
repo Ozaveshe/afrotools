@@ -67,13 +67,46 @@ const LPG_DISPLAY_COPY = [
   ['"The starter refill assumption equals "', '"Prix de recharge indicatif : "'],
   ['" per kg."', '" par kg."'],
   ['"Using an editable starter refill amount. Enter your retailer’s price to budget from a quote."', '"Le prix de recharge est une hypothèse modifiable. Saisissez le prix de votre revendeur pour établir votre budget à partir de son devis."'],
+  ["\" per kg\"", "\" par kg\""],
+  ["\"Your quote is more than 15% above the starter \"", "\"Votre devis dépasse de plus de 15 % le prix indicatif pour \""],
+  ["\" assumption. Compare at least two dealers before refill.\"", "\". Comparez au moins deux revendeurs avant la recharge.\""],
+  ["\"Your quote is more than 15% below the starter \"", "\"Votre devis est inférieur de plus de 15 % au prix indicatif pour \""],
+  ["\" assumption. Verify fill weight and dealer safety credentials.\"", "\". Vérifiez le poids livré et les garanties de sécurité du revendeur.\""],
+  ["\"Your quote is close to the editable starter assumption for \"", "\"Votre devis est proche du prix indicatif modifiable pour \""],
+  ["\". Still confirm the price on refill day.\"", "\". Confirmez tout de même le prix le jour de la recharge.\""],
+  ["\" Reference path: local dealer quote plus \"", "\" Sources de comparaison : devis du revendeur local et \""],
+  ["\"Price per kg: \"", "\"Prix par kg : \""],
+  ["\"AfroTools LPG cost estimate\"", "\"AfroTools – Estimation du coût du GPL\"", 2],
+  ["\"Country: \"", "\"Pays : \""],
+  ["\"Cylinder: \"", "\"Bouteille : \""],
+  ["\"Refill price: \"", "\"Prix de la recharge : \""],
+  ["\"Delivered LPG basis: \"", "\"Quantité de GPL retenue : \""],
+  ["\"Daily cost: \"", "\"Coût quotidien : \""],
+  ["\"Weekly cost: \"", "\"Coût hebdomadaire : \""],
+  ["\"Monthly cost: \"", "\"Coût mensuel : \""],
+  ["\"Refill forecast: about \"", "\"Prévision de recharge : environ \""],
+  ["\" days; next refill around \"", "\" jours. Prochaine recharge vers le \""],
+  ["\"Refills per month: \"", "\"Recharges par mois : \""],
+  ["\"Cost per meal: \"", "\"Coût par repas : \""],
+  ["\"not enough meal data\"", "\"données insuffisantes sur les repas\""],
+  ["\"Cost per burner hour: \"", "\"Coût par heure de brûleur : \""],
+  ["\"Price-check note: \"", "\"Note sur le prix : \""],
+  ["\"Disclaimer: estimate only. Confirm current dealer prices, fill weight, and local safety rules.\"", "\"Estimation uniquement. Confirmez les tarifs du revendeur, le poids livré et les règles de sécurité locales.\""],
+  ["\"Measured LPG is \"", "\"La quantité de GPL mesurée est inférieure de \""],
+  ["\"% below the rated cylinder capacity. Ask the dealer to confirm fill weight. \"", "\" % à la capacité nominale de la bouteille. Demandez au revendeur de confirmer le poids livré. \""],
+  ["\"The measured shortfall changes price per kg, cylinder duration, and planned refill count in this report.\"", "\"L’écart mesuré modifie le prix par kg, l’autonomie de la bouteille et le nombre de recharges prévues.\""],
+  ["\"The weight check is incomplete or invalid, so calculations use rated capacity. \"", "\"La pesée est incomplète ou invalide. Le calcul utilise donc la capacité nominale. \""],
+  ["\"Mode: \" + report.mode", "\"Mode : \" + report.mode.replace(\"Household cooking pattern\", \"Cuisine domestique\").replace(\"Business service pattern\", \"Restauration professionnelle\")"],
+  ["round(report.deliveredKg, 2) + \" kg (\" + report.fillBasis + \")\"", "round(report.deliveredKg, 2) + \" kg (\" + (report.fillBasis === \"measured\" ? \"quantité mesurée\" : \"capacité nominale\") + \")\""],
+  ["\"Fill variance: \" + report.fillVariance", "\"Écart de remplissage : \" + report.fillVariance.replace(\"Not measured\", \"Non mesuré\").replace(\"Measured fill matches the rated capacity.\", \"La quantité mesurée correspond à la capacité nominale.\").replace(\" kg below rated (\", \" kg sous la capacité nominale (\").replace(\"% shortfall)\", \" % de déficit)\").replace(\" kg above rated (\", \" kg au-dessus de la capacité nominale (\").replace(\"%); verify the cylinder size and scale.\", \" %). Vérifiez la taille de la bouteille et la balance.\").replace(\"Enter both weights with filled weight greater than tare weight.\", \"Saisissez les deux poids. Le poids de la bouteille pleine doit dépasser la tare.\")"],
+  ["\"Usage model: \" + report.formula", "\"Modèle de consommation : \" + report.formula.replace(\" burner hours/day\", \" heures de brûleur/jour\").replace(\" burner(s)\", \" brûleur(s)\").replace(\" meals/day\", \" repas/jour\").replace(\" days/week\", \" jours/semaine\").replace(\" kg/hour\", \" kg/heure\").replace(\" kg/meal\", \" kg/repas\")"],
 ];
 
 function assertFrenchLpgController(expected, actual) {
-  for (const [english, french] of LPG_DISPLAY_COPY) {
-    assert.strictEqual(expected.split(english).length - 1, 1, "LPG English copy must occur once");
-    assert.strictEqual(actual.split(french).length - 1, 1, "LPG French copy must occur once");
-    expected = expected.replace(english, french);
+  for (const [english, french, occurrences = 1] of LPG_DISPLAY_COPY) {
+    assert.strictEqual(expected.split(english).length - 1, occurrences, "LPG English copy occurrence count: " + english);
+    assert.strictEqual(actual.split(french).length - 1, occurrences, "LPG French copy occurrence count: " + french);
+    expected = expected.replaceAll(english, french);
   }
   assert.strictEqual(actual, expected, "LPG controller must match beyond approved display copy");
 }
