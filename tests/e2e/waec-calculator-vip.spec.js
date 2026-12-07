@@ -1,3 +1,4 @@
+const fs = require('node:fs/promises');
 const { test, expect } = require('@playwright/test');
 
 async function readyEvents(page) {
@@ -177,6 +178,55 @@ test.describe('WAEC/NECO result planner VIP', () => {
     expect(writes.map((request) => request.body).join(' ')).not.toMatch(/English Language|Mathematics|Civic Education/);
     expect(errors).toEqual([]);
   });
+
+  for (const { track, included, omitted, subject, electives } of [
+    { track: 'science', included: 2, omitted: 3, subject: 'Social Studies', electives: ['Physics', 'Chemistry', 'Biology'] },
+    { track: 'non-science', included: 3, omitted: 2, subject: 'Integrated Science', electives: ['Economics', 'Geography', 'Government'] }
+  ]) {
+    test(`mobile Ghana ${track} note and TXT distinguish the omitted credit from aggregate 21`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto('/tools/waec-calculator/');
+      const note = page.locator('#ugVerification');
+      await expect(note).toBeHidden();
+      const practice = page.locator('.jamb-subject-links');
+      await expect(practice.getByRole('link', { name: 'Browse reviewed JAMB practice' })).toHaveAttribute('href', '/jamb/past-questions/');
+      await expect(practice.getByRole('link', { name: 'Biology' })).toHaveAttribute('href', '/jamb/biology/');
+      await expect(practice).not.toContainText(/1983|16,000|every subject/i);
+      await page.selectOption('#examSystem', 'gh-wassce');
+      await page.selectOption('#trackSelect', track);
+
+      const rows = page.locator('.wc-subject-row');
+      await rows.nth(0).locator('select').selectOption('B3');
+      await rows.nth(1).locator('select').selectOption('B3');
+      await rows.nth(included).locator('select').selectOption('B3');
+      for (const [i, name] of electives.entries()) {
+        await rows.nth(i + 4).locator('input').fill(name);
+        await rows.nth(i + 4).locator('select').selectOption(['B3', 'C4', 'C5'][i]);
+      }
+
+      await expect(note).toBeVisible();
+      await expect(note.getByRole('link', { name: 'University of Ghana entry requirements' })).toHaveAttribute('href', 'https://admissions.ug.edu.gh/undergraduate/entry-requirements');
+      const rule = `For the University of Ghana ${track} route, ${subject} is excluded from the six-subject aggregate but still requires a WASSCE credit`;
+      for (const [grade, wording] of [
+        ['D7', 'D7 is below the A1–C6 credit range.'],
+        ['C6', 'C6 is in the A1–C6 credit range.'],
+        ['', 'No grade entered. Check this required credit before applying.']
+      ]) {
+        await rows.nth(omitted).locator('select').selectOption(grade);
+        await expect(page.locator('#resultAggregate')).toHaveText('21');
+        await expect(note).toContainText(rule);
+        await expect(note).toContainText(wording);
+        const download = page.waitForEvent('download');
+        await page.getByRole('button', { name: 'Download TXT' }).click();
+        const body = await fs.readFile(await (await download).path(), 'utf8');
+        expect(body).toContain('Planning value: 21');
+        expect(body).toContain(rule);
+        expect(body).toContain(wording);
+        expect(body).toContain('https://admissions.ug.edu.gh/undergraduate/entry-requirements');
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    });
+  }
 
   test('Ghana aggregate uses the selected programme core and three electives', async ({ page }) => {
     await page.goto('/tools/waec-calculator/', { waitUntil: 'domcontentloaded' });
